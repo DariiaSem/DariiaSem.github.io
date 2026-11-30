@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 15: C1 | The Diagnostic Audit: Past Tenses &amp; Conditionals</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); }
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; }
+
+.hero { max-width: 960px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.1rem; max-width: 720px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 60px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.05rem; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card-emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* MINDMAP */
+.mindmap { display: flex; flex-direction: column; gap: 16px; align-items: center; margin-bottom: 20px; padding: 20px; background: var(--goldsoft); border-radius: 20px; border: 2px dashed var(--gold); }
+.mm-core { background: var(--ink); color: #fff; font-family: 'Fraunces', serif; font-size: 1.65rem; padding: 12px 24px; border-radius: 30px; font-weight: 800; z-index: 2; position: relative; text-align: center; }
+.mm-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.mm-branch { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
+.mm-branch h4 { color: var(--teal); margin-bottom: 8px; font-family: 'Nunito', sans-serif; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+.mm-branch ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mm-branch li { background: var(--bg); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; border: 1px solid var(--line); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.05rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* VOCAB FLIP CARDS */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.vcard { position: relative; height: 195px; cursor: pointer; }
+.vocab-front, .vocab-def { position: absolute; inset: 0; border-radius: 16px; padding: 14px; transition: opacity .25s; display: flex; flex-direction: column; justify-content: center; border: 2px solid var(--line); }
+.vocab-front { background: #fff; opacity: 1; align-items: center; text-align: center; gap: 4px; }
+.vocab-def { background: var(--tealsoft); opacity: 0; font-size: .88rem; overflow: auto; align-items: center; text-align: center; gap: 6px; border-color: var(--teal); font-weight: 600; }
+.vcard:hover .vocab-front, .vcard.flip .vocab-front { opacity: 0; }
+.vcard:hover .vocab-def, .vcard.flip .vocab-def { opacity: 1; }
+.en { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.35rem; color: var(--coral); }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.25rem; min-width: 165px; }
+.pron .ipa { color: var(--mute); min-width: 140px; font-family: monospace; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+
+/* GAP FILL & TOOLKIT */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.03rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.05rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.03rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.1rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 1rem; font-weight: 600; position: relative; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.75rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--coral); }
+td.def { color: var(--mute); }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.98rem; }
+textarea { width: 100%; min-height: 120px; resize: vertical; margin-bottom: 8px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* UA HOVER */
+.ua-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ua-hover:hover { background: var(--tealsoft); }
+.ua-hover::after { content: attr(data-ua); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ua-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 600px) { .match { grid-template-columns: 1fr; } .mm-branches { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="bar"><b>L15 · C1</b><div id="nav"></div><div class="score">⭐ <span id="score">0 / 0</span></div></div>
+
+<div class="hero">
+  <span class="tag">MEDICAL · LESSON 15 · C1</span>
+  <h1>The Diagnostic Audit: Past Tenses &amp; Conditionals</h1>
+  <p>Audit a high-stakes acute stroke case where every minute counted. Combine all four <i>Past Tenses</i> with <i>Zero, First, Second, Third, and Mixed Conditionals</i> to reconstruct timelines and evaluate clinical outcomes.</p>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 15 · The Diagnostic Audit · C1 Medical English ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+function flip(front, def) {
+  const c = h('div', 'vcard');
+  c.innerHTML = `<div class="vocab-front">${front}</div><div class="vocab-def">${def}</div>`;
+  c.onclick = () => c.classList.toggle('flip');
+  return c;
+}
+
+/* ---------------- 1 WARM-UP SPEAKING ---------------- */
+(() => {
+  const b = task(1, '🧠', 'Warm-Up: Time Is Brain', 'Discuss these opening neurological prompts aloud. Use the starting phrases to blend Past Tenses and Conditionals.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">⏰</span>
+      <h4>The 4.5-Hour Window</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">In acute stroke care, clot-busting drugs only work within a strict window after symptom onset. Why is pinpointing the exact timeline so difficult?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If a patient was sleeping when the stroke began, doctors cannot be sure...</span>
+        <span class="starter-phrase">• Had the family waited another hour, the patient would not have qualified for...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">📡</span>
+      <h4>Tele-Stroke Networks</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Rural hospitals often lack an on-site neurologist, so specialists examine patients via live video. What happens when technology bridges that gap?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If rural clinics did not have tele-stroke links, patients would have to...</span>
+        <span class="starter-phrase">• While the local nurse was running the CT scan, the remote neurologist...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+
+  mcq(b, [
+    { q: 'What is the medical term for the loss of ability to produce or understand spoken language after a stroke?', o: ['Aphasia', 'Hemiparesis', 'Arrhythmia'] },
+    { q: 'Restoring blood flow to blocked brain tissue after ischaemia is called...', o: ['reperfusion', 'haemorrhage', 'neuroplasticity'] }
+  ], 'q1_');
+})();
+
+/* ---------------- 2 VOCABULARY MINDMAP ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocabulary Mindmap', 'Explore eight C1 neurological and cardiovascular terms essential for stroke audits.');
+  const mm = h('div', 'mindmap');
+  mm.innerHTML = `
+    <div class="mm-core">Acute Stroke &amp; Recovery (C1)</div>
+    <div class="mm-branches">
+      <div class="mm-branch" style="border-color: var(--teal)">
+        <h4>Neurological Signs</h4>
+        <ul>
+          <li><b>Aphasia:</b> Impairment of language affecting speech production or comprehension.</li>
+          <li><b>Hemiparesis:</b> Muscle weakness or partial paralysis affecting one side of the body.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--coral)">
+        <h4>Underlying Risks</h4>
+        <ul>
+          <li><b>Arrhythmia:</b> An irregular heartbeat (such as atrial fibrillation) that can generate clots.</li>
+          <li><b>Haemorrhage:</b> Active bleeding from a ruptured blood vessel inside the brain.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--plum)">
+        <h4>Acute Intervention</h4>
+        <ul>
+          <li><b>Thrombolysis:</b> Dissolving a dangerous blood clot using targeted intravenous medication.</li>
+          <li><b>Reperfusion:</b> The restoration of oxygenated blood flow to previously blocked tissue.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--gold)">
+        <h4>Long-Term Course</h4>
+        <ul>
+          <li><b>Deficit:</b> A measurable loss of neurological function (motor, sensory, or cognitive).</li>
+          <li><b>Neuroplasticity:</b> The brain’s capacity to rewire neural pathways during recovery.</li>
+        </ul>
+      </div>
+    </div>
+  `;
+  b.appendChild(mm);
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right', 'Press 🔊, listen, then click the <b>stressed syllable</b> of these C1 clinical terms.');
+  const P = [
+    ['aphasia', '/əˈfeɪʒə/', ['a', 'pha', 'sia'], 1, 'Stress on PHA.'],
+    ['hemiparesis', '/ˌhemɪpəˈriːsɪs/', ['hem', 'i', 'pa', 're', 'sis'], 3, 'Stress on RE.'],
+    ['arrhythmia', '/əˈrɪðmiə/', ['ar', 'rhyth', 'mi', 'a'], 1, 'Stress on RHYTH.'],
+    ['thrombolysis', '/θrɒmˈbɒlɪsɪs/', ['throm', 'bol', 'y', 'sis'], 1, 'Stress on BOL.'],
+    ['neuroplasticity', '/ˌnjʊərəʊplæˈstɪsəti/', ['neu', 'ro', 'plas', 'tic', 'i', 'ty'], 3, 'Stress on TIC.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 VOCAB FLIP CARDS + MICRO-SPEAKING ---------------- */
+(() => {
+  const b = task(4, '🎴', 'Concept Check &amp; Micro-Speaking', 'Tap each card to reveal the definition and a speaking starter. Finish the sentence aloud.');
+  const V = [
+    ['Aphasia', 'Loss of ability to speak or comprehend language.', 'Starter: When the patient suddenly developed aphasia while he was reading, his wife...'],
+    ['Thrombolysis', 'Medication used to dissolve a clot and restore blood flow.', 'Starter: If the CT scan had shown a haemorrhage, thrombolysis would have...'],
+    ['Arrhythmia', 'An irregular heart rhythm that increases stroke risk.', 'Starter: He had been living with an undiagnosed arrhythmia for years before...'],
+    ['Neuroplasticity', 'The brain’s ability to form new connections after injury.', 'Starter: If the patient continues intensive speech therapy, neuroplasticity will...']
+  ];
+  const g = h('div', 'cards');
+  V.forEach(v => {
+    const f = `<div class="en">${v[0]}</div><button class="say" title="Listen">🔊</button><small style="color:var(--mute); margin-top:6px;">tap to flip</small>`;
+    const d = `<div>${v[1]}</div><div style="color:var(--plum); font-size:0.82rem; margin-top:6px;">${v[2]}</div>`;
+    const c = flip(f, d);
+    c.querySelector('.say').onclick = e => { e.stopPropagation(); say(v[0]); };
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 5 MATCH THE CLINICAL CLUE ---------------- */
+(() => {
+  const b = task(5, '🧩', 'Match the Clinical Clue', 'Click the C1 term on the left, then match it to its stroke-unit case note on the right.');
+  const pairs = [
+    ['Hemiparesis', 'The patient could not lift his right arm or grip the examiner’s hand.'],
+    ['Haemorrhage', 'Urgent non-contrast CT ruled out active bleeding before clot-busting drugs were given.'],
+    ['Reperfusion', 'Within 40 minutes of the infusion, blood flow returned to the middle cerebral artery.'],
+    ['Deficit', 'At discharge, only a slight slurring of complex words remained as a residual impairment.'],
+    ['Arrhythmia', 'Telemetry revealed intermittent atrial fibrillation that had gone undetected for months.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[1], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 6 GRAMMAR 1: PAST TENSES SYNTHESIS ---------------- */
+(() => {
+  const b = task(6, '⚖️', 'Grammar 1: All 4 Past Tenses in Clinical Audits', 'When auditing a medical case, Past Tenses establish <b>what actually happened</b> in exact chronological order.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Tense</th><th>Clinical Role</th><th>Stroke Audit Example</th></tr>
+    <tr>
+      <td class="en">Past Simple</td>
+      <td>Key events, arrivals, scans, interventions.</td>
+      <td>The neurologist <b>ruled out</b> haemorrhage and <b>started</b> thrombolysis.</td>
+    </tr>
+    <tr>
+      <td class="en">Past Continuous</td>
+      <td>Background activity at symptom onset.</td>
+      <td>He <b>was watering</b> the garden when his right arm <b>went</b> numb.</td>
+    </tr>
+    <tr>
+      <td class="en">Past Perfect</td>
+      <td>Prior diagnosis or completed event before onset.</td>
+      <td>He <b>had skipped</b> his cardiology check-up six months earlier.</td>
+    </tr>
+    <tr>
+      <td class="en">Past Perfect Cont.</td>
+      <td>Ongoing warning signs leading up to the crisis.</td>
+      <td>He <b>had been feeling</b> intermittent palpitations for weeks.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+})();
+
+/* ---------------- 7 PAST TENSES PRACTICE + SPEAKING ---------------- */
+(() => {
+  const b = task(7, '📝', 'Reconstruct the Stroke Timeline', 'Choose the exact Past Tense form for each event in the audit, then finish the speaking starters aloud.');
+  const bank = ['was lecturing', 'had been ignoring', 'had stopped', 'restored'];
+  const G = [
+    ['The 67-year-old professor ___ to his students when sudden aphasia interrupted his sentence.', 'was lecturing'],
+    ['His medical chart showed he ___ taking his blood-pressure medication two months earlier.', 'had stopped'],
+    ['His wife admitted he ___ brief episodes of dizziness for nearly a month.', 'had been ignoring'],
+    ['Prompt thrombolysis rapidly ___ reperfusion to the affected hemisphere.', 'restored']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('gp'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+
+  const sp = h('div', 'starter-box');
+  sp.innerHTML = `
+    <span class="starter-label">Speaking Follow-Up (Complete Aloud)</span>
+    <span class="starter-phrase">• Before the stroke occurred, the patient had been experiencing...</span>
+    <span class="starter-phrase">• While the paramedics were rushing him to the stroke unit, his hemiparesis...</span>
+  `;
+  b.appendChild(sp);
+})();
+
+/* ---------------- 8 GRAMMAR 2: CONDITIONALS SYNTHESIS ---------------- */
+(() => {
+  const b = task(8, '⏳', 'Grammar 2: Conditionals in Clinical Audits', 'Once Past Tenses establish the facts, Conditionals let clinicians evaluate <b>protocols, future recovery, and "what if" alternatives</b>.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Conditional</th><th>Form</th><th>Stroke Audit Example</th></tr>
+    <tr>
+      <td class="en">Zero (Fact)</td>
+      <td>If + Pres. Simple, Pres. Simple</td>
+      <td>If brain tissue <b>lacks</b> oxygen, neurons <b>die</b> within minutes.</td>
+    </tr>
+    <tr>
+      <td class="en">First (Real Future)</td>
+      <td>If + Pres. Simple, will + V</td>
+      <td>If he <b>attends</b> rehab daily, neuroplasticity <b>will reduce</b> his deficit.</td>
+    </tr>
+    <tr>
+      <td class="en">Second (Hypothetical)</td>
+      <td>If + Past Simple, would + V</td>
+      <td>If every ambulance <b>carried</b> a mobile CT, triage <b>would be</b> twice as fast.</td>
+    </tr>
+    <tr>
+      <td class="en">Third (Past → Past)</td>
+      <td>If + Past Perfect, would have + V3</td>
+      <td>If they <b>had missed</b> the 4.5-hour window, thrombolysis <b>would have been</b> impossible.</td>
+    </tr>
+    <tr>
+      <td class="en">Mixed (Past → Now)</td>
+      <td>If + Past Perfect, would + V (now)</td>
+      <td>If his student <b>had not called</b> 911 immediately, he <b>would not be</b> walking today.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note plum');
+  nb.innerHTML = `<b>Power Combo (Past Tenses + Conditionals):</b><br>
+  Real clinical audits naturally move from <i>fact</i> (Past Tenses) to <i>reflection</i> (Conditionals):<br>
+  <i>"He <b>had been ignoring</b> his arrhythmia for months (fact). <b>Had he seen</b> a cardiologist earlier, he <b>would not be</b> recovering from a stroke today (Mixed Conditional)."</i>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 9 INTEGRATED PRACTICE: PAST TENSES + CONDITIONALS ---------------- */
+(() => {
+  const b = task(9, '🎯', 'Integrated Challenge: Past Tenses &amp; Conditionals', 'Select the exact form—mixing Past Tenses and Conditionals—to complete the clinical audit.');
+  const bank = ['had been living', 'would have caused', 'would not be', 'was reading'];
+  const G = [
+    ['While the professor ___ his lecture notes, his right hand suddenly dropped the pen.', 'was reading'],
+    ['Telemetry confirmed he ___ with silent atrial arrhythmia for months before the event.', 'had been living'],
+    ['If the CT scan had missed a hidden haemorrhage, thrombolysis ___ catastrophic bleeding.', 'would have caused'],
+    ['Had the ambulance arrived thirty minutes later, he ___ speaking so clearly today.', 'would not be']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('fp'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 10 READING & COMPREHENSION: CASE STUDY ---------------- */
+(() => {
+  const b = task(10, '📖', 'Case Study: The 4.5-Hour Window', 'Hover over the dotted terms for Ukrainian translations. Notice how Past Tenses establish the timeline while Conditionals evaluate the outcome.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p>
+      At 10:10 a.m., a 67-year-old history professor <b>was lecturing</b> to an auditorium when he suddenly <b>developed</b> severe <span class="ua-hover" data-ua="афазія (втрата мовлення)">aphasia</span> and right-sided <span class="ua-hover" data-ua="геміпарез (слабкість половини тіла)">hemiparesis</span>. 
+      A medical student in the front row <b>recognized</b> the signs immediately and <b>called</b> emergency services. 
+      Prior to that morning, the professor <b>had been experiencing</b> brief palpitations for weeks, yet he <b>had postponed</b> his annual ECG.
+    </p>
+    <p style="margin-top:12px;">
+      In stroke medicine, if blood flow <b>stops</b>, nearly two million neurons <b>die</b> every minute. 
+      By 10:42 a.m., a CT scan <b>had ruled out</b> cerebral <span class="ua-hover" data-ua="крововилив">haemorrhage</span>, allowing the team to initiate <span class="ua-hover" data-ua="тромболізис">thrombolysis</span> well inside the 4.5-hour window. 
+      Rapid <span class="ua-hover" data-ua="реперфузія (відновлення кровотоку)">reperfusion</span> followed, and cardiac monitoring later revealed an underlying <span class="ua-hover" data-ua="аритмія">arrhythmia</span>. 
+      During the audit, the neurologist noted: "If that student <b>had hesitated</b>, the professor <b>would have suffered</b> a permanent motor <span class="ua-hover" data-ua="неврологічний дефіцит">deficit</span>. 
+      In fact, if we <b>had not treated</b> him within the first hour, he <b>would not be</b> preparing for discharge today. 
+      If he <b>stays</b> on anticoagulants and completes speech therapy, <span class="ua-hover" data-ua="нейропластичність">neuroplasticity</span> <b>will restore</b> almost all of his fluency."
+    </p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['The professor had never experienced any warning signs before his stroke in the auditorium.', false, 'He had been experiencing brief palpitations for weeks.'],
+    ['The neurologist uses a Mixed Conditional to link the rapid first-hour treatment to the professor’s discharge today.', true, 'Correct — If we had not treated him (past) + he would not be preparing for discharge today (present).'],
+    ['Thrombolysis was started before the CT scan could rule out a haemorrhage.', false, 'The CT scan had ruled out haemorrhage before thrombolysis was initiated.']
+  ], 'r10_');
+})();
+
+/* ---------------- 11 SPEAKING ARENA (WITH STARTING PHRASES) ---------------- */
+(() => {
+  const b = task(11, '💬', 'Speaking Arena: Stroke Unit Audit', 'Spend 2 minutes on each prompt. Combine Past Tenses (facts) with Conditionals (analysis) using the starters below.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🎓</span>
+      <h4>Public Stroke Awareness</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">The professor survived with minimal deficit because a bystander recognized aphasia instantly. How would outcomes change if everyone learned the FAST signs?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If the student had not been sitting in the front row, the professor might have...</span>
+        <span class="starter-phrase">• If schools taught stroke recognition alongside CPR, survival rates would...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">⌚</span>
+      <h4>Wearables &amp; Silent Arrhythmia</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Smartwatches can now detect irregular heartbeats before a stroke ever occurs. Should doctors rely on consumer wearables for early screening?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• He had been ignoring palpitations for weeks; had he worn an ECG watch, it would have...</span>
+        <span class="starter-phrase">• If wearables flag an arrhythmia early, cardiologists can...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🚑</span>
+      <h4>Mobile Stroke Units</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Specialized ambulances with onboard CT scanners cost over $1 million each, yet they allow thrombolysis in the patient’s driveway. Are they worth the investment?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If our city funded mobile stroke units, paramedics would be able to...</span>
+        <span class="starter-phrase">• While the patient was being transported, valuable minutes were lost that could have...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🧩</span>
+      <h4>The Power of Neuroplasticity</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Recovery from hemiparesis and aphasia requires months of exhausting rehabilitation. What keeps patients motivated after an acute crisis?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Even though the patient had lost mobility on his right side, neuroplasticity...</span>
+        <span class="starter-phrase">• Provided that survivors receive early, consistent therapy, their deficit will...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+})();
+
+/* ---------------- 12 ERROR SPY ---------------- */
+(() => {
+  const b = task(12, '🔍', 'Error Spy: Past Tenses &amp; Conditionals Debug', 'Each sentence hides ONE mistake in either Past Tenses or Conditionals. Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['While the professor [gave] his lecture, sudden aphasia [interrupted] his [speech].', 0, ['was giving']],
+    ['If the CT scan [would have shown] a haemorrhage, thrombolysis [would have been] [cancelled].', 0, ['had shown']],
+    ['He [was experiencing] palpitations for three weeks before the stroke finally [struck] on [Monday].', 0, ['had been experiencing']],
+    ['If his student [had not called] 911 immediately, he [would not have been] recovering so well [today].', 1, ['would not be', 'wouldnt be']],
+    ['If reperfusion [will occur] within sixty minutes, the risk of permanent deficit [drops] [sharply].', 0, ['occurs']]
+  ];
+
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 13 ROLE-PLAY CHAT ---------------- */
+(() => {
+  const b = task(13, '📱', 'Role-Play: Discharge &amp; Recovery Consultation', 'Read the consultation aloud with your teacher, then continue for 3 more turns using the starting phrases below.');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Dr. Chen (Neurologist)</div>
+        <div>Your husband is doing remarkably well. Because the CT <b>had ruled out</b> a <b>haemorrhage</b> so quickly, we <b>achieved</b> full <b>reperfusion</b> with <b>thrombolysis</b>.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">Patient’s Spouse (You)</div>
+        <div>I still feel guilty. He <b>had been complaining</b> of palpitations for weeks. If I <b>had insisted</b> he see a cardiologist, this stroke <b>would never have happened</b>.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Dr. Chen</div>
+        <div>Please do not blame yourself—silent <b>arrhythmia</b> is notoriously tricky. Think of the positive side: if he <b>had not arrived</b> within the first hour, he <b>would still have</b> severe <b>hemiparesis</b> today.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">Patient’s Spouse (You)</div>
+        <div>That is true. What about his speech? If he <b>works</b> with the speech therapist every week, <b>will</b> his mild <b>aphasia</b> completely disappear?</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:16px;">
+      <span class="starter-label">Continue the Consultation Aloud (Pick a Role)</span>
+      <span class="starter-phrase">• Provided that he takes his new anticoagulants daily, his risk of...</span>
+      <span class="starter-phrase">• While he was resting in the stroke unit yesterday, he noticed...</span>
+      <span class="starter-phrase">• If we did not have neuroplasticity working in our favour, recovery would...</span>
+    </div>
+  `;
+})();
+
+/* ---------------- 14 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(14, '🏗️', 'C1 Synthesis Sentence Builder', 'Arrange the chunks to form a dramatic C1 audit sentence combining Past Perfect Continuous with a Mixed Conditional.');
+  const seq = [
+    'Although he had been ignoring',
+    'his silent arrhythmia for weeks,',
+    'had the student not called 911',
+    'during the lecture,',
+    'the professor would not be',
+    'walking out of the hospital today.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check syntax'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Master-level C1 syntax!' : ' Green = right place.';
+    if(all) ok('ord14');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 15 SPEAKING ROULETTE & WRITING LOG ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Diagnostic Audit Roulette &amp; Final Report', 'Spin to get a C1 speaking prompt combining Past Tenses and Conditionals. Speak for 60 seconds, then write your audit summary below.');
+  const CH = [
+    {
+      q: 'Reconstruct what the professor was doing when aphasia struck, then explain what would have happened if nobody had recognized the symptoms.',
+      s: 'Starting phrase: While the professor was lecturing, he suddenly developed... If nobody had...'
+    },
+    {
+      q: 'Explain how an undetected arrhythmia led to the stroke (Past Perfect Continuous), and use a Mixed Conditional to show how earlier screening would affect his life today.',
+      s: 'Starting phrase: He had been living with silent arrhythmia for months. Had he...'
+    },
+    {
+      q: 'Explain the Zero Conditional rule behind brain ischaemia, then predict the professor’s recovery using a First Conditional and neuroplasticity.',
+      s: 'Starting phrase: If brain tissue loses blood flow, ... Fortunately, if he completes...'
+    },
+    {
+      q: 'Imagine a hypothetical rural hospital without a CT scanner (Second Conditional). How would this case have unfolded differently?',
+      s: 'Starting phrase: If this emergency occurred in a remote clinic without a CT scanner, doctors would...'
+    },
+    {
+      q: 'Audit a fictional case where a patient had been skipping blood thinners and arrived too late for thrombolysis.',
+      s: 'Starting phrase: By the time the patient reached the ER, he had already missed... Had he...'
+    }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for your C1 Audit Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  b.appendChild(h('h3', null, '✍️ Final Diagnostic Audit Report')); b.lastChild.style.margin = '20px 0 8px';
+  b.appendChild(h('p', 'instr', 'Write a 5–6 sentence case audit combining at least <b>2 Past Tenses</b> and <b>2 Conditionals</b>. Try to activate at least <b>4</b> target items below.'));
+
+  const W = ['aphasia', 'hemiparesis', 'arrhythmia', 'haemorrhage', 'thrombolysis', 'reperfusion', 'deficit', 'neuroplasticity', 'had been', 'was ', 'would have', 'would not be', 'if '];
+  const ta = h('textarea'); ta.placeholder = 'While the 67-year-old patient was lecturing, he developed acute aphasia. He had been ignoring palpitations for weeks...';
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w.trim()}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target items used`;
+    if(n >= 4 && wc >= 35) ok('write');
+  };
+  ta.oninput = upd2; b.append(ta, wd, cnt); upd2();
+})();
+</script>
+</body>
+</html>
