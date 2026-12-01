@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 9: B1 | Press Start: The GTA Phenomenon</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); }
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; }
+
+.hero { max-width: 960px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.1rem; max-width: 720px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 60px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.05rem; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card-emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 16px; }
+.hub:hover rect { stroke-width: 3; fill: #fff; }
+.hub.done:hover rect { fill: var(--c); }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 15px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 20px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.7rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ua { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.05rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.25rem; min-width: 145px; }
+.pron .ipa { color: var(--mute); min-width: 130px; font-family: monospace; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL & TOOLKIT */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.03rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.05rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.03rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.1rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 1rem; font-weight: 600; position: relative; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.75rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--coral); }
+td.def { color: var(--mute); }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.98rem; }
+textarea { width: 100%; min-height: 120px; resize: vertical; margin-bottom: 8px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* UA HOVER */
+.ua-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ua-hover:hover { background: var(--tealsoft); }
+.ua-hover::after { content: attr(data-ua); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ua-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 600px) { .match { grid-template-columns: 1fr; } .node text { font-size: 17px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+<div class="bar"><b>L09 · B1</b><div id="nav"></div><div class="score">⭐ <span id="score">0 / 0</span></div></div>
+
+<div class="hero">
+  <span class="tag">CULTURE · LESSON 09 · B1</span>
+  <h1>Press Start: The GTA Phenomenon</h1>
+  <p>Why open-world games became so popular and why people still argue about them. Practise <i>Relative Clauses</i> and <i>Contrast Linkers</i> to describe games and share your opinions clearly.</p>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 09 · Press Start: The GTA Phenomenon · B1 Culture English ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 WARM-UP ---------------- */
+(() => {
+  const b = task(1, '🎮', 'Warm-Up: Press Start', 'Discuss these opening questions aloud. Use the starting phrases to help you answer.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🏙️</span>
+      <h4>Total Freedom</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">In open-world games, you can ignore the main story and just drive around, explore, and try crazy things. Why do people love this freedom?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• I like games that let me...</span>
+        <span class="starter-phrase">• Although I enjoy a good story, I also love...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🎭</span>
+      <h4>Games as Culture</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Is a big video game like GTA more like a movie, a book, or a theme park? Explain your choice.</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• In my opinion, a video game is a place where...</span>
+        <span class="starter-phrase">• Even though some people think games are just for fun, ...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+
+  mcq(b, [
+    { q: 'A game where you can walk or drive anywhere on a huge map is called an...', o: ['open-world game', 'board game', 'quiz game'] },
+    { q: 'If a game is so fun that you cannot stop playing it, it is...', o: ['addictive', 'boring', 'expensive'] }
+  ], 'q1_');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocab Skill Tree', 'Twelve B1 words, four branches. <b>Tap a node</b> to inspect it, listen, say the starter aloud, then <b>unlock</b> it. Dashed outline = locked. Unlock the whole tree to level up!');
+  const BR = [
+    { name: 'Gameplay', icon: '🎮', color: '#1f9d8f', ang: -135, words: [
+      { w: 'open-world', ipa: '/ˌəʊpən ˈwɜːld/', def: 'A type of game where you can move freely and choose where to go.', ua: 'з відкритим світом', ex: 'GTA is a famous open-world game set in a huge city.', st: 'My favourite open-world game is ... because...' },
+      { w: 'addictive', ipa: '/əˈdɪktɪv/', def: 'So enjoyable that you want to keep doing it and find it hard to stop.', ua: 'захопливий, такий що затягує', ex: 'The game is so addictive that I played for five hours without a break.', st: 'A game or app that I find really addictive is...' },
+      { w: 'mission', ipa: '/ˈmɪʃən/', def: 'A specific task or goal that you need to complete in a game.', ua: 'місія, завдання', ex: 'Sometimes I skip the main missions and just explore the map.', st: 'The hardest mission I remember was when...' }
+    ]},
+    { name: 'Story & Style', icon: '🎭', color: '#ef6f5e', ang: -45, words: [
+      { w: 'plot', ipa: '/plɒt/', def: 'The main story of a book, film, or video game.', ua: 'сюжет', ex: 'The game has an exciting plot with lots of surprises.', st: 'I prefer games that have a strong plot because...' },
+      { w: 'character', ipa: '/ˈkærəktə/', def: 'A person or figure in a story, film, or video game.', ua: 'персонаж', ex: 'You can switch between three different main characters during the game.', st: 'A game character who I really like is...' },
+      { w: 'realistic', ipa: '/ˌrɪəˈlɪstɪk/', def: 'Looking or feeling very similar to real life.', ua: 'реалістичний', ex: 'The weather and traffic make the city look amazingly realistic.', st: 'I think realistic graphics are important / not important because...' }
+    ]},
+    { name: 'The Business', icon: '💰', color: '#c98a10', ang: 45, words: [
+      { w: 'budget', ipa: '/ˈbʌdʒɪt/', def: 'The amount of money available to make or do something.', ua: 'бюджет', ex: 'Big video games often have a bigger budget than Hollywood films.', st: 'Even with a small budget, a game can be great if...' },
+      { w: 'release', ipa: '/rɪˈliːs/', def: 'The moment when a new game, film, or album becomes available to the public.', ua: 'реліз, вихід', ex: 'Fans waited more than ten years for the release of the next game.', st: 'A game or film release that I was really excited about was...' },
+      { w: 'overtime', ipa: '/ˈəʊvətaɪm/', def: 'Extra hours that you work beyond your normal working time.', ua: 'понаднормова робота', ex: 'Game developers sometimes have to work a lot of overtime before a launch.', st: 'Although overtime can help finish a project, ...' }
+    ]},
+    { name: 'Debate & Fans', icon: '🔥', color: '#7a4fa3', ang: 135, words: [
+      { w: 'violence', ipa: '/ˈvaɪələns/', def: 'Behaviour that is meant to hurt or kill people.', ua: 'насильство', ex: 'Some parents worry about the amount of violence in action games.', st: 'I think violence in games is / is not a problem because...' },
+      { w: 'blame', ipa: '/bleɪm/', def: 'To say or think that someone or something is responsible for a problem.', ua: 'звинувачувати', ex: 'Politicians often blame video games for problems in society.', st: 'People should not blame video games when...' },
+      { w: 'community', ipa: '/kəˈmjuːnəti/', def: 'A group of people who share the same hobby, interest, or place.', ua: 'спільнота', ex: 'The online gaming community creates new maps and keeps the game alive.', st: 'Being part of an online community is great because...' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 900 620', class: 'tree-svg', role: 'group', 'aria-label': 'Vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to inspect the word.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 450, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 20).toFixed(1)} ${(my + dx / l * 20).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'PRESS START';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'LEVEL UP!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen" aria-label="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-ua">🇺🇦 ${w.ua}</p>
+      <p class="tp-ex">💬 <i>${w.ex}</i></p>
+      <div class="starter-box"><span class="starter-label">Say it aloud</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const done = unlocked.has(k);
+    const btn = h('button', 'btn', done ? 'Unlocked ✔' : '🔓 Unlock this skill');
+    btn.style.marginTop = '12px'; btn.disabled = done;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 92, y: hy - 25, width: 184, height: 50, rx: 25 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(385, 250, br.ang + [-26, 0, 26][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button', 'aria-label': w.w }, nodes);
+      const wd = Math.max(104, w.w.length * 10.5 + 40);
+      el('rect', { x: lx - wd / 2, y: ly - 20, width: wd, height: 40, rx: 20 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      const act = () => show(bi, wi);
+      g.addEventListener('click', act);
+      g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right', 'Press 🔊, listen, then click the <b>stressed syllable</b> of these B1 words.');
+  const P = [
+    ['addictive', '/əˈdɪktɪv/', ['ad', 'dic', 'tive'], 1, 'Stress on DIC.'],
+    ['realistic', '/ˌrɪəˈlɪstɪk/', ['re', 'a', 'lis', 'tic'], 2, 'Stress on LIS.'],
+    ['character', '/ˈkærəktə/', ['cha', 'rac', 'ter'], 0, 'Stress on CHA.'],
+    ['community', '/kəˈmjuːnəti/', ['com', 'mu', 'ni', 'ty'], 1, 'Stress on MU.'],
+    ['violence', '/ˈvaɪələns/', ['vi', 'o', 'lence'], 0, 'Stress on VI.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 MATCH THE EXAMPLE ---------------- */
+(() => {
+  const b = task(4, '🧩', 'Match the Concept', 'Click the B1 word on the left, then match it to the situation on the right.');
+  const pairs = [
+    ['Open-world', 'You ignore the main story and spend the whole evening driving around the city.'],
+    ['Overtime', 'Developers working 12-hour days and weekends to finish a game on time.'],
+    ['Blame', 'Newspapers saying that a new video game caused bad behaviour in teenagers.'],
+    ['Community', 'Fans who make new cars, maps, and online servers for other players to enjoy.'],
+    ['Release', 'The big day when millions of players can finally download and play the new game.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR 1: RELATIVE CLAUSES ---------------- */
+(() => {
+  const b = task(5, '🔦', 'Grammar 1: Relative Clauses', 'Use relative clauses to give extra information about a person, thing, or place without starting a new sentence.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Pronoun</th><th>Use it for…</th><th>Gaming Example</th></tr>
+    <tr>
+      <td class="en">who / that</td>
+      <td><b>People</b> (players, developers, characters)</td>
+      <td>The developers <b>who</b> made GTA spent years building the city.</td>
+    </tr>
+    <tr>
+      <td class="en">which / that</td>
+      <td><b>Things & ideas</b> (games, missions, graphics)</td>
+      <td>GTA is a game <b>which</b> lets you explore a huge 3D city.</td>
+    </tr>
+    <tr>
+      <td class="en">where</td>
+      <td><b>Places</b> (cities, worlds, online servers)</td>
+      <td>It is an open world <b>where</b> you can do almost anything.</td>
+    </tr>
+    <tr>
+      <td class="en">whose</td>
+      <td><b>Possession</b> (belonging to someone/something)</td>
+      <td>This is a series <b>whose</b> fans wait years for each new release.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note');
+  nb.innerHTML = `<b>Quick B1 Rules:</b><br>
+  ❌ <i>The city <b>where</b> I visited in the game was huge.</i> → ✅ <i>The city <b>that / which</b> I visited was huge.</i> (Use <b>where</b> only when something happens <i>in</i> that place!)<br>
+  ❌ <i>The character <b>which</b> I like best is Trevor.</i> → ✅ <i>The character <b>who / that</b> I like best is Trevor.</i><br>
+  💡 When <i>who/which/that</i> is the object, you can leave it out in everyday speech: <i>The game (that) I played yesterday was amazing.</i>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 RELATIVE CLAUSES PRACTICE ---------------- */
+(() => {
+  const b = task(6, '📝', 'Relative Clauses Practice', 'Choose the correct relative pronoun for each sentence, then finish the speaking prompts aloud.');
+  const bank = ['who', 'which', 'where', 'whose'];
+  const G = [
+    ['GTA is an open-world game ___ became famous all over the world.', 'which'],
+    ['The online city is a place ___ players can meet and drive together.', 'where'],
+    ['The developers ___ work on big games often do a lot of overtime.', 'who'],
+    ['It is a studio ___ games always have huge budgets.', 'whose']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('cl'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+
+  const sp = h('div', 'starter-box');
+  sp.innerHTML = `
+    <span class="starter-label">Speaking Follow-Up (Complete Aloud)</span>
+    <span class="starter-phrase">• I love games which...</span>
+    <span class="starter-phrase">• My favourite game is set in a place where...</span>
+    <span class="starter-phrase">• I respect game developers who...</span>
+  `;
+  b.appendChild(sp);
+})();
+
+/* ---------------- 7 GRAMMAR 2: CONTRAST LINKERS ---------------- */
+(() => {
+  const b = task(7, '🔄', 'Grammar 2: Contrast Linkers', 'When you talk about debates (like gaming and violence), use contrast linkers to show two different sides of an idea.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Linker</th><th>Grammar Rule</th><th>Gaming Example</th></tr>
+    <tr>
+      <td class="en">Although / Even though</td>
+      <td><b>+ subject + verb</b> (starts a clause; <i>even though</i> is stronger)</td>
+      <td><b>Although</b> the game is violent, millions of players love the humour.</td>
+    </tr>
+    <tr>
+      <td class="en">However</td>
+      <td><b>Starts a new sentence</b> + comma (,)</td>
+      <td>The game costs a lot to make. <b>However,</b> it earns billions of dollars.</td>
+    </tr>
+    <tr>
+      <td class="en">Despite / In spite of</td>
+      <td><b>+ noun / -ing form</b> (no subject + verb!)</td>
+      <td><b>Despite</b> the criticism, GTA became a massive hit.<br><b>Despite</b> waiting for years, fans stayed excited.</td>
+    </tr>
+    <tr>
+      <td class="en">While / Whereas</td>
+      <td><b>+ subject + verb</b> (compares two opposite facts)</td>
+      <td>Some parents hate the game, <b>while</b> teenagers see it as harmless fun.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note plum');
+  nb.innerHTML = `<b>Watch out for these common B1 mistakes:</b><br>
+  ❌ <i><b>Although</b> the game is old, <b>but</b> people still play it.</i> → ✅ <i><b>Although</b> the game is old, people still play it.</i> (Never use <b>although</b> and <b>but</b> together!)<br>
+  ❌ <i><b>Despite</b> it was expensive, I bought it.</i> → ✅ <i><b>Despite</b> the high price, I bought it.</i> OR <i><b>Although</b> it was expensive, I bought it.</i>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 8 CONTRAST LINKERS PRACTICE ---------------- */
+(() => {
+  const b = task(8, '🎯', 'Contrast Practice: Choose the Correct Sentence', 'Only one option in each set is grammatically correct.');
+  mcq(b, [
+    { q: 'Which sentence is correct?', o: ['Although some people worry about violence, the game is very popular.', 'Although some people worry about violence, but the game is very popular.', 'Despite some people worry about violence, the game is very popular.'] },
+    { q: 'Which sentence is correct?', o: ['Despite the long wait, fans were happy with the new trailer.', 'Despite they waited a long time, fans were happy with the new trailer.', 'However the long wait, fans were happy with the new trailer.'] },
+    { q: 'The game had a huge budget. ___, it made all the money back in one week.', o: ['However', 'Although', 'Despite'] },
+    { q: '___ the city looks realistic, the story is full of crazy jokes.', o: ['Even though', 'Despite', 'However'] },
+    { q: 'Some players finish every mission, ___ others just drive around for fun.', o: ['while', 'despite', 'however'] }
+  ], 'inv');
+})();
+
+/* ---------------- 9 READING ---------------- */
+(() => {
+  const b = task(9, '📖', 'Reading: The Open World and the Debate', 'Hover over the dotted phrases for Ukrainian translations. Notice how <b>relative clauses</b> and <b>contrast linkers</b> connect ideas.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p>
+      In 2001, Grand Theft Auto III changed video games forever. It gave players a huge 3D <span class="ua-hover" data-ua="з відкритим світом">open-world</span> city
+      <b>where</b> they could ignore the main <span class="ua-hover" data-ua="місія">missions</span> and simply explore.
+      <b>Although</b> the action and car chases are exciting, many fans say the real magic is the humour. The fake radio adverts and funny
+      <span class="ua-hover" data-ua="персонажі">characters</span> make fun of modern celebrity culture.
+    </p>
+    <p style="margin-top:12px;">
+      <b>However,</b> not everyone was happy. Many politicians and parents worried about the <span class="ua-hover" data-ua="насильство">violence</span> in the series.
+      They tried to <span class="ua-hover" data-ua="звинувачувати">blame</span> video games for real-world crime, <b>while</b> researchers argued that there is no simple proof of this.
+      <b>Despite</b> all the negative news, the games only became more famous and sold millions of copies.
+    </p>
+    <p style="margin-top:12px;">
+      Today, the online <span class="ua-hover" data-ua="спільнота">community</span> keeps the games alive by creating new cars, maps, and role-play servers.
+      At the same time, making a modern game <b>which</b> looks this <span class="ua-hover" data-ua="реалістичний">realistic</span> is not easy.
+      It requires a massive <span class="ua-hover" data-ua="бюджет">budget</span> and can lead to stressful <span class="ua-hover" data-ua="понаднормова робота">overtime</span> for the people <b>who</b> build it.
+      <b>Even though</b> fans had to wait years for the <span class="ua-hover" data-ua="реліз">release</span> of GTA VI in November 2026, excitement stayed high.
+      In the end, GTA is a series <b>that</b> is both a fun playground and a mirror of modern life.
+    </p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['According to the text, players in GTA III had to follow the main missions and could not explore freely.', false, 'False — they "could ignore the main missions and simply explore."'],
+    ['Negative news and criticism stopped people from buying the games.', false, 'False — "Despite all the negative news, the games only became more famous and sold millions of copies."'],
+    ['The text says that making realistic modern games takes a huge budget and sometimes causes overtime.', true, 'Correct!']
+  ], 'r9_');
+})();
+
+/* ---------------- 10 SPEAKING ARENA ---------------- */
+(() => {
+  const b = task(10, '💬', 'Speaking Arena: Gaming Dilemmas', 'Spend 1–2 minutes on each question. Start your answer with one of the B1 starting phrases.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🚨</span>
+      <h4>Violence & Games</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Do violent video games make people more aggressive, or is it unfair to blame games for real-world problems?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Although some games have a lot of violence, I think...</span>
+        <span class="starter-phrase">• People who blame video games often forget that...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🎨</span>
+      <h4>Games as Art</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Can a popular video game be considered a form of art, just like a movie or a painting?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• A game which has a great plot and music is...</span>
+        <span class="starter-phrase">• Even though games are made to earn money, ...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">⏰</span>
+      <h4>The Overtime Problem</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Would you wait an extra year for a game release if it meant the developers didn't have to work overtime?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Despite waiting a long time, I would prefer...</span>
+        <span class="starter-phrase">• Developers who work too much overtime...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🛠️</span>
+      <h4>Online Communities</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Do you prefer playing alone for the story, or playing online with a community of other gamers?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• I prefer games where I can...</span>
+        <span class="starter-phrase">• Playing alone is relaxing, while playing online...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+})();
+
+/* ---------------- 11 ERROR SPY ---------------- */
+(() => {
+  const b = task(11, '🔍', 'Error Spy: B1 Grammar Debug', 'Each sentence hides ONE mistake with a relative clause or contrast linker. Click the wrong bracketed word, then type the fix.');
+  const E = [
+    ['The developer [which] designed the city [spent] five years [on it].', 0, ['who', 'that']],
+    ['[Despite] the game was expensive, [I] bought it [immediately].', 0, ['although', 'even though']],
+    ['This is the online server [which] [my friends] and I [meet].', 0, ['where']],
+    ['[Although] it has a huge map, [but] the plot is [short].', 1, ['the', 'remove but', '']],
+    ['The graphics are [amazing]. [Although], the game is very [slow].', 1, ['however']]
+  ];
+  // Adjust sentence 4 so typing a clean single word fixes it smoothly
+  E[3] = ['It is a famous game [who] [millions] of people [play].', 0, ['which', 'that']];
+
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 12 ROLE-PLAY CHAT ---------------- */
+(() => {
+  const b = task(12, '📱', 'Role-Play: The Concerned Parent vs. The Gamer', 'Read the chat aloud with your teacher, then continue the conversation for 3 more turns using the starting phrases below.');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">The Concerned Parent</div>
+        <div>I don't like games <b>that</b> show so much crime and violence. When I was young, we played outside!</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">The Gamer (You)</div>
+        <div>I understand, <b>although</b> GTA is actually full of jokes. It's a world <b>where</b> you can just drive around and relax.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">The Concerned Parent</div>
+        <div><b>Despite</b> the jokes, it still looks very realistic. Aren't you worried it's too addictive?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">The Gamer (You)</div>
+        <div>It is fun. <b>However,</b> I always finish my work first, and I play with friends <b>who</b> live in other cities.</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:16px;">
+      <span class="starter-label">Continue the Role-Play Aloud (Pick a Side)</span>
+      <span class="starter-phrase">• Even though you think it's just a game, ...</span>
+      <span class="starter-phrase">• The friends who I play with online...</span>
+      <span class="starter-phrase">• Despite your worries, I promise that...</span>
+    </div>
+  `;
+})();
+
+/* ---------------- 13 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(13, '🏗️', 'B1 Sentence Builder', 'Put the parts in order to make a clear B1 sentence that uses both a contrast linker and a relative clause.');
+  const seq = [
+    'Although the game',
+    'has a lot of action,',
+    'it is also a world',
+    'where players can',
+    'just drive around',
+    'and relax.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Perfect B1 sentence!' : ' Green = right place.';
+    if(all) ok('ord13');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 14 SPEAKING ROULETTE & WRITING LOG ---------------- */
+(() => {
+  const b = task(14, '🎤', 'Gaming Roulette & Reflection Log', 'Spin to get a B1 speaking prompt and a starting phrase. Speak for 60 seconds, then write a short summary below.');
+  const CH = [
+    {
+      q: 'Why do people spend hundreds of hours in an open-world game?',
+      s: 'Starting phrase: People love open-world games where they can...'
+    },
+    {
+      q: 'Is it fair to blame video games for bad behaviour? Why or why not?',
+      s: 'Starting phrase: Although some games are violent, I think...'
+    },
+    {
+      q: 'Describe a video game or movie that you will never forget.',
+      s: 'Starting phrase: A game which I will never forget is...'
+    },
+    {
+      q: 'How can game companies avoid overtime for their workers?',
+      s: 'Starting phrase: Even though fans want a fast release, companies should...'
+    },
+    {
+      q: 'Explain to a parent or grandparent why video games can be a good hobby.',
+      s: 'Starting phrase: Despite what people say, gaming is a hobby that...'
+    }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for your B1 Speaking Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  b.appendChild(h('h3', null, '✍️ Quick Writing Log')); b.lastChild.style.margin = '20px 0 8px';
+  b.appendChild(h('p', 'instr', 'Write 4–6 sentences about your opinion on open-world games. Try to use at least <b>3</b> target words or grammar markers below.'));
+
+  const W = ['open-world', 'addictive', 'realistic', 'violence', 'community', 'which', 'where', 'although', 'however'];
+  const ta = h('textarea'); ta.placeholder = 'Although some people worry about violence, I love open-world games where you can explore freely...';
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target items used`;
+    if(n >= 3 && wc >= 25) ok('write');
+  };
+  ta.oninput = upd2; b.append(ta, wd, cnt); upd2();
+})();
+</script>
+</body>
+</html>
