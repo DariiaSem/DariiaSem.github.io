@@ -1,86 +1,529 @@
-import math
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15-Lesson Plan &amp; 50-Word Mind Map: B1.2 | Physical Rehab Doctor</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --ocean: #3a7ca5;
+    --oceansoft: #e4f0f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
 
-# Let's test a clean 5-branch radial layout with 2 tiers (4 inner + 6 outer)
-# and verify ZERO bounding-box overlaps!
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 8px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); padding: 4px 14px; border-radius: 20px; font-weight: 800; font-size: .86rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; font-size: 0.9rem; }
 
-BRANCH_NAMES = [
-    ("Intro & Small Talk", -90),
-    ("Meetings & Opinions", -18),
-    ("Rehab Assessment", 54),
-    ("Therapy & Recovery", 126),
-    ("Travel & Cities", 198),
-]
+.hero { max-width: 1040px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 5.2vw, 3.1rem); line-height: 1.08; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 760px; }
+.pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.pill { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 4px 14px; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
 
-WORDS = [
-    # Branch 0
-    ["specialize in", "based in", "focus on", "what brings you", "how are you finding",
-     "first time in", "that sounds fascinating", "how does it compare", "by the way", "keep in touch"],
-    # Branch 1
-    ["from my experience", "I see your point", "what works well", "in my view", "could you clarify",
-     "I would add that", "on the other hand", "let me put it another way", "gather my thoughts", "takeaway"],
-    # Branch 2
-    ["range of motion", "gait analysis", "baseline function", "muscle weakness", "joint stiffness",
-     "postural balance", "weight-bearing", "clinical picture", "neurological deficit", "chronic pain"],
-    # Branch 3
-    ["mobility training", "pain management", "gradual progression", "regain independence", "prevent relapse",
-     "long-term outcome", "tailor the plan", "multidisciplinary team", "early mobilization", "discharge goals"],
-    # Branch 4
-    ["connecting flight", "delayed baggage", "boarding gate", "within walking distance", "public transit",
-     "could you point me", "could I have", "dietary preference", "split the bill", "there seems to be"],
-]
+main { max-width: 1040px; margin: 0 auto; padding: 0 16px 60px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 62px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(2) .num { background: var(--coral); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 16px; font-size: 1.02rem; }
 
-cx, cy = 1100, 950
-R_hub_x, R_hub_y = 280, 240
+/* PHASE TABS FOR 15-LESSON ROADMAP */
+.phase-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ptab { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 16px; font-weight: 800; font-size: 0.92rem; cursor: pointer; color: var(--ink); transition: all 0.2s; font-family: inherit; }
+.ptab:hover { border-color: var(--teal); }
+.ptab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+.ptab.active[data-p="2"] { background: var(--coral); border-color: var(--coral); }
+.ptab.active[data-p="3"] { background: var(--plum); border-color: var(--plum); }
 
-# Inner ring: 4 nodes, Outer ring: 6 nodes
-# Let's place them along radial sectors with generous radii
-R1_x, R1_y = 580, 500
-R2_x, R2_y = 920, 790
+.lesson-list { display: flex; flex-direction: column; gap: 12px; }
+.lcard { background: var(--bg); border: 1px solid var(--line); border-left: 6px solid var(--teal); border-radius: 14px; padding: 14px 16px; transition: all 0.2s; }
+.lcard.p2 { border-left-color: var(--coral); }
+.lcard.p3 { border-left-color: var(--plum); }
+.lcard.completed { background: var(--oksoft); border-color: var(--ok); border-left-color: var(--ok); }
+.lhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lbadge { background: var(--ink); color: #fff; border-radius: 10px; padding: 2px 10px; font-size: 0.8rem; font-weight: 800; }
+.ltitle { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 800; color: var(--ink); flex: 1; }
+.lcheck { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 800; color: var(--mute); cursor: pointer; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 3px 12px; }
+.lcheck input { accent-color: var(--ok); width: 16px; height: 16px; cursor: pointer; }
+.lmeta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; font-size: 0.92rem; }
+.lmeta-item { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.lmeta-item b { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mute); margin-bottom: 2px; }
 
-rects = []
-# Center
-rects.append(("CENTER", cx - 78, cy - 78, cx + 78, cy + 78))
+/* ZOOMABLE 50-WORD MIND MAP */
+.map-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.zoom-group, .jump-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.zbtn { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 6px 12px; font-family: inherit; font-weight: 800; font-size: 0.88rem; cursor: pointer; color: var(--ink); transition: all 0.15s; }
+.zbtn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.zbtn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.zlevel { font-weight: 800; font-size: 0.9rem; color: var(--plum); min-width: 52px; text-align: center; }
 
-for bi, (bname, ang) in enumerate(BRANCH_NAMES):
-    hx = cx + R_hub_x * math.cos(math.radians(ang))
-    hy = cy + R_hub_y * math.sin(math.radians(ang))
-    hw, hh = 210, 52
-    rects.append((f"HUB:{bname}", hx - hw/2, hy - hh/2, hx + hw/2, hy + hh/2))
-    
-    # Inner 4 nodes: angles -24, -8, +8, +24
-    inner_offsets = [-24, -8, 8, 24]
-    # Outer 6 nodes: angles -27.5, -16.5, -5.5, +5.5, +16.5, +27.5
-    outer_offsets = [-28, -16.8, -5.6, 5.6, 16.8, 28]
-    
-    for wi, w in enumerate(WORDS[bi]):
-        if wi < 4:
-            a = ang + inner_offsets[wi]
-            lx = cx + R1_x * math.cos(math.radians(a))
-            ly = cy + R1_y * math.sin(math.radians(a))
-        else:
-            a = ang + outer_offsets[wi - 4]
-            lx = cx + R2_x * math.cos(math.radians(a))
-            ly = cy + R2_y * math.sin(math.radians(a))
-        wd = max(125, len(w) * 9.6 + 44)
-        ht = 42
-        rects.append((w, lx - wd/2, ly - ht/2, lx + wd/2, ly + ht/2))
+.tree-wrap { position: relative; background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 24px 24px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; overflow: hidden; height: 640px; cursor: grab; user-select: none; touch-action: none; }
+.tree-wrap.dragging { cursor: grabbing; }
+.tree-hint { position: absolute; bottom: 12px; right: 14px; background: rgba(255,255,255,0.92); border: 1px solid var(--line); border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 700; color: var(--mute); pointer-events: none; z-index: 5; }
+.tree-svg { width: 100%; height: 100%; display: block; }
 
-# Check overlaps with 10px padding
-pad = 8
-overlaps = []
-for i in range(len(rects)):
-    n1, x1a, y1a, x1b, y1b = rects[i]
-    for j in range(i+1, len(rects)):
-        n2, x2a, y2a, x2b, y2b = rects[j]
-        if not (x1b + pad < x2a or x2b + pad < x1a or y1b + pad < y2a or y2b + pad < y1a):
-            overlaps.append((n1, n2))
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .28; transition: opacity .3s; }
+.tline.hubline { stroke-width: 5.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3.5; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 8 5; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 6; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 7.5; }
+.hub { cursor: pointer; }
+.hub text { font-family: 'Fraunces', serif; font-size: 18px; }
+.hub:hover rect { stroke-width: 5.5; fill: var(--goldsoft); }
+.hub.done rect { fill: var(--c); }
+.hub.done text { fill: #fff; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 20px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 26px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
 
-print("Overlaps count:", len(overlaps))
-for o in overlaps[:10]:
-    print("  Overlap:", o)
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 16px 20px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.65rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; font-size: 0.98rem; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 3px 12px; font-weight: 800; font-size: .82rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ru { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+.say { background: none; border: none; cursor: pointer; font-size: 1.25rem; padding: 2px 6px; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: var(--bg); border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.94rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+.btn { background: var(--teal); color: #fff; border: 2px solid var(--teal); border-radius: 12px; padding: 8px 16px; cursor: pointer; font-weight: 800; font-size: .95rem; font-family: inherit; transition: opacity 0.2s; }
+.btn:hover { opacity: 0.9; }
+.btn:disabled { opacity: .65; cursor: default; }
 
-min_x = min(r[1] for r in rects)
-max_x = max(r[3] for r in rects)
-min_y = min(r[2] for r in rects)
-max_y = max(r[4] for r in rects)
-print(f"Bounds: x=[{min_x:.0f}, {max_x:.0f}], y=[{min_y:.0f}, {max_y:.0f}]")
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .tree-wrap { height: 480px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>B1.2 · Belgium Prep</b>
+  <div id="nav"></div>
+  <div class="score">⭐ <span id="score">0 / 0</span></div>
+</div>
+
+<div class="hero">
+  <span class="tag">15-LESSON PLAN + 50-WORD MIND MAP · B1.2 MEDICAL &amp; TRAVEL ENGLISH</span>
+  <h1>Belgium Rehab Course Prep: Speaking Plan &amp; 50-Word Map</h1>
+  <p>A 15-lesson communication roadmap and an interactive, zoomable 50-word vocabulary mind map designed for a Physical Rehabilitation Doctor preparing for a 4-day clinical course in Belgium.</p>
+  <div class="pill-row">
+    <span class="pill">🩺 Physical Rehabilitation</span>
+    <span class="pill">🇧🇪 4-Day Course in Belgium</span>
+    <span class="pill">🗓️ 15 Speaking Lessons</span>
+    <span class="pill">🗺️ 50 Zoomable Chunks + 🇷🇺 Hints</span>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>15-Lesson Custom Course Plan &amp; 50-Word Mind Map · B1.2 Belgium Prep ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+const unok = k => { if(done.has(k)) { done.delete(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+const main = $('#tasks');
+function task(n, icon, navLabel, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, navLabel); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+/* ---------------- 1 THE 15-LESSON ROADMAP ---------------- */
+(() => {
+  const b = task(1, '🗓️', '1. 15-Lesson Plan', 'The 15-Lesson Speaking Roadmap', 'Filter by course phase or view all 15 lessons. Check off completed lessons to track your progress toward the 4-day course in Belgium.');
+
+  const LESSONS = [
+    { n: 1, p: 1, title: 'Who I Am: The 30-Second Doctor Intro', scenario: 'Meeting colleagues at registration in Belgium without freezing or translating.', speak: 'Build & rehearse 3 versions of your intro (10s, 30s, 60s) with zero pauses.', gram: 'Present Simple + 3rd person -s (My clinic focuses on... / My team treats...)', vocab: 'Intro & Small Talk branch' },
+    { n: 2, p: 1, title: 'Airports, Connections & Lost Luggage', scenario: 'Check-in, boarding gates, customs questions, and reporting a delayed suitcase.', speak: 'Fast-paced role-play: explaining what your suitcase looks like & asking for updates.', gram: 'Past Simple -ed endings (My flight arrived late / I checked in two bags)', vocab: 'Travel & Cities branch' },
+    { n: 3, p: 1, title: 'Arriving in Belgium: Hotels & New Cities', scenario: 'Checking into the hotel, asking for directions, buying train/tram tickets.', speak: 'Polite indirect questions (Could you tell me where...?) instead of direct Russian/Hebrew phrasing.', gram: 'Question word order + Present Continuous (I am staying until Friday)', vocab: 'Travel & Cities branch' },
+    { n: 4, p: 1, title: 'Cafes, Restaurants & Coffee Breaks', scenario: 'Ordering food, asking about ingredients, splitting the bill with colleagues.', speak: 'Role-play at a Brussels cafe + handling small misunderstandings smoothly.', gram: 'Polite modals (Could I have / Would it be possible) vs. blunt imperatives', vocab: 'Travel & Cities branch' },
+    { n: 5, p: 1, title: 'Effortless Small Talk & Keeping Conversations Alive', scenario: 'Chatting during coffee breaks with doctors from France, Germany, and the Netherlands.', speak: 'The "Answer + Add + Ask" technique so conversations never die after 2 sentences.', gram: 'Present Perfect for travel & experience (Have you been to Belgium before?)', vocab: 'Intro & Small Talk branch' },
+    { n: 6, p: 2, title: 'Explaining My Specialty: Physical Rehabilitation', scenario: 'Describing what you do daily in Israel and how your rehab department works.', speak: '2-minute guided monologue using the Mind Map (no script allowed).', gram: 'Present Simple vs. Present Continuous + clear -s/-es endings', vocab: 'Rehab Assessment branch' },
+    { n: 7, p: 2, title: 'Telling a Patient Recovery Story', scenario: 'Sharing a memorable clinical case with another doctor over lunch.', speak: 'Storytelling structure: Baseline -> Intervention -> Result (3-minute timed talk).', gram: 'Past Simple (-ed pronunciation /t/, /d/, /ɪd/) vs. Present Perfect (has improved)', vocab: 'Therapy & Recovery branch' },
+    { n: 8, p: 2, title: 'Clinical "What Ifs": Treatment Plans & Prognosis', scenario: 'Explaining what happens if a patient follows or skips a rehab protocol.', speak: 'Discussing 4 rehab case cards: predicting outcomes and setting realistic goals.', gram: 'Zero & First Conditionals (If a patient starts early, recovery will be faster)', vocab: 'Rehab Assessment + Therapy' },
+    { n: 9, p: 2, title: 'Speaking Up at Meetings: Giving Your Opinion', scenario: 'Sharing your perspective during a workshop roundtable without apologizing for your English.', speak: 'Opinion ladder: Agreeing, adding a nuance, and politely disagreeing.', gram: 'Opinion chunks + verb agreement (What works well in our clinic is...)', vocab: 'Meetings & Opinions branch' },
+    { n: 10, p: 2, title: 'Hypothetical Cases & Clinical Recommendations', scenario: 'Suggesting alternative therapy plans during case discussions.', speak: 'Peer consultation role-play: "What would you do with this patient?"', gram: 'Second Conditional (If I were treating this patient, I would focus on...)', vocab: 'Meetings & Opinions + Therapy' },
+    { n: 11, p: 3, title: 'Belgium Day 1 Simulation: Arrival & Welcome Reception', scenario: 'Airport -> Hotel -> Conference badge pickup -> First 3 introductions.', speak: 'Continuous 25-minute immersive role-play with surprise mini-problems.', gram: 'Mixed Tenses check (gentle feedback at the end only)', vocab: 'Intro + Travel branches' },
+    { n: 12, p: 3, title: 'Belgium Day 2 Simulation: Asking Questions After a Talk', scenario: 'Raising your hand after a lecture and asking a clear, confident clinical question.', speak: 'The 3-step question formula: Context -> Specific Question -> Thank you.', gram: 'Conditionals + polite framing (If you applied this to elderly patients, would...?)', vocab: 'Meetings + Rehab Assessment' },
+    { n: 13, p: 3, title: 'Belgium Day 3 Simulation: Debating a Rehab Approach', scenario: 'Defending your clinical opinion when a colleague suggests a different method.', speak: 'High-confidence speaking under mild pressure using rescue phrases.', gram: 'Zero, 1st & 2nd Conditional accuracy in spontaneous speech', vocab: 'Meetings + Therapy branches' },
+    { n: 14, p: 3, title: 'Belgium Day 4 Simulation: Networking Dinner & Follow-Up', scenario: 'Casual dinner conversation, exchanging contacts, talking about Israel & culture.', speak: 'Switching naturally between medical talk and relaxed personal small talk.', gram: 'Past & Future wrap-up (I have learned so much / I will definitely try...)', vocab: 'Intro + Travel branches' },
+    { n: 15, p: 3, title: 'Final Dress Rehearsal & Personal Pocket Cheat Sheet', scenario: 'Full 4-day highlight reel + handling unexpected travel or meeting moments.', speak: 'Timed fluency challenge (60s–90s spontaneous prompts) with zero translation.', gram: 'Personal Top-5 Endings & Conditionals Checklist', vocab: 'All 50 Mind Map Words' }
+  ];
+
+  reg(LESSONS.length);
+
+  const tabs = h('div', 'phase-tabs');
+  const tabData = [
+    { id: 'all', label: 'All 15 Lessons' },
+    { id: '1', label: 'Phase 1: Travel & Small Talk (L1–5)' },
+    { id: '2', label: 'Phase 2: Rehab & Meetings (L6–10)' },
+    { id: '3', label: 'Phase 3: Belgium Simulation (L11–15)' }
+  ];
+
+  const listWrap = h('div', 'lesson-list');
+  const completedLessons = new Set();
+
+  function renderLessons(filter) {
+    listWrap.innerHTML = '';
+    LESSONS.filter(l => filter === 'all' || String(l.p) === filter).forEach(l => {
+      const card = h('div', `lcard p${l.p}` + (completedLessons.has(l.n) ? ' completed' : ''));
+      card.innerHTML = `
+        <div class="lhead">
+          <span class="lbadge">Lesson ${l.n}</span>
+          <span class="ltitle">${l.title}</span>
+          <label class="lcheck"><input type="checkbox" ${completedLessons.has(l.n) ? 'checked' : ''}> Done</label>
+        </div>
+        <div style="color:var(--mute); font-size:0.95rem; font-weight:600;">📍 Scenario: ${l.scenario}</div>
+        <div class="lmeta">
+          <div class="lmeta-item"><b>🗣️ Speaking Goal</b>${l.speak}</div>
+          <div class="lmeta-item"><b>🔧 Grammar Focus</b>${l.gram}</div>
+          <div class="lmeta-item"><b>🗺️ Mind Map Focus</b>${l.vocab}</div>
+        </div>
+      `;
+      const cb = card.querySelector('input');
+      cb.onchange = () => {
+        if(cb.checked) { completedLessons.add(l.n); card.classList.add('completed'); ok('lesson_' + l.n); }
+        else { completedLessons.delete(l.n); card.classList.remove('completed'); unok('lesson_' + l.n); }
+      };
+      listWrap.appendChild(card);
+    });
+  }
+
+  tabData.forEach((t, idx) => {
+    const btn = h('button', 'ptab' + (idx === 0 ? ' active' : ''), t.label);
+    btn.dataset.p = t.id;
+    btn.onclick = () => {
+      tabs.querySelectorAll('.ptab').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      renderLessons(t.id);
+    };
+    tabs.appendChild(btn);
+  });
+
+  b.append(tabs, listWrap);
+  renderLessons('all');
+})();
+
+/* ---------------- 2 EXPANDED 50-WORD ZOOMABLE MIND MAP ---------------- */
+(() => {
+  const b = task(2, '🗺️', '2. 50-Word Mind Map', '50 Essential Words & Chunks Mind Map (Zoomable)', 'Use <b>Zoom In / Zoom Out</b>, scroll wheel, or click any branch button to focus closely. Drag to pan around the map, and tap any word to listen, check the Russian hint, and unlock it.');
+
+  const BRANCHES = [
+    { name: 'Intro & Small Talk', short: '🤝 Intro', icon: '🤝', color: '#1f9d8f', ang: -90, words: [
+      { w: 'specialize in', ipa: '/ˈspeʃəlaɪz ɪn/', def: 'To focus your medical training and daily work on one specific field.', ru: 'специализироваться в', ex: 'I specialize in physical and rehabilitation medicine.', st: 'Hi, I am a doctor from Israel, and I specialize in...' },
+      { w: 'based in', ipa: '/beɪst ɪn/', def: 'Living and working primarily in a specific city or country.', ru: 'работать / базироваться в', ex: 'I am based in Tel Aviv, where I work at a rehab center.', st: 'I am currently based in ..., and I work with...' },
+      { w: 'focus on', ipa: '/ˈfəʊkəs ɒn/', def: 'To give most of your clinical attention to a particular group or problem.', ru: 'сосредотачиваться на', ex: 'My department focuses on post-stroke and orthopedic recovery.', st: 'In my daily practice, I mostly focus on...' },
+      { w: 'what brings you', ipa: '/wɒt brɪŋz juː/', def: 'A friendly, natural way to ask why someone came to a course or event.', ru: 'что привело вас сюда', ex: 'What brings you to this course in Belgium?', st: 'Hi! Mind if I join you? What brings you to...?' },
+      { w: 'how are you finding', ipa: '/haʊ ɑː juː ˈfaɪndɪŋ/', def: 'A natural way to ask for someone\'s impression of a lecture, city, or event.', ru: 'как вам (впечатления от)...', ex: 'How are you finding the workshops so far?', st: 'How are you finding the speakers / the city so far?' },
+      { w: 'first time in', ipa: '/fɜːst taɪm ɪn/', def: 'An easy opener to start talking about travel and cities.', ru: 'впервые в', ex: 'Is this your first time in Belgium?', st: 'Is this your first time in ...? For me, it is...' },
+      { w: 'that sounds fascinating', ipa: '/ðæt saʊndz ˈfæsɪneɪtɪŋ/', def: 'A warm reaction that shows genuine interest and keeps the conversation going.', ru: 'звучит потрясающе / очень интересно', ex: 'That sounds fascinating — how long have you been doing that?', st: 'That sounds fascinating! In Israel, we usually...' },
+      { w: 'how does it compare', ipa: '/haʊ dʌz ɪt kəmˈpeə/', def: 'A great follow-up question to compare medical systems or clinics.', ru: 'как это соотносится / отличается', ex: 'How does your rehab protocol compare to what we just heard?', st: 'How does that compare to how you treat patients in...?' },
+      { w: 'by the way', ipa: '/baɪ ðə weɪ/', def: 'A smooth bridge to introduce a new topic or ask someone\'s name again.', ru: 'кстати', ex: 'By the way, I am sorry, I did not catch your name.', st: 'By the way, are you going to the networking dinner tonight?' },
+      { w: 'keep in touch', ipa: '/kiːp ɪn tʌtʃ/', def: 'To stay connected with colleagues after the course ends.', ru: 'оставаться на связи', ex: 'It was lovely meeting you — let us keep in touch on LinkedIn.', st: 'I would love to keep in touch after the course; can I add you on...?' }
+    ]},
+    { name: 'Meetings & Opinions', short: '🎙️ Meetings', icon: '🎙️', color: '#7a4fa3', ang: -18, words: [
+      { w: 'from my experience', ipa: '/frɒm maɪ ɪkˈspɪəriəns/', def: 'A confident, professional way to introduce your clinical opinion.', ru: 'по моему опыту', ex: 'From my experience, early mobilization makes a huge difference.', st: 'From my experience with rehab patients, ...' },
+      { w: 'I see your point', ipa: '/aɪ siː jɔː pɔɪnt/', def: 'A polite way to acknowledge someone\'s idea before adding a different view.', ru: 'я понимаю вашу точку зрения', ex: 'I see your point, though in elderly patients we have to go slower.', st: 'I see your point, and I would also add that...' },
+      { w: 'what works well', ipa: '/wɒt wɜːks wel/', def: 'A practical phrase to share a method that succeeds in your clinic.', ru: 'что хорошо работает', ex: 'What works well in my clinic is involving the family early.', st: 'What works well for our patients is...' },
+      { w: 'in my view', ipa: '/ɪn maɪ vjuː/', def: 'A concise, clear way to state your professional perspective.', ru: 'на мой взгляд', ex: 'In my view, patient motivation is just as important as the protocol.', st: 'In my view, the most important factor in recovery is...' },
+      { w: 'could you clarify', ipa: '/kʊd juː ˈklærɪfaɪ/', def: 'A polite way to ask a speaker to explain a point more clearly.', ru: 'не могли бы вы уточнить', ex: 'Thank you for the talk — could you clarify how often you reassess patients?', st: 'Could you clarify whether this protocol works for...?' },
+      { w: 'I would add that', ipa: '/aɪ wʊd æd ðæt/', def: 'A smooth phrase to build on what another doctor just said.', ru: 'я бы добавила, что', ex: 'I agree, and I would add that home safety is also critical.', st: 'I would add that in our hospital we also check...' },
+      { w: 'on the other hand', ipa: '/ɒn ði ˈʌðə hænd/', def: 'Used to introduce a contrasting point or clinical trade-off.', ru: 'с другой стороны', ex: 'Intensive sessions speed up progress; on the other hand, fatigue can be an issue.', st: 'That approach is effective; on the other hand, ...' },
+      { w: 'let me put it another way', ipa: '/let miː pʊt ɪt əˈnʌðə weɪ/', def: 'A rescue phrase when a sentence gets tangled and you want to rephrase smoothly.', ru: 'позвольте сказать иначе', ex: 'Let me put it another way: we focus on function, not just pain.', st: 'Let me put it another way — what I mean is...' },
+      { w: 'gather my thoughts', ipa: '/ˈɡæðə maɪ θɔːts/', def: 'To pause briefly so you can organize what you want to say next.', ru: 'собраться с мыслями', ex: 'That is a great question — give me a second to gather my thoughts.', st: 'Give me a second to gather my thoughts so I can answer clearly.' },
+      { w: 'takeaway', ipa: '/ˈteɪkəweɪ/', def: 'The main lesson or practical idea you remember from a lecture or course.', ru: 'главный вывод / ключевая идея', ex: 'My biggest takeaway from today was the new gait assessment tool.', st: 'My main takeaway from this session is...' }
+    ]},
+    { name: 'Rehab Assessment', short: '📋 Assessment', icon: '📋', color: '#ef6f5e', ang: 54, words: [
+      { w: 'range of motion', ipa: '/reɪndʒ əv ˈməʊʃən/', def: 'The full movement potential of a joint, usually measured in degrees.', ru: 'амплитуда движений', ex: 'After two weeks, her shoulder range of motion improved significantly.', st: 'When we assess the patient, we first check their range of motion in...' },
+      { w: 'gait analysis', ipa: '/ɡeɪt əˈnæləsɪs/', def: 'The systematic study of how a person walks to spot asymmetry or weakness.', ru: 'анализ походки', ex: 'We performed a gait analysis to adjust his orthotic support.', st: 'During gait analysis, we noticed that the patient...' },
+      { w: 'baseline function', ipa: '/ˈbeɪslaɪn ˈfʌŋkʃən/', def: 'A patient\'s starting level of physical ability before rehabilitation begins.', ru: 'исходный уровень функций', ex: 'We always document baseline function before setting discharge goals.', st: 'Compared to the patient\'s baseline function, they can now...' },
+      { w: 'muscle weakness', ipa: '/ˈmʌsəl ˈwiːknəs/', def: 'Reduced strength in one or more muscles, affecting movement or stability.', ru: 'мышечная слабость', ex: 'He still has mild muscle weakness in his left quadriceps.', st: 'The main barrier to walking right now is muscle weakness in...' },
+      { w: 'joint stiffness', ipa: '/dʒɔɪnt ˈstɪfnəs/', def: 'Difficulty moving a joint smoothly, especially after rest or surgery.', ru: 'тугоподвижность сустава', ex: 'Morning joint stiffness usually eases after 20 minutes of gentle movement.', st: 'To reduce joint stiffness, we typically recommend...' },
+      { w: 'postural balance', ipa: '/ˈpɒstʃərəl ˈbæləns/', def: 'The ability to keep the body steady while sitting, standing, or walking.', ru: 'постуральный баланс / равновесие', ex: 'Improving postural balance is essential to reduce fall risk.', st: 'We include postural balance exercises whenever a patient...' },
+      { w: 'weight-bearing', ipa: '/ˈweɪt ˌbeərɪŋ/', def: 'Putting body weight through a leg, foot, or arm during standing or walking.', ru: 'опорная нагрузка (на конечность)', ex: 'The surgeon cleared her for partial weight-bearing this week.', st: 'Once the patient is cleared for full weight-bearing, we...' },
+      { w: 'clinical picture', ipa: '/ˈklɪnɪkəl ˈpɪktʃə/', def: 'The overall view of a patient\'s symptoms, history, and test results.', ru: 'клиническая картина', ex: 'You have to look at the whole clinical picture, not just the MRI.', st: 'When you look at the full clinical picture, it makes sense to...' },
+      { w: 'neurological deficit', ipa: '/ˌnjʊərəˈlɒdʒɪkəl ˈdefɪsɪt/', def: 'Loss or impairment of nerve, brain, or spinal cord function.', ru: 'неврологический дефицит', ex: 'We monitor closely for any new neurological deficit during recovery.', st: 'In patients with a neurological deficit, our priority is...' },
+      { w: 'chronic pain', ipa: '/ˈkrɒnɪk peɪn/', def: 'Ongoing pain that lasts longer than three months and affects daily life.', ru: 'хроническая боль', ex: 'Managing chronic pain requires both physical therapy and patient education.', st: 'When treating chronic pain, we try to avoid...' }
+    ]},
+    { name: 'Therapy & Recovery', short: '🏋️ Therapy', icon: '🏋️', color: '#c98a10', ang: 126, words: [
+      { w: 'mobility training', ipa: '/məʊˈbɪləti ˈtreɪnɪŋ/', def: 'Targeted exercises to help patients move safely, transfer, and walk.', ru: 'тренировка мобильности', ex: 'Early mobility training reduces hospital stays after hip surgery.', st: 'We start mobility training as soon as the patient is...' },
+      { w: 'pain management', ipa: '/peɪn ˈmænɪdʒmənt/', def: 'Medical and physical strategies used to reduce or control pain.', ru: 'контроль / купирование боли', ex: 'Effective pain management allows the patient to engage in active therapy.', st: 'Without proper pain management, patients often...' },
+      { w: 'gradual progression', ipa: '/ˈɡrædʒuəl prəˈɡreʃən/', def: 'Increasing exercise difficulty step-by-step to avoid overload or reinjury.', ru: 'постепенное увеличение нагрузки', ex: 'The key to tendon rehab is gradual progression, not rushing.', st: 'I always recommend a gradual progression when...' },
+      { w: 'regain independence', ipa: '/rɪˈɡeɪn ˌɪndɪˈpendəns/', def: 'To become able to perform daily activities without help.', ru: 'вернуть самостоятельность', ex: 'Our main goal is helping the patient regain independence at home.', st: 'For most patients, the biggest motivation is to regain independence in...' },
+      { w: 'prevent relapse', ipa: '/prɪˈvent rɪˈlæps/', def: 'To stop symptoms or functional decline from returning after discharge.', ru: 'предотвратить рецидив', ex: 'A home exercise plan helps prevent relapse after inpatient rehab.', st: 'To prevent relapse, we teach patients how to...' },
+      { w: 'long-term outcome', ipa: '/ˌlɒŋ tɜːm ˈaʊtkʌm/', def: 'The lasting result of a treatment months or years later.', ru: 'долгосрочный результат', ex: 'Patient motivation strongly affects the long-term outcome.', st: 'If we want a better long-term outcome, we should...' },
+      { w: 'tailor the plan', ipa: '/ˈteɪlə ðə plæn/', def: 'To customize a rehabilitation program for one specific patient\'s needs.', ru: 'адаптировать план индивидуально', ex: 'We tailor the plan to the patient\'s age, goals, and home environment.', st: 'In my clinic, we always tailor the plan based on...' },
+      { w: 'multidisciplinary team', ipa: '/ˌmʌltidɪsəˈplɪnəri tiːm/', def: 'Doctors, physiotherapists, occupational therapists, and nurses working together.', ru: 'мультидисциплинарная команда', ex: 'Rehab works best with a strong multidisciplinary team.', st: 'In our multidisciplinary team, we meet weekly to...' },
+      { w: 'early mobilization', ipa: '/ˈɜːli ˌməʊbəlaɪˈzeɪʃən/', def: 'Getting a patient moving safely as soon as possible after illness or surgery.', ru: 'ранняя мобилизация', ex: 'Early mobilization prevents complications like blood clots and muscle loss.', st: 'Our unit strongly supports early mobilization because...' },
+      { w: 'discharge goals', ipa: '/ˈdɪstʃɑːdʒ ɡəʊlz/', def: 'Specific functional milestones a patient must reach before going home.', ru: 'цели к выписке', ex: 'We review discharge goals with the patient and family every week.', st: 'Before a patient goes home, our main discharge goals are...' }
+    ]},
+    { name: 'Travel & Cities', short: '✈️ Travel', icon: '✈️', color: '#3a7ca5', ang: 198, words: [
+      { w: 'connecting flight', ipa: '/kəˈnektɪŋ flaɪt/', def: 'The second flight you board after a layover to reach your destination.', ru: 'стыковочный рейс', ex: 'My first flight was delayed, so I am worried about my connecting flight.', st: 'Excuse me, could you tell me which gate my connecting flight leaves from?' },
+      { w: 'delayed baggage', ipa: '/dɪˈleɪd ˈbæɡɪdʒ/', def: 'Checked luggage that did not arrive on the same plane as you.', ru: 'задержанный багаж', ex: 'Where is the desk for delayed baggage? My suitcase did not come out.', st: 'Hello, I need to report delayed baggage — here is my tag.' },
+      { w: 'boarding gate', ipa: '/ˈbɔːdɪŋ ɡeɪt/', def: 'The specific door in the airport terminal where passengers enter the plane.', ru: 'выход на посадку', ex: 'How long does it take to walk to boarding gate B14?', st: 'Has the boarding gate for the flight to Brussels changed?' },
+      { w: 'within walking distance', ipa: '/wɪˈðɪn ˈwɔːkɪŋ ˈdɪstəns/', def: 'Close enough to reach comfortably on foot.', ru: 'в пешей доступности', ex: 'Is the conference venue within walking distance of the hotel?', st: 'Are there any nice cafes within walking distance of here?' },
+      { w: 'public transit', ipa: '/ˈpʌblɪk ˈtrænzɪt/', def: 'Buses, trams, trains, and metro systems used to get around a city.', ru: 'общественный транспорт', ex: 'What is the easiest way to pay for public transit here?', st: 'Can I reach the train station by public transit, or should I take a taxi?' },
+      { w: 'could you point me', ipa: '/kʊd juː pɔɪnt miː/', def: 'A polite, natural way to ask for directions in a new city.', ru: 'не могли бы вы подсказать дорогу', ex: 'Excuse me, could you point me toward the central square?', st: 'Excuse me, could you point me toward the nearest tram stop?' },
+      { w: 'could I have', ipa: '/kʊd aɪ hæv/', def: 'The golden polite phrase for ordering anything in a cafe or restaurant.', ru: 'можно мне, пожалуйста', ex: 'Could I have a cappuccino with oat milk, please?', st: 'Hi! Could I have ..., and also a glass of still water?' },
+      { w: 'dietary preference', ipa: '/ˈdaɪətəri ˈprefərəns/', def: 'What you choose to eat or avoid (e.g., vegetarian, dairy-free, kosher-style).', ru: 'пищевые предпочтения', ex: 'Does this soup contain meat? I have a few dietary preferences.', st: 'Could you tell me what is in this dish? I prefer to avoid...' },
+      { w: 'split the bill', ipa: '/splɪt ðə bɪl/', def: 'To divide a restaurant check so each person pays their share.', ru: 'разделить счёт', ex: 'Would it be possible to split the bill, please?', st: 'Excuse me, we are ready to pay — could we split the bill?' },
+      { w: 'there seems to be', ipa: '/ðeə siːmz tuː biː/', def: 'A calm, diplomatic way to point out a problem without sounding angry.', ru: 'кажется, здесь (проблема/ошибка)', ex: 'Excuse me, there seems to be a small mistake on my receipt.', st: 'Hi, there seems to be an issue with my room key / reservation.' }
+    ]}
+  ];
+
+  // Controls toolbar
+  const controls = h('div', 'map-controls');
+  const zGroup = h('div', 'zoom-group');
+  const btnOut = h('button', 'zbtn', '➖ Zoom Out');
+  const zLabel = h('span', 'zlevel', '100%');
+  const btnIn = h('button', 'zbtn', '➕ Zoom In');
+  const btnReset = h('button', 'zbtn', '🔄 Reset View');
+  zGroup.append(btnOut, zLabel, btnIn, btnReset);
+
+  const jGroup = h('div', 'jump-group');
+  const btnAll = h('button', 'zbtn active', '🌐 Full Map');
+  jGroup.appendChild(btnAll);
+
+  controls.append(zGroup, jGroup);
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+
+  const BASE_W = 2500, BASE_H = 2180;
+  const cx = 1250, cy = 1090;
+
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: `0 0 ${BASE_W} ${BASE_H}`, class: 'tree-svg', role: 'group', 'aria-label': '50-word vocabulary mind map' });
+  const hint = h('div', 'tree-hint', 'Drag to pan · Scroll or use buttons to zoom');
+  wrap.append(svg, hint);
+
+  const panel = h('div', 'tpanel', '<b>👆 Tap any of the 50 nodes on the mind map to listen, check the Russian hint, and practice the speaking starter.</b>');
+  b.append(controls, wrap, panel);
+  reg(50);
+
+  // ViewBox pan & zoom state
+  let vb = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+  const MIN_ZOOM = 0.75, MAX_ZOOM = 3.2;
+
+  function applyVB() {
+    svg.setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+    const pct = Math.round((BASE_W / vb.w) * 100);
+    zLabel.textContent = pct + '%';
+  }
+
+  function zoomAround(factor, clientX, clientY) {
+    const curZoom = BASE_W / vb.w;
+    const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, curZoom * factor));
+    const newW = BASE_W / nextZoom;
+    const newH = BASE_H / nextZoom;
+
+    let rx = 0.5, ry = 0.5;
+    if(clientX != null && clientY != null) {
+      const rect = svg.getBoundingClientRect();
+      rx = (clientX - rect.left) / rect.width;
+      ry = (clientY - rect.top) / rect.height;
+    }
+    vb.x = vb.x + (vb.w - newW) * rx;
+    vb.y = vb.y + (vb.h - newH) * ry;
+    vb.w = newW;
+    vb.h = newH;
+    applyVB();
+  }
+
+  function focusRegion(targetX, targetY, zoomLevel) {
+    const newW = BASE_W / zoomLevel;
+    const newH = BASE_H / zoomLevel;
+    vb = { x: targetX - newW / 2, y: targetY - newH / 2, w: newW, h: newH };
+    applyVB();
+  }
+
+  function setJumpActive(activeBtn) {
+    jGroup.querySelectorAll('.zbtn').forEach(x => x.classList.remove('active'));
+    if(activeBtn) activeBtn.classList.add('active');
+  }
+
+  btnIn.onclick = () => { setJumpActive(null); zoomAround(1.28); };
+  btnOut.onclick = () => { setJumpActive(null); zoomAround(1 / 1.28); };
+  btnReset.onclick = () => { setJumpActive(btnAll); vb = { x: 0, y: 0, w: BASE_W, h: BASE_H }; applyVB(); };
+  btnAll.onclick = btnReset.onclick;
+
+  // Mouse wheel zoom
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    setJumpActive(null);
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    zoomAround(factor, e.clientX, e.clientY);
+  }, { passive: false });
+
+  // Pointer drag to pan
+  let dragging = false, moved = false, startX = 0, startY = 0, startVB = null;
+  wrap.addEventListener('pointerdown', e => {
+    if(e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true; moved = false;
+    startX = e.clientX; startY = e.clientY;
+    startVB = { ...vb };
+    wrap.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', e => {
+    if(!dragging) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if(Math.hypot(dx, dy) > 5) moved = true;
+    const rect = svg.getBoundingClientRect();
+    const scaleX = startVB.w / rect.width;
+    const scaleY = startVB.h / rect.height;
+    vb.x = startVB.x - dx * scaleX;
+    vb.y = startVB.y - dy * scaleY;
+    applyVB();
+  });
+  window.addEventListener('pointerup', () => {
+    if(dragging) { dragging = false; wrap.classList.remove('dragging'); }
+  });
+
+  // Render SVG graph
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 22).toFixed(1)} ${(my + dx / l * 22).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 80, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 10, class: 'ctext' }, center); ct1.textContent = 'BELGIUM 50';
+  const ct2 = el('text', { x: cx, y: cy + 24, class: 'csub' }, center); ct2.textContent = '0 / 50';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 50';
+    if(unlocked.size === 50) { ct1.textContent = 'ALL 50 DONE!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BRANCHES[bi], w = br.words[wi], k = bi * 10 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head">
+        <span class="tp-word">${w.w}</span>
+        <button class="say" title="Listen" aria-label="Listen">🔊</button>
+        <span class="tp-ipa">${w.ipa}</span>
+        <span class="tp-tag">${br.icon} ${br.name}</span>
+      </div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-ru">🇷🇺 ${w.ru}</p>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box">
+        <span class="starter-label">Say It Aloud (No Translating!)</span>
+        <span class="starter-phrase">• ${w.st}</span>
+      </div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Practiced ✔' : '🔓 Mark as Practiced');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('w50_' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 10 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  // 3 collision-free tiers per branch: 3 + 4 + 3 = 10 words
+  const TIERS = [
+    { rx: 530, ry: 470, offs: [-21, 0, 21] },
+    { rx: 790, ry: 700, offs: [-27, -9, 9, 27] },
+    { rx: 1040, ry: 920, offs: [-20, 0, 20] }
+  ];
+
+  BRANCHES.forEach((br, bi) => {
+    const [hx, hy] = pos(260, 230, br.ang);
+    const [fx, fy] = pos(670, 590, br.ang); // focal point for branch zoom
+
+    // Quick-jump button in toolbar
+    const jbtn = h('button', 'zbtn', br.short);
+    jbtn.onclick = () => { setJumpActive(jbtn); focusRegion(fx, fy, 1.95); };
+    jGroup.appendChild(jbtn);
+
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}`, tabindex: 0, role: 'button', 'aria-label': 'Zoom to ' + br.name }, nodes);
+    el('rect', { x: hx - 110, y: hy - 26, width: 220, height: 52, rx: 26 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    hub.addEventListener('click', () => { if(!moved) { setJumpActive(jbtn); focusRegion(fx, fy, 1.95); } });
+    br.hub = hub;
+
+    let wi = 0;
+    TIERS.forEach(tier => {
+      tier.offs.forEach(off => {
+        const w = br.words[wi];
+        const thisWi = wi;
+        const [lx, ly] = pos(tier.rx, tier.ry, br.ang + off);
+        w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+        const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button', 'aria-label': w.w }, nodes);
+        const wd = Math.max(134, w.w.length * 9.5 + 42);
+        el('rect', { x: lx - wd / 2, y: ly - 21, width: wd, height: 42, rx: 21 }, g);
+        w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+        w.g = g;
+        const act = () => { if(!moved) show(bi, thisWi); };
+        g.addEventListener('click', act);
+        g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(bi, thisWi); } });
+        wi++;
+      });
+    });
+  });
+
+  applyVB();
+})();
+</script>
+</body>
+</html>
+'''
+
+output_path = "B1_2_Belgium_Rehab_Plan_and_50_Word_Map.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
