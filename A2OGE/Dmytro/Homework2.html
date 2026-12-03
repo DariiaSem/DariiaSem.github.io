@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Past Simple (V2) Adventure — A1.2 English Game</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (playful headings) & Nunito (clean readable body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Typography & Theme Variables */
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #EEF2FF 0%, #FFF7ED 50%, #F0FDF4 100%);
+            min-height: 100vh;
+            color: #1E293B;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Playful 3D Tactile Buttons */
+        .btn-3d {
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+        }
+        .btn-3d:active:not(:disabled) {
+            transform: translateY(4px);
+        }
+
+        .btn-indigo {
+            background-color: #6366F1;
+            box-shadow: 0 5px 0 #4338CA;
+            color: white;
+        }
+        .btn-indigo:hover:not(:disabled) { background-color: #4F46E5; }
+        .btn-indigo:active:not(:disabled) { box-shadow: 0 1px 0 #4338CA; }
+
+        .btn-amber {
+            background-color: #F59E0B;
+            box-shadow: 0 5px 0 #B45309;
+            color: white;
+        }
+        .btn-amber:hover:not(:disabled) { background-color: #D97706; }
+        .btn-amber:active:not(:disabled) { box-shadow: 0 1px 0 #B45309; }
+
+        .btn-emerald {
+            background-color: #10B981;
+            box-shadow: 0 5px 0 #047857;
+            color: white;
+        }
+        .btn-emerald:hover:not(:disabled) { background-color: #059669; }
+        .btn-emerald:active:not(:disabled) { box-shadow: 0 1px 0 #047857; }
+
+        .btn-rose {
+            background-color: #F43F5E;
+            box-shadow: 0 5px 0 #BE123C;
+            color: white;
+        }
+        .btn-rose:hover:not(:disabled) { background-color: #E11D48; }
+        .btn-rose:active:not(:disabled) { box-shadow: 0 1px 0 #BE123C; }
+
+        .btn-white {
+            background-color: #FFFFFF;
+            box-shadow: 0 5px 0 #CBD5E1;
+            border: 2px solid #E2E8F0;
+            color: #334155;
+        }
+        .btn-white:hover:not(:disabled) {
+            background-color: #F8FAFC;
+            border-color: #94A3B8;
+        }
+        .btn-white:active:not(:disabled) { box-shadow: 0 1px 0 #CBD5E1; }
+
+        /* Option Button States */
+        .option-correct {
+            background-color: #DCFCE7 !important;
+            border-color: #22C55E !important;
+            box-shadow: 0 5px 0 #16A34A !important;
+            color: #14532D !important;
+        }
+        .option-wrong {
+            background-color: #FFE4E6 !important;
+            border-color: #F43F5E !important;
+            box-shadow: 0 5px 0 #E11D48 !important;
+            color: #881337 !important;
+        }
+
+        /* Micro-animations */
+        @keyframes popIn {
+            0% { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.03); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes starBounce {
+            0% { transform: scale(0) rotate(-20deg); opacity: 0; }
+            60% { transform: scale(1.25) rotate(10deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .animate-star {
+            animation: starBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        /* Confetti Canvas Overlay */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 50;
+        }
+
+        /* Custom Scrollbar for Study Cards Modal */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #F1F5F9;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Confetti Canvas for Results Celebration -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Main App Container -->
+    <div id="app" class="w-full max-w-2xl mx-auto relative z-10">
+
+        <!-- ==================== START SCREEN ==================== -->
+        <section id="screen-start" class="bg-white rounded-3xl shadow-xl border-4 border-indigo-100 p-6 sm:p-10 text-center animate-pop">
+            <div class="inline-flex items-center gap-2 bg-indigo-50 text-indigo-700 font-bold px-4 py-1.5 rounded-full text-sm mb-4">
+                <span>🇬🇧</span> A1.2 English Practice • 20 Verbs
+            </div>
+            
+            <div class="text-5xl sm:text-6xl mb-3 animate-float">🚀</div>
+            <h1 class="text-3xl sm:text-5xl font-bold text-slate-800 mb-3 tracking-tight">
+                Past Simple <span class="text-indigo-600">(V2)</span> Adventure
+            </h1>
+            <p class="text-slate-500 text-base sm:text-lg mb-8 max-w-md mx-auto">
+                Practice 10 <span class="font-bold text-emerald-600">Regular</span> and 10 <span class="font-bold text-amber-600">Irregular</span> verbs in fun sentences!
+            </p>
+
+            <!-- Mode Selection Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                <!-- Quiz Mode -->
+                <button onclick="startGame('quiz')" class="btn-3d btn-indigo rounded-2xl p-5 text-left flex flex-col justify-between group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-3xl">🎯</span>
+                        <span class="bg-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">4 Choices</span>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold mb-1">Quiz Mode</h2>
+                        <p class="text-indigo-100 text-sm">Choose the correct Past Simple verb from 4 options.</p>
+                    </div>
+                </button>
+
+                <!-- Type It Mode -->
+                <button onclick="startGame('type')" class="btn-3d btn-amber rounded-2xl p-5 text-left flex flex-col justify-between group">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-3xl">⌨️</span>
+                        <span class="bg-white/20 text-white text-xs font-bold px-2.5 py-1 rounded-full">Spelling</span>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold mb-1">Type It Mode</h2>
+                        <p class="text-amber-100 text-sm">Type the V2 spelling yourself! Includes helpful hints.</p>
+                    </div>
+                </button>
+            </div>
+
+            <!-- Study Cards & Sound Toggle Row -->
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2 border-t border-slate-100">
+                <button onclick="openStudyModal()" class="btn-3d btn-white rounded-xl px-5 py-3 font-bold flex items-center gap-2 text-indigo-600">
+                    <span>📚</span> Study Cards (20 Verbs)
+                </button>
+                <button onclick="toggleSound()" id="start-sound-btn" class="btn-3d btn-white rounded-xl px-4 py-3 font-bold flex items-center gap-2 text-slate-600" aria-label="Toggle Sound">
+                    <span class="sound-icon">🔊</span> <span class="sound-label">Sound: ON</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== GAMEPLAY SCREEN ==================== -->
+        <section id="screen-game" class="hidden">
+            <!-- Top HUD -->
+            <div class="bg-white rounded-2xl shadow-md border-2 border-indigo-100 p-3 sm:p-4 mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <!-- Left: Home & Mode Switch -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="goHome()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm transition" title="Back to Menu">
+                            🏠
+                        </button>
+                        <button onclick="switchModeInGame()" id="btn-switch-mode" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm transition flex items-center gap-1.5" title="Switch Game Mode">
+                            <span id="mode-icon">🎯</span>
+                            <span id="mode-text">Quiz Mode</span>
+                        </button>
+                    </div>
+
+                    <!-- Center/Right: Stats & Controls -->
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="bg-emerald-50 text-emerald-700 font-extrabold px-3 py-1 rounded-xl text-sm flex items-center gap-1">
+                            <span>⭐</span> <span id="hud-score">0</span>
+                        </div>
+                        <div class="bg-orange-50 text-orange-600 font-extrabold px-3 py-1 rounded-xl text-sm flex items-center gap-1" title="Current Streak">
+                            <span>🔥</span> <span id="hud-streak">0</span>
+                        </div>
+                        <button onclick="openStudyModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition" title="Study Cards">
+                            📚
+                        </button>
+                        <button onclick="toggleSound()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition" title="Toggle Sound">
+                            <span class="sound-icon">🔊</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Progress Bar -->
+                <div class="flex items-center gap-3">
+                    <span id="hud-progress-text" class="text-xs sm:text-sm font-extrabold text-slate-500 whitespace-nowrap">Word 1 / 20</span>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style="width: 5%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Question Card -->
+            <div id="question-card" class="bg-white rounded-3xl shadow-xl border-4 border-indigo-100 p-6 sm:p-8 text-center animate-pop">
+                <!-- Practice Mistakes Banner (if active) -->
+                <div id="mistakes-mode-badge" class="hidden inline-block bg-rose-100 text-rose-700 text-xs font-extrabold px-3 py-1 rounded-full mb-3">
+                    🔄 Practicing Mistakes
+                </div>
+
+                <!-- Base Verb (V1) Pill -->
+                <div class="mb-4">
+                    <span class="text-xs uppercase tracking-wider font-extrabold text-slate-400 block mb-1">Base Verb (V1)</span>
+                    <div class="inline-block bg-indigo-50 border-2 border-indigo-200 text-indigo-700 font-display text-3xl sm:text-4xl font-bold px-8 py-2 rounded-2xl shadow-sm">
+                        <span id="verb-v1">play</span>
+                    </div>
+                </div>
+
+                <!-- Context Sentence -->
+                <p id="sentence-display" class="text-xl sm:text-2xl font-bold text-slate-700 leading-relaxed mb-6 px-2">
+                    Yesterday, we <span class="inline-block border-b-4 border-indigo-400 text-indigo-400 px-3">___</span> football in the park.
+                </p>
+
+                <!-- QUIZ MODE AREA (Multiple Choice) -->
+                <div id="area-quiz" class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-2">
+                    <!-- 4 Option Buttons injected by JS -->
+                </div>
+
+                <!-- TYPE IT MODE AREA (Spelling Input) -->
+                <div id="area-type" class="hidden max-w-md mx-auto">
+                    <div class="flex flex-col sm:flex-row gap-3 mb-3">
+                        <input
+                            type="text"
+                            id="type-input"
+                            autocomplete="off"
+                            autocorrect="off"
+                            autocapitalize="off"
+                            spellcheck="false"
+                            placeholder="Type Past Simple (V2)..."
+                            class="w-full text-center text-xl font-bold px-4 py-3.5 rounded-2xl border-3 border-slate-200 focus:border-indigo-500 focus:outline-none bg-slate-50 focus:bg-white transition"
+                        >
+                        <button id="btn-submit-type" onclick="checkTypedAnswer()" class="btn-3d btn-indigo rounded-2xl px-6 py-3.5 font-bold text-lg whitespace-nowrap">
+                            Check ✓
+                        </button>
+                    </div>
+                    
+                    <!-- Hint Button & Hint Display -->
+                    <div class="flex flex-col items-center">
+                        <button id="btn-hint" onclick="showTypeHint()" class="text-sm font-bold text-amber-600 hover:text-amber-700 bg-amber-50 hover:bg-amber-100 px-4 py-1.5 rounded-full transition flex items-center gap-1.5">
+                            <span>💡</span> Need a Hint?
+                        </button>
+                        <div id="type-hint-box" class="hidden mt-2 text-sm font-bold text-amber-800 bg-amber-50 border border-amber-200 px-4 py-2 rounded-xl animate-pop">
+                            <!-- Hint text injected by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- IMMEDIATE FEEDBACK BOX -->
+                <div id="feedback-box" class="hidden mt-6 p-4 sm:p-5 rounded-2xl border-2 text-left animate-pop">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                        <div id="feedback-title" class="font-display text-xl font-bold flex items-center gap-2">
+                            <!-- e.g. 🎉 Awesome! -->
+                        </div>
+                        <span id="feedback-type-badge" class="text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wide">
+                            <!-- Regular / Irregular -->
+                        </span>
+                    </div>
+                    <p id="feedback-tip" class="text-sm sm:text-base font-semibold mb-4">
+                        <!-- A1 grammar tip -->
+                    </p>
+                    <button id="btn-next" onclick="nextQuestion()" class="btn-3d btn-emerald w-full rounded-2xl py-3.5 font-bold text-lg flex items-center justify-center gap-2">
+                        <span>Next Word</span> <span>➔</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== RESULTS SCREEN ==================== -->
+        <section id="screen-results" class="hidden bg-white rounded-3xl shadow-xl border-4 border-indigo-100 p-6 sm:p-10 text-center animate-pop">
+            <h2 class="text-3xl sm:text-4xl font-bold text-slate-800 mb-2">Round Complete!</h2>
+            
+            <!-- Animated Stars -->
+            <div id="results-stars" class="flex items-center justify-center gap-3 text-5xl sm:text-6xl my-4">
+                <!-- Stars injected by JS -->
+            </div>
+
+            <p id="results-message" class="text-lg sm:text-xl font-bold text-indigo-600 mb-6">
+                Great job!
+            </p>
+
+            <!-- Score Summary Pill -->
+            <div class="inline-flex items-center gap-6 bg-slate-50 border-2 border-slate-100 rounded-2xl px-6 py-4 mb-6">
+                <div>
+                    <div class="text-xs font-extrabold text-slate-400 uppercase">Score</div>
+                    <div id="results-score" class="text-3xl font-display font-bold text-slate-800">18 / 20</div>
+                </div>
+                <div class="w-px h-10 bg-slate-200"></div>
+                <div>
+                    <div class="text-xs font-extrabold text-slate-400 uppercase">Accuracy</div>
+                    <div id="results-percent" class="text-3xl font-display font-bold text-emerald-600">90%</div>
+                </div>
+            </div>
+
+            <!-- Mistakes to Review List -->
+            <div id="mistakes-section" class="hidden text-left bg-rose-50 border-2 border-rose-100 rounded-2xl p-4 sm:p-5 mb-6">
+                <h3 class="font-display text-lg font-bold text-rose-700 mb-3 flex items-center gap-2">
+                    <span>📝</span> Mistakes to Review (<span id="mistakes-count">0</span>)
+                </h3>
+                <div id="mistakes-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto custom-scroll pr-1">
+                    <!-- Mistake items injected by JS -->
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button id="btn-practice-mistakes" onclick="startMistakesRound()" class="hidden btn-3d btn-rose w-full sm:w-auto rounded-2xl px-6 py-3.5 font-bold text-base flex items-center justify-center gap-2">
+                    <span>🔄</span> Practice Mistakes Only
+                </button>
+                <button onclick="startGame(state.mode)" class="btn-3d btn-indigo w-full sm:w-auto rounded-2xl px-6 py-3.5 font-bold text-base flex items-center justify-center gap-2">
+                    <span>🎮</span> Play Full Game Again
+                </button>
+                <button onclick="goHome()" class="btn-3d btn-white w-full sm:w-auto rounded-2xl px-5 py-3.5 font-bold text-base">
+                    🏠 Menu
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ==================== STUDY CARDS MODAL ==================== -->
+    <div id="study-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border-4 border-indigo-100 overflow-hidden flex flex-col max-h-[90vh] animate-pop">
+            <!-- Modal Header -->
+            <div class="p-4 sm:p-5 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between">
+                <div>
+                    <h2 class="font-display text-2xl font-bold text-indigo-900 flex items-center gap-2">
+                        <span>📚</span> Study Cards (20 Verbs)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-indigo-600 font-semibold">Review Regular & Irregular Past Simple (V2) forms</p>
+                </div>
+                <button onclick="closeStudyModal()" class="w-10 h-10 rounded-full bg-white hover:bg-rose-50 text-slate-500 hover:text-rose-600 font-bold text-xl flex items-center justify-center shadow-sm transition">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Filter Tabs -->
+            <div class="flex items-center gap-2 p-3 bg-white border-b border-slate-100">
+                <button onclick="renderStudyCards('all')" id="tab-all" class="flex-1 py-2 rounded-xl font-bold text-sm transition bg-indigo-600 text-white">
+                    All (20)
+                </button>
+                <button onclick="renderStudyCards('Regular')" id="tab-regular" class="flex-1 py-2 rounded-xl font-bold text-sm transition bg-slate-100 text-slate-600 hover:bg-emerald-50">
+                    Regular (10)
+                </button>
+                <button onclick="renderStudyCards('Irregular')" id="tab-irregular" class="flex-1 py-2 rounded-xl font-bold text-sm transition bg-slate-100 text-slate-600 hover:bg-amber-50">
+                    Irregular (10)
+                </button>
+            </div>
+
+            <!-- Cards Grid -->
+            <div id="study-cards-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 gap-3 overflow-y-auto custom-scroll">
+                <!-- Cards injected by JS -->
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-3 bg-slate-50 border-t border-slate-100 text-center">
+                <button onclick="closeStudyModal()" class="btn-3d btn-indigo rounded-xl px-8 py-2.5 font-bold text-sm">
+                    Got it! Back to Game
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =========================================================================
+           1. VERB DATASET (Exact 20 A1.2 Regular & Irregular Verbs)
+           ========================================================================= */
+        const VERBS = [
+            // --- REGULAR VERBS (10) ---
+            {
+                id: 1, v1: "play", v2: "played", type: "Regular",
+                sentence: "Yesterday, we ___ football in the park.",
+                distractors: ["plaied", "playd", "playing"],
+                tip: "Vowel (a) + y → just add -ed! (play → played)"
+            },
+            {
+                id: 2, v1: "watch", v2: "watched", type: "Regular",
+                sentence: "I ___ a funny movie last night.",
+                distractors: ["watchd", "watcht", "watching"],
+                tip: "Regular verb: simply add -ed to the end! (watch → watched)"
+            },
+            {
+                id: 3, v1: "work", v2: "worked", type: "Regular",
+                sentence: "My dad ___ late on Monday.",
+                distractors: ["workd", "workt", "wroked"],
+                tip: "Regular verb: simply add -ed! (work → worked)"
+            },
+            {
+                id: 4, v1: "like", v2: "liked", type: "Regular",
+                sentence: "She ___ the chocolate cake very much.",
+                distractors: ["likeed", "likked", "likd"],
+                tip: "Ends in -e → just add -d! (like → liked)"
+            },
+            {
+                id: 5, v1: "live", v2: "lived", type: "Regular",
+                sentence: "They ___ in London two years ago.",
+                distractors: ["liveed", "livved", "lifed"],
+                tip: "Ends in -e → just add -d! (live → lived)"
+            },
+            {
+                id: 6, v1: "study", v2: "studied", type: "Regular",
+                sentence: "He ___ English for two hours.",
+                distractors: ["studyed", "studyd", "studed"],
+                tip: "Consonant (d) + y → change y to -ied! (study → studied)"
+            },
+            {
+                id: 7, v1: "try", v2: "tried", type: "Regular",
+                sentence: "I ___ sushi for the first time yesterday.",
+                distractors: ["tryed", "tryd", "tred"],
+                tip: "Consonant (r) + y → change y to -ied! (try → tried)"
+            },
+            {
+                id: 8, v1: "stop", v2: "stopped", type: "Regular",
+                sentence: "The bus ___ near my house.",
+                distractors: ["stoped", "stopt", "stoppd"],
+                tip: "Short vowel (o) + p → double the p + -ed! (stop → stopped)"
+            },
+            {
+                id: 9, v1: "visit", v2: "visited", type: "Regular",
+                sentence: "We ___ our grandma last weekend.",
+                distractors: ["visitted", "visitd", "viseted"],
+                tip: "Regular verb: just add -ed! (visit → visited)"
+            },
+            {
+                id: 10, v1: "clean", v2: "cleaned", type: "Regular",
+                sentence: "Tom ___ his room on Saturday.",
+                distractors: ["cleand", "cleant", "clened"],
+                tip: "Regular verb: simply add -ed! (clean → cleaned)"
+            },
+
+            // --- IRREGULAR VERBS (10) ---
+            {
+                id: 11, v1: "go", v2: "went", type: "Irregular",
+                sentence: "Last summer, we ___ to the beach.",
+                distractors: ["goed", "gone", "wented"],
+                tip: "Irregular verb — memorize this one! (go → went)"
+            },
+            {
+                id: 12, v1: "eat", v2: "ate", type: "Irregular",
+                sentence: "She ___ a big pizza for dinner.",
+                distractors: ["eated", "aten", "eat"],
+                tip: "Irregular verb — the letters rearrange! (eat → ate)"
+            },
+            {
+                id: 13, v1: "drink", v2: "drank", type: "Irregular",
+                sentence: "I ___ orange juice this morning.",
+                distractors: ["drinked", "drunk", "drinkt"],
+                tip: "Irregular verb — change 'i' to 'a'! (drink → drank)"
+            },
+            {
+                id: 14, v1: "see", v2: "saw", type: "Irregular",
+                sentence: "We ___ a cute dog in the street.",
+                distractors: ["seed", "seen", "sawed"],
+                tip: "Irregular verb — memorize this one! (see → saw)"
+            },
+            {
+                id: 15, v1: "have", v2: "had", type: "Irregular",
+                sentence: "They ___ a great party on Friday.",
+                distractors: ["haved", "has", "hadded"],
+                tip: "Irregular verb — short and simple! (have → had)"
+            },
+            {
+                id: 16, v1: "do", v2: "did", type: "Irregular",
+                sentence: "He ___ his homework after school.",
+                distractors: ["doed", "done", "dided"],
+                tip: "Irregular verb — memorize this one! (do → did)"
+            },
+            {
+                id: 17, v1: "buy", v2: "bought", type: "Irregular",
+                sentence: "Mom ___ a new jacket yesterday.",
+                distractors: ["buyed", "brought", "buied"],
+                tip: "Irregular verb — tricky spelling with -ought! (buy → bought)"
+            },
+            {
+                id: 18, v1: "make", v2: "made", type: "Irregular",
+                sentence: "I ___ a sandwich for lunch.",
+                distractors: ["maked", "maded", "make"],
+                tip: "Irregular verb — change 'k' to 'd'! (make → made)"
+            },
+            {
+                id: 19, v1: "take", v2: "took", type: "Irregular",
+                sentence: "She ___ many photos on holiday.",
+                distractors: ["taked", "taken", "tooked"],
+                tip: "Irregular verb — memorize this one! (take → took)"
+            },
+            {
+                id: 20, v1: "come", v2: "came", type: "Irregular",
+                sentence: "My friend ___ to my house at 5 PM.",
+                distractors: ["comed", "camed", "come"],
+                tip: "Irregular verb — change 'o' to 'a'! (come → came)"
+            }
+        ];
+
+        /* =========================================================================
+           2. GAME STATE
+           ========================================================================= */
+        const state = {
+            mode: 'quiz',          // 'quiz' | 'type'
+            questions: [],         // Shuffled array of verb objects
+            currentIndex: 0,
+            score: 0,
+            streak: 0,
+            mistakes: [],          // Verbs missed in current round
+            isAnswered: false,
+            isMistakesRound: false,
+            soundEnabled: true
+        };
+
+        /* =========================================================================
+           3. WEB AUDIO API SOUND EFFECTS (No External Files)
+           ========================================================================= */
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    // Cheerful rising 2-note chime
+                    playTone(523.25, now, 0.12, 'sine', 0.18);      // C5
+                    playTone(659.25, now + 0.1, 0.22, 'sine', 0.18); // E5
+                } else if (type === 'wrong') {
+                    // Gentle low descending buzz
+                    playTone(260, now, 0.15, 'triangle', 0.18);
+                    playTone(210, now + 0.12, 0.22, 'triangle', 0.18);
+                } else if (type === 'victory') {
+                    // Celebratory arpeggio
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                    notes.forEach((freq, i) => {
+                        playTone(freq, now + i * 0.11, 0.25, 'sine', 0.18);
+                    });
+                }
+            } catch (e) {
+                // Fail gracefully if audio is blocked
+            }
+        }
+
+        function playTone(freq, startTime, duration, waveType, volume) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = waveType;
+            osc.frequency.setValueAtTime(freq, startTime);
+            gain.gain.setValueAtTime(volume, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.querySelectorAll('.sound-icon').forEach(el => {
+                el.textContent = state.soundEnabled ? '🔊' : '🔇';
+            });
+            document.querySelectorAll('.sound-label').forEach(el => {
+                el.textContent = state.soundEnabled ? 'Sound: ON' : 'Sound: OFF';
+            });
+            if (state.soundEnabled) playSound('correct');
+        }
+
+        /* =========================================================================
+           4. HELPER UTILITIES
+           ========================================================================= */
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function showScreen(screenId) {
+            ['screen-start', 'screen-game', 'screen-results'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+        }
+
+        function goHome() {
+            stopConfetti();
+            showScreen('screen-start');
+        }
+
+        /* =========================================================================
+           5. GAMEPLAY LOGIC
+           ========================================================================= */
+        function startGame(mode, customList = null) {
+            stopConfetti();
+            state.mode = mode;
+            state.isMistakesRound = Array.isArray(customList);
+            state.questions = shuffleArray(customList || VERBS);
+            state.currentIndex = 0;
+            state.score = 0;
+            state.streak = 0;
+            state.mistakes = [];
+            state.isAnswered = false;
+
+            updateModeButtonUI();
+            document.getElementById('mistakes-mode-badge').classList.toggle('hidden', !state.isMistakesRound);
+            showScreen('screen-game');
+            renderQuestion();
+        }
+
+        function startMistakesRound() {
+            if (state.mistakes.length > 0) {
+                startGame(state.mode, [...state.mistakes]);
+            }
+        }
+
+        function switchModeInGame() {
+            state.mode = state.mode === 'quiz' ? 'type' : 'quiz';
+            updateModeButtonUI();
+            if (!state.isAnswered) {
+                renderQuestionInputArea();
+            }
+        }
+
+        function updateModeButtonUI() {
+            const icon = document.getElementById('mode-icon');
+            const text = document.getElementById('mode-text');
+            if (state.mode === 'quiz') {
+                icon.textContent = '🎯';
+                text.textContent = 'Quiz Mode';
+            } else {
+                icon.textContent = '⌨️';
+                text.textContent = 'Type It Mode';
+            }
+        }
+
+        function renderQuestion() {
+            const q = state.questions[state.currentIndex];
+            state.isAnswered = false;
+
+            // Update HUD
+            const total = state.questions.length;
+            document.getElementById('hud-score').textContent = state.score;
+            document.getElementById('hud-streak').textContent = state.streak;
+            document.getElementById('hud-progress-text').textContent = `Word ${state.currentIndex + 1} / ${total}`;
+            document.getElementById('hud-progress-bar').style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+
+            // Animate Question Card
+            const card = document.getElementById('question-card');
+            card.classList.remove('animate-pop');
+            void card.offsetWidth; // trigger reflow
+            card.classList.add('animate-pop');
+
+            // Render V1 & Sentence with blank
+            document.getElementById('verb-v1').textContent = q.v1;
+            const blankHTML = `<span class="inline-block border-b-4 border-indigo-400 text-indigo-400 px-3 mx-1">___</span>`;
+            document.getElementById('sentence-display').innerHTML = q.sentence.replace('___', blankHTML);
+
+            // Hide feedback & hint
+            document.getElementById('feedback-box').classList.add('hidden');
+            document.getElementById('type-hint-box').classList.add('hidden');
+            document.getElementById('btn-hint').disabled = false;
+            document.getElementById('btn-hint').classList.remove('opacity-50', 'cursor-not-allowed');
+
+            renderQuestionInputArea();
+        }
+
+        function renderQuestionInputArea() {
+            const q = state.questions[state.currentIndex];
+            const quizArea = document.getElementById('area-quiz');
+            const typeArea = document.getElementById('area-type');
+
+            if (state.mode === 'quiz') {
+                quizArea.classList.remove('hidden');
+                typeArea.classList.add('hidden');
+
+                // Build 4 shuffled options
+                const options = shuffleArray([q.v2, ...q.distractors]);
+                quizArea.innerHTML = '';
+                options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-3d btn-white rounded-2xl py-4 px-5 text-xl font-bold tracking-wide';
+                    btn.textContent = opt;
+                    btn.dataset.value = opt;
+                    btn.onclick = () => checkQuizAnswer(opt, btn);
+                    quizArea.appendChild(btn);
+                });
+            } else {
+                quizArea.classList.add('hidden');
+                typeArea.classList.remove('hidden');
+
+                const input = document.getElementById('type-input');
+                const submitBtn = document.getElementById('btn-submit-type');
+                input.value = '';
+                input.disabled = false;
+                input.className = 'w-full text-center text-xl font-bold px-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-indigo-500 focus:outline-none bg-slate-50 focus:bg-white transition';
+                submitBtn.disabled = false;
+                setTimeout(() => input.focus(), 50);
+            }
+        }
+
+        function checkQuizAnswer(selected, clickedBtn) {
+            if (state.isAnswered) return;
+            state.isAnswered = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = selected === q.v2;
+
+            // Highlight buttons
+            const allBtns = document.querySelectorAll('#area-quiz button');
+            allBtns.forEach(btn => {
+                btn.disabled = true;
+                if (btn.dataset.value === q.v2) {
+                    btn.classList.add('option-correct');
+                } else if (btn === clickedBtn && !isCorrect) {
+                    btn.classList.add('option-wrong', 'animate-shake');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            handleAnswerResult(isCorrect);
+        }
+
+        function checkTypedAnswer() {
+            if (state.isAnswered) return;
+            const input = document.getElementById('type-input');
+            const userVal = input.value.trim().toLowerCase();
+
+            // Gentle shake if empty
+            if (!userVal) {
+                input.classList.add('animate-shake', 'border-rose-400');
+                setTimeout(() => input.classList.remove('animate-shake', 'border-rose-400'), 400);
+                input.focus();
+                return;
+            }
+
+            state.isAnswered = true;
+            input.disabled = true;
+            document.getElementById('btn-submit-type').disabled = true;
+            document.getElementById('btn-hint').disabled = true;
+
+            const q = state.questions[state.currentIndex];
+            const isCorrect = userVal === q.v2.toLowerCase();
+
+            if (isCorrect) {
+                input.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-700');
+            } else {
+                input.classList.add('border-rose-500', 'bg-rose-50', 'text-rose-700', 'animate-shake');
+            }
+
+            handleAnswerResult(isCorrect);
+        }
+
+        function showTypeHint() {
+            if (state.isAnswered) return;
+            const q = state.questions[state.currentIndex];
+            const hintBox = document.getElementById('type-hint-box');
+            hintBox.innerHTML = `💡 It's a <strong>${q.type}</strong> verb! Starts with: <span class="text-indigo-700 uppercase font-extrabold text-base">"${q.v2[0]}..."</span>`;
+            hintBox.classList.remove('hidden');
+            document.getElementById('type-input').focus();
+        }
+
+        function handleAnswerResult(isCorrect) {
+            const q = state.questions[state.currentIndex];
+
+            if (isCorrect) {
+                state.score++;
+                state.streak++;
+                playSound('correct');
+            } else {
+                state.streak = 0;
+                state.mistakes.push(q);
+                playSound('wrong');
+            }
+
+            // Update HUD immediately
+            document.getElementById('hud-score').textContent = state.score;
+            document.getElementById('hud-streak').textContent = state.streak;
+
+            // Fill in the completed sentence with highlighted verb
+            const filledHTML = isCorrect
+                ? `<span class="inline-block bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-lg mx-1">${q.v2}</span>`
+                : `<span class="inline-block bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-lg mx-1 underline decoration-2">${q.v2}</span>`;
+            document.getElementById('sentence-display').innerHTML = q.sentence.replace('___', filledHTML);
+
+            // Populate Feedback Box
+            const fbBox = document.getElementById('feedback-box');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbBadge = document.getElementById('feedback-type-badge');
+            const fbTip = document.getElementById('feedback-tip');
+            const nextBtn = document.getElementById('btn-next');
+
+            fbBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-rose-50', 'border-rose-200');
+
+            if (isCorrect) {
+                fbBox.classList.add('bg-emerald-50', 'border-emerald-200');
+                const praises = ['🎉 Awesome!', '🌟 Great job!', '👏 Correct!', '🚀 Spot on!'];
+                fbTitle.textContent = praises[Math.floor(Math.random() * praises.length)];
+                fbTitle.className = 'font-display text-xl font-bold text-emerald-700 flex items-center gap-2';
+            } else {
+                fbBox.classList.add('bg-rose-50', 'border-rose-200');
+                fbTitle.innerHTML = `💡 Correct answer: <span class="underline">${q.v2}</span>`;
+                fbTitle.className = 'font-display text-xl font-bold text-rose-700 flex items-center gap-2';
+            }
+
+            // Regular vs Irregular badge
+            if (q.type === 'Regular') {
+                fbBadge.textContent = 'Regular Verb';
+                fbBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wide bg-emerald-200 text-emerald-800';
+            } else {
+                fbBadge.textContent = 'Irregular Verb';
+                fbBadge.className = 'text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wide bg-amber-200 text-amber-900';
+            }
+
+            fbTip.textContent = q.tip;
+            fbTip.className = isCorrect ? 'text-sm sm:text-base font-semibold text-emerald-900 mb-4' : 'text-sm sm:text-base font-semibold text-rose-900 mb-4';
+
+            // Update Next button text on final question
+            const isLast = state.currentIndex === state.questions.length - 1;
+            nextBtn.innerHTML = isLast ? `<span>See My Results</span> <span>🏆</span>` : `<span>Next Word</span> <span>➔</span>`;
+        }
+
+        function nextQuestion() {
+            if (state.currentIndex < state.questions.length - 1) {
+                state.currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        /* =========================================================================
+           6. RESULTS SCREEN & CONFETTI
+           ========================================================================= */
+        function showResults() {
+            showScreen('screen-results');
+            playSound('victory');
+            launchConfetti();
+
+            const total = state.questions.length;
+            const percent = Math.round((state.score / total) * 100);
+
+            document.getElementById('results-score').textContent = `${state.score} / ${total}`;
+            document.getElementById('results-percent').textContent = `${percent}%`;
+
+            // Determine Stars (1 to 3) & Encouraging Message
+            let starCount = 1;
+            let message = "Good effort! Let's review and try again! 💪";
+            if (percent >= 90) {
+                starCount = 3;
+                message = "Superstar! You mastered Past Simple! 🏆";
+            } else if (percent >= 65) {
+                starCount = 2;
+                message = "Great job! You're getting really good! 🌟";
+            }
+
+            document.getElementById('results-message').textContent = message;
+
+            const starsContainer = document.getElementById('results-stars');
+            starsContainer.innerHTML = '';
+            for (let i = 1; i <= 3; i++) {
+                const span = document.createElement('span');
+                span.textContent = i <= starCount ? '⭐' : '☆';
+                span.className = i <= starCount ? 'animate-star text-amber-400 drop-shadow-sm' : 'text-slate-200';
+                span.style.animationDelay = `${(i - 1) * 0.18}s`;
+                starsContainer.appendChild(span);
+            }
+
+            // Mistakes Review Section
+            const mistakesSection = document.getElementById('mistakes-section');
+            const mistakesList = document.getElementById('mistakes-list');
+            const practiceBtn = document.getElementById('btn-practice-mistakes');
+
+            if (state.mistakes.length > 0) {
+                mistakesSection.classList.remove('hidden');
+                practiceBtn.classList.remove('hidden');
+                document.getElementById('mistakes-count').textContent = state.mistakes.length;
+
+                mistakesList.innerHTML = '';
+                state.mistakes.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = 'bg-white border border-rose-200 rounded-xl p-2.5 flex items-center justify-between text-sm font-bold';
+                    div.innerHTML = `
+                        <span class="text-slate-600">${m.v1} <span class="text-rose-400 mx-1">→</span> <span class="text-rose-600 text-base">${m.v2}</span></span>
+                        <span class="text-[11px] px-2 py-0.5 rounded-full ${m.type === 'Regular' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">${m.type}</span>
+                    `;
+                    mistakesList.appendChild(div);
+                });
+            } else {
+                mistakesSection.classList.add('hidden');
+                practiceBtn.classList.add('hidden');
+            }
+        }
+
+        /* =========================================================================
+           7. STUDY CARDS MODAL
+           ========================================================================= */
+        function openStudyModal() {
+            document.getElementById('study-modal').classList.remove('hidden');
+            renderStudyCards('all');
+        }
+
+        function closeStudyModal() {
+            document.getElementById('study-modal').classList.add('hidden');
+        }
+
+        function renderStudyCards(filter) {
+            // Update Tab Styles
+            const tabs = { all: 'tab-all', Regular: 'tab-regular', Irregular: 'tab-irregular' };
+            Object.entries(tabs).forEach(([key, id]) => {
+                const el = document.getElementById(id);
+                if (key === filter) {
+                    el.className = 'flex-1 py-2 rounded-xl font-bold text-sm transition bg-indigo-600 text-white shadow-sm';
+                } else {
+                    el.className = 'flex-1 py-2 rounded-xl font-bold text-sm transition bg-slate-100 text-slate-600 hover:bg-slate-200';
+                }
+            });
+
+            const grid = document.getElementById('study-cards-grid');
+            grid.innerHTML = '';
+
+            const filtered = filter === 'all' ? VERBS : VERBS.filter(v => v.type === filter);
+            filtered.forEach(v => {
+                const isReg = v.type === 'Regular';
+                const card = document.createElement('div');
+                card.className = `rounded-2xl p-3.5 border-2 flex flex-col justify-between ${
+                    isReg ? 'bg-emerald-50/60 border-emerald-200' : 'bg-amber-50/60 border-amber-200'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <div class="text-lg font-display font-bold text-slate-800">
+                            ${v.v1} <span class="text-slate-400 mx-1">→</span>
+                            <span class="${isReg ? 'text-emerald-700' : 'text-amber-700'}">${v.v2}</span>
+                        </div>
+                        <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full uppercase ${
+                            isReg ? 'bg-emerald-200 text-emerald-800' : 'bg-amber-200 text-amber-900'
+                        }">${v.type}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 font-semibold">${v.tip}</p>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /* =========================================================================
+           8. KEYBOARD SHORTCUTS (Enter to Submit / Enter for Next Word)
+           ========================================================================= */
+        document.addEventListener('keydown', (e) => {
+            // Close modal on Escape
+            if (e.key === 'Escape' && !document.getElementById('study-modal').classList.contains('hidden')) {
+                closeStudyModal();
+                return;
+            }
+
+            // Only handle Enter on the Gameplay screen when Study Modal is closed
+            const isGameVisible = !document.getElementById('screen-game').classList.contains('hidden');
+            const isModalClosed = document.getElementById('study-modal').classList.contains('hidden');
+
+            if (e.key === 'Enter' && isGameVisible && isModalClosed) {
+                e.preventDefault();
+                if (state.isAnswered) {
+                    nextQuestion();
+                } else if (state.mode === 'type') {
+                    checkTypedAnswer();
+                }
+            }
+        });
+
+        /* =========================================================================
+           9. CONFETTI CANVAS ANIMATION
+           ========================================================================= */
+        let confettiAnimId = null;
+        let confettiParticles = [];
+
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#6366F1', '#10B981', '#F59E0B', '#F43F5E', '#3B82F6', '#EC4899'];
+            confettiParticles = Array.from({ length: 100 }, () => ({
+                x: Math.random() * canvas.width,
+                y: Math.random() * -canvas.height,
+                w: Math.random() * 10 + 6,
+                h: Math.random() * 6 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vx: (Math.random() - 0.5) * 3,
+                vy: Math.random() * 3 + 2.5,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.15
+            }));
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let active = false;
+                confettiParticles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vRot;
+                    if (p.y < canvas.height + 20) active = true;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (active) {
+                    confettiAnimId = requestAnimationFrame(draw);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            draw();
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', () => {
+            const canvas = document.getElementById('confetti-canvas');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
