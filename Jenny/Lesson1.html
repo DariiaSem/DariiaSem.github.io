@@ -1,0 +1,1063 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 1: B1.2 | Who I Am: The 30-Second Doctor Intro</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.2rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.45rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.card-emoji { font-size: 1.85rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14.5px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 14px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ru { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; min-width: 155px; }
+.pron .ipa { color: var(--mute); min-width: 145px; font-family: monospace; font-size: 0.92rem; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, NOTES, TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.94rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.03rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.02rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.05rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* 3-SPEED BUILDER */
+.speed-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+.speed-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.timer-val { font-family: 'Fraunces', serif; font-weight: 800; color: var(--coral); font-size: 1.15rem; min-width: 54px; text-align: right; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.45rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+textarea { width: 100%; min-height: 100px; resize: vertical; margin-bottom: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* RU HOVER */
+.ru-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ru-hover:hover { background: var(--tealsoft); }
+.ru-hover::after { content: attr(data-ru); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.86rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ru-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .match { grid-template-columns: 1fr; } .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>L01 · B1.2</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 0</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in the lesson saves automatically and syncs live between teacher and student when connected to a Firebase room.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ New Words &amp; Natural Phrasing</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type live vocabulary or better ways to say something during speaking..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Gentle Endings &amp; Grammar Fixes (End of Lesson)</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: My clinic focus -> My clinic focuses on..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Belgium Practice Notes</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Record a 30-second voice note of your intro..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything you write inside the lesson appears instantly on your student's screen (and vice versa). Share the same Room ID or generated link with your student.</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="rehab-l1-student">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">BELGIUM PREP · LESSON 01 · B1.2 SPEAKING</span>
+  <h1>Who I Am: The 30-Second Doctor Intro</h1>
+  <p>Meet international colleagues at registration in Belgium with calm confidence — zero freezing, zero double-translating, and clear Present Simple endings.</p>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🗣️ Speaking Goal</small>Build &amp; rehearse 3 versions of your intro (10s, 30s, 60s) with zero pauses.</div>
+    <div class="goal-chip"><small>🔧 Grammar Focus</small>Present Simple + 3rd person -s (My clinic focuses on... / My team treats...)</div>
+    <div class="goal-chip"><small>🗺️ Mind Map Focus</small>Intro &amp; Small Talk branch (12 high-frequency chunks)</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 01 · Who I Am: The 30-Second Doctor Intro · B1.2 Belgium Rehab Prep ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'rehab_l1_';
+let fbRef = null;
+let syncConnected = false;
+const syncElements = new Map();
+
+function saveLocal(key, val) {
+  try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {}
+}
+function loadLocal(key) {
+  try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; }
+}
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+// Same-browser tab sync fallback
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const appName = 'rehabSync_' + Date.now();
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, appName);
+    const db = app.database();
+    fbRef = db.ref('lessons/' + cleanRoom);
+
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+
+    syncConnected = true;
+    localStorage.setItem('rehab_fb_url', cleanUrl);
+    localStorage.setItem('rehab_fb_room', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+// Drawer & Modal UI
+const toggleDrawer = open => {
+  $('#boardDrawer').classList.toggle('open', open);
+  $('#drawerBg').classList.toggle('open', open);
+};
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('rehab_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('rehab_fb_room') || 'rehab-lesson-1';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'rehab-lesson-1';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+
+// Register Drawer fields
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+// Helper to add inline live note box inside tasks
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 WARM-UP DISCUSSION ---------------- */
+(() => {
+  const b = task(1, '☕', 'Warm-Up: Walking Into the Conference Hall', 'Speak aloud for 1–2 minutes per card. Do not plan the sentence in Russian or Hebrew — grab a starter phrase and jump straight in!');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🪪</span>
+      <h4>The Badge-Desk Moment</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You pick up your name badge in Belgium and another doctor turns to you and smiles. What is the hardest part of those first 15 seconds?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• For me, the hardest part of first introductions is...</span>
+        <span class="starter-phrase">• Usually I feel comfortable when...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🧠</span>
+      <h4>The Fear of Mistakes</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">When a foreign doctor speaks English with a small grammar mistake, do you judge them — or do you just listen to their medical idea?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Honestly, when other doctors speak, I only notice...</span>
+        <span class="starter-phrase">• What I want colleagues to remember about me is...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🇧🇪</span>
+      <h4>Your Goal for Belgium</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Why did you choose this 4-day rehabilitation course in Belgium, and what do you hope to bring back to your clinic in Israel?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• I am going to Belgium because I want to learn...</span>
+        <span class="starter-phrase">• I hope to meet colleagues who work with...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t1', 'Teacher Live Notes (Warm-Up)', 'Write helpful phrases or ideas that come up during the warm-up...');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE (INTRO & SMALL TALK) ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocab Skill Tree: Intro & Small Talk', 'Twelve ready-to-use chunks for Lesson 1. Tap each node to listen, check the Russian hint, say the starter aloud, and unlock it.');
+  const BR = [
+    { name: 'Who I Am', icon: '👩‍⚕️', color: '#1f9d8f', ang: -135, words: [
+      { w: 'specialize in', ipa: '/ˈspeʃəlaɪz ɪn/', def: 'To focus your medical training and daily work on one specific field.', ru: 'специализироваться в', ex: 'I specialize in physical and rehabilitation medicine.', st: 'Hi, I am a doctor from Israel, and I specialize in...' },
+      { w: 'based in', ipa: '/beɪst ɪn/', def: 'Living and working primarily in a specific city or country.', ru: 'работать / базироваться в', ex: 'I am based in Tel Aviv, where I work at a rehab center.', st: 'I am currently based in ..., and I work at...' },
+      { w: 'focus on', ipa: '/ˈfəʊkəs ɒn/', def: 'To give most of your clinical attention to a particular group or problem.', ru: 'сосредотачиваться на', ex: 'My clinic focuses on post-stroke and orthopedic recovery.', st: 'In my daily practice, my clinic focuses on...' }
+    ]},
+    { name: 'My Daily Work', icon: '🩺', color: '#ef6f5e', ang: -45, words: [
+      { w: 'work closely with', ipa: '/wɜːk ˈkləʊsli wɪð/', def: 'To collaborate every day with another specialist or team.', ru: 'тесно работать с', ex: 'I work closely with physiotherapists and occupational therapists.', st: 'Every day, I work closely with...' },
+      { w: 'treat patients with', ipa: '/triːt ˈpeɪʃənts wɪð/', def: 'To provide medical care for people who have a specific condition.', ru: 'лечить пациентов с', ex: 'Our department treats patients with spinal injuries and chronic pain.', st: 'Most of the time, we treat patients with...' },
+      { w: 'help patients regain', ipa: '/help ˈpeɪʃənts rɪˈɡeɪn/', def: 'To guide someone back to an ability they lost after illness or injury.', ru: 'помогать пациентам вернуть', ex: 'My favorite part of the job is helping patients regain mobility.', st: 'My main goal is to help patients regain...' }
+    ]},
+    { name: 'Openers', icon: '☕', color: '#c98a10', ang: 45, words: [
+      { w: 'what brings you', ipa: '/wɒt brɪŋz juː/', def: 'A warm, natural way to ask why someone came to a course.', ru: 'что привело вас сюда', ex: 'What brings you to this course in Belgium?', st: 'Hi! Mind if I join you? What brings you to...?' },
+      { w: 'how are you finding', ipa: '/haʊ ɑː juː ˈfaɪndɪŋ/', def: 'A natural way to ask for someone\'s impression of a city or event.', ru: 'как вам (впечатления от)...', ex: 'How are you finding Brussels so far?', st: 'How are you finding the course / the city so far?' },
+      { w: 'first time in', ipa: '/fɜːst taɪm ɪn/', def: 'An easy, universal small-talk question for travelers.', ru: 'впервые в', ex: 'Is this your first time in Belgium?', st: 'Is this your first time in ...? For me, it is...' }
+    ]},
+    { name: 'Keep Talking', icon: '💬', color: '#7a4fa3', ang: 135, words: [
+      { w: 'that sounds fascinating', ipa: '/ðæt saʊndz ˈfæsɪneɪtɪŋ/', def: 'A warm reaction that shows genuine interest in a colleague\'s work.', ru: 'звучит очень интересно', ex: 'That sounds fascinating — how big is your team?', st: 'That sounds fascinating! In Israel, we usually...' },
+      { w: 'how does it compare', ipa: '/haʊ dʌz ɪt kəmˈpeə/', def: 'A great follow-up question to compare clinics or countries.', ru: 'как это отличается / соотносится', ex: 'How does your rehab unit compare to what we heard today?', st: 'How does that compare to how you work in...?' },
+      { w: 'keep in touch', ipa: '/kiːp ɪn tʌtʃ/', def: 'To stay connected after the course ends.', ru: 'оставаться на связи', ex: 'It was lovely meeting you — let us keep in touch.', st: 'I would love to keep in touch after the course!' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to inspect the chunk, listen, and say the starter aloud.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'MY INTRO';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'READY!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-ru">🇷🇺 ${w.ru}</p>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Say It Aloud Right Now</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this chunk');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 92, y: hy - 24, width: 184, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(375, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(200, Math.max(115, w.w.length * 9.2 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right: Doctor Intro Stress', 'Press 🔊, listen carefully, and click the <b>stressed syllable</b>. Clear stress makes you immediately easy to understand at international meetings.');
+  const P = [
+    ['rehabilitation', '/ˌriːəˌbɪlɪˈteɪʃən/', ['re', 'ha', 'bi', 'li', 'ta', 'tion'], 4, 'Main stress on TA.'],
+    ['specialize', '/ˈspeʃəlaɪz/', ['spe', 'cial', 'ize'], 0, 'Stress on SPE.'],
+    ['colleague', '/ˈkɒliːɡ/', ['col', 'league'], 0, 'Stress on COL (not col-LEAGUE).'],
+    ['orthopedic', '/ˌɔːθəˈpiːdɪk/', ['or', 'tho', 'pe', 'dic'], 2, 'Stress on PE.'],
+    ['physiotherapist', '/ˌfɪziəʊˈθerəpɪst/', ['phy', 'si', 'o', 'the', 'ra', 'pist'], 3, 'Main stress on THE.'],
+    ['fascinating', '/ˈfæsɪneɪtɪŋ/', ['fas', 'ci', 'na', 'ting'], 0, 'Stress on FAS.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 STOP DOUBLE TRANSLATING (MATCH) ---------------- */
+(() => {
+  const b = task(4, '🧩', 'Stop Double Translating: Direct vs. Natural English', 'Click the literal Russian/Hebrew translation on the left, then match it with the smooth, natural English chunk on the right.');
+  const pairs = [
+    ['"I am working as a doctor in Israel."', 'I work as a rehabilitation doctor in Israel.'],
+    ['"My clinic is specializing on stroke."', 'My clinic focuses on post-stroke recovery.'],
+    ['"How do you like Belgium until now?"', 'How are you finding Belgium so far?'],
+    ['"Why did you come to this course?" (too direct)', 'What brings you to this course?'],
+    ['"I am from Tel Aviv and I live there."', 'I am based in Tel Aviv.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR: PRESENT SIMPLE + 3RD PERSON -S ---------------- */
+(() => {
+  const b = task(5, '🔧', 'Grammar Focus: Present Simple & The 3rd-Person -s', 'When introducing yourself and your clinic, 90% of your sentences use Present Simple. Keep your eye on two habits: adding <b>-s / -es</b> for singular nouns, and keeping <b>am / is / are</b>.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Subject</th><th>Verb Ending</th><th>Doctor Intro Examples</th></tr>
+    <tr>
+      <td class="en">I / We / They</td>
+      <td><b>Base verb</b> (no -s)</td>
+      <td>I <b>specialize</b> in physical rehabilitation.<br>We <b>treat</b> orthopedic and neurological patients.</td>
+    </tr>
+    <tr>
+      <td class="en">My clinic / My team / The hospital / He / She</td>
+      <td><b>Verb + -s / -es</b></td>
+      <td>My clinic <b>focuses</b> on inpatient recovery.<br>My team <b>treats</b> over 40 patients a week.<br>Our department <b>offers</b> gait training.</td>
+    </tr>
+    <tr>
+      <td class="en">The "to be" Anchor</td>
+      <td><b>am / is / are</b> + adjective or place</td>
+      <td>I <b>am</b> based in Israel.<br>My hospital <b>is</b> located near Tel Aviv.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>Quick Rule for Speech:</b><br>
+  ❌ I <b>am work</b> at a rehab center. → ✅ I <b>work</b> at a rehab center.<br>
+  ❌ My department <b>focus</b> on stroke patients. → ✅ My department <b>focuses</b> on stroke patients.<br>
+  💡 Trick: Say "My clinic / My team" as one unit with a crisp <b>-s</b> sound: <b>My clinic focuses... / My team treats...</b>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAP FILL: LOCK IN THE -S ENDING ---------------- */
+(() => {
+  const b = task(6, '📝', 'Ending Precision: Choose the Right Form', 'Complete each intro sentence, then read all 5 sentences aloud smoothly.');
+  const G = [
+    ['My clinic ___ on post-stroke and orthopedic rehabilitation.', ['focuses', 'focus', 'is focus'], 'focuses'],
+    ['I ___ based in Israel, and I work at a large medical center.', ['am', 'have', 'do'], 'am'],
+    ['Our multidisciplinary team ___ closely with every patient\'s family.', ['works', 'work', 'working'], 'works'],
+    ['A typical patient ___ in our unit for three to six weeks.', ['stays', 'stay', 'is stay'], 'stays'],
+    ['We ___ patients regain independence after surgery or trauma.', ['help', 'helps', 'helping'], 'help']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(g[1]).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[2]) { s.className = 'good'; ok('gf'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+
+  const sp = h('div', 'starter-box');
+  sp.innerHTML = `
+    <span class="starter-label">Now Say 3 True Sentences About YOUR Clinic Aloud</span>
+    <span class="starter-phrase">• My clinic focuses on...</span>
+    <span class="starter-phrase">• My team treats...</span>
+    <span class="starter-phrase">• A typical patient in my department needs...</span>
+  `;
+  b.appendChild(sp);
+})();
+
+/* ---------------- 7 READING: TWO DOCTORS MEET IN BRUSSELS ---------------- */
+(() => {
+  const b = task(7, '📖', 'Dialogue Study: Registration Desk in Brussels', 'Read aloud with your teacher. Hover over the dotted teal phrases for Russian support. Notice how short, warm, and natural each turn is.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p><b>Dr. Peeters (Belgium):</b> Good morning! Is this your <span class="ru-hover" data-ru="впервые в">first time in</span> Brussels?</p>
+    <p style="margin-top:8px;"><b>Dr. Maya (Israel):</b> Yes, it is! I arrived last night. I am Maya, by the way — I am <span class="ru-hover" data-ru="базируюсь / работаю в">based in</span> Israel and I <span class="ru-hover" data-ru="специализируюсь в">specialize in</span> physical rehabilitation.</p>
+    <p style="margin-top:8px;"><b>Dr. Peeters:</b> Lovely to meet you, Maya. I am Lukas, a neurologist from Ghent. <span class="ru-hover" data-ru="Что привело вас">What brings you</span> to this specific course?</p>
+    <p style="margin-top:8px;"><b>Dr. Maya:</b> My department <span class="ru-hover" data-ru="фокусируется на">focuses on</span> post-stroke recovery, and I want to learn more about European gait protocols. <span class="ru-hover" data-ru="Как вам">How are you finding</span> the program so far?</p>
+    <p style="margin-top:8px;"><b>Dr. Peeters:</b> It looks very practical! My team <span class="ru-hover" data-ru="тесно работает с">works closely with</span> rehab doctors, so I am excited for the afternoon workshop.</p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['Maya gives a 5-minute biography before asking Lukas a question.', false, 'She keeps her intro short (2 sentences) and immediately engages Lukas!'],
+    ['Maya uses "My department focuses on..." with the 3rd-person -s ending.', true, 'Correct — singular noun "department" takes "focuses".'],
+    ['Asking "How are you finding the program so far?" keeps the conversation flowing naturally.', true]
+  ], 'r7_');
+})();
+
+/* ---------------- 8 ERROR SPY ---------------- */
+(() => {
+  const b = task(8, '🔍', 'Error Spy: Catch the Classic Intro Slips', 'Each sentence has ONE common mistake. Click the wrong bracketed word and type the fix.');
+  const E = [
+    ['Hi, I [am work] as a physical rehabilitation [doctor] in [Israel].', 0, ['work']],
+    ['My clinic [focus] mainly on [orthopedic] and neurological [recovery].', 0, ['focuses']],
+    ['Our team [treat] patients [who] need early [mobility] training.', 0, ['treats']],
+    ['I am [based on] Tel Aviv, [where] I work at a [rehab] center.', 0, ['based in']],
+    ['That [sound] fascinating! How [does] your unit [handle] chronic pain?', 0, ['sounds']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e8_'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 9 3-SPEED INTRO BUILDER (10s / 30s / 60s) ---------------- */
+(() => {
+  const b = task(9, '⏱️', 'Core Speaking Lab: Your 3-Speed Doctor Intro', 'Build and rehearse three real-life versions of your intro! Type key bullet points (not full scripts) in the synced boxes, start the timer, and speak aloud with zero pauses.');
+
+  const SPEEDS = [
+    { id: 'intro10', sec: 10, color: 'var(--teal)', title: '⚡ 10-Second Elevator Intro (Passing in the Hallway)', guide: 'Name + Country + Specialty. Example: "Hi, I am [Name] from Israel — I specialize in physical rehabilitation."' },
+    { id: 'intro30', sec: 30, color: 'var(--coral)', title: '☕ 30-Second Coffee-Break Intro (Registration Desk)', guide: 'Name + Base + What your clinic focuses on + 1 question back ("What brings you here?").' },
+    { id: 'intro60', sec: 60, color: 'var(--plum)', title: '🎙️ 60-Second Roundtable Intro (Workshop Opening)', guide: 'Name + Clinic & Team + Typical patients + Why you came to Belgium + What you hope to learn.' }
+  ];
+
+  reg(3);
+  SPEEDS.forEach(sp => {
+    const card = h('div', 'speed-card');
+    card.style.borderLeft = `5px solid ${sp.color}`;
+    card.innerHTML = `
+      <div class="speed-head">
+        <h4>${sp.title}</h4>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span class="timer-val" id="tm_${sp.id}">${sp.sec}s</span>
+          <button class="btn" id="btn_${sp.id}">▶ Start ${sp.sec}s</button>
+          <button class="btn alt" id="done_${sp.id}">✔ Practiced</button>
+        </div>
+      </div>
+      <p style="margin:0 0 8px; font-size:0.9rem; color:var(--mute);">${sp.guide}</p>
+    `;
+    const ta = h('textarea', 'live-note-ta');
+    ta.placeholder = 'Write keywords or live teacher suggestions here (syncs live)...';
+    registerSyncField(ta, sp.id);
+    card.appendChild(ta);
+    b.appendChild(card);
+
+    let iv = null;
+    card.querySelector(`#btn_${sp.id}`).onclick = () => {
+      clearInterval(iv);
+      let t = sp.sec;
+      const tv = card.querySelector(`#tm_${sp.id}`);
+      tv.textContent = t + 's';
+      iv = setInterval(() => {
+        t--;
+        tv.textContent = t > 0 ? t + 's' : 'Done! 👏';
+        if(t <= 0) clearInterval(iv);
+      }, 1000);
+    };
+    const db = card.querySelector(`#done_${sp.id}`);
+    db.onclick = () => { db.classList.add('good'); db.textContent = 'Practiced ✔'; ok(sp.id); };
+  });
+})();
+
+/* ---------------- 10 DISCUSSION ARENA: YOUR CLINIC & PATIENTS ---------------- */
+(() => {
+  const b = task(10, '💬', 'Discussion Arena: Talking About Your Daily Work', 'Spend 2 minutes discussing each prompt aloud. Use Present Simple with crisp -s endings when talking about your clinic, team, or typical patient.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🏥</span>
+      <h4>A Typical Monday</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Walk a Belgian colleague through a normal morning at your clinic in Israel. What happens first?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• My morning usually starts with...</span>
+        <span class="starter-phrase">• Our team meets every morning to...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">💪</span>
+      <h4>Favorite Patient Progress</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">What kind of patient recovery makes you feel proudest to be a rehabilitation doctor?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• What I love most about rehabilitation is...</span>
+        <span class="starter-phrase">• When a patient regains ..., it feels...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🤝</span>
+      <h4>Your Multidisciplinary Team</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Who do you work with every day (PTs, OTs, nurses, psychologists), and how do you divide the work?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• I work closely with...</span>
+        <span class="starter-phrase">• My role focuses on ..., while the physiotherapist...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🌍</span>
+      <h4>Curiosity About Europe</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">What are you most curious to compare between rehabilitation in Israel and rehabilitation in Belgium?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• I am really curious to see how Belgium handles...</span>
+        <span class="starter-phrase">• In Israel, our system focuses on...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t10', 'Teacher Live Notes (Discussion Arena)', 'Jot down great medical phrases she used + 1–2 gentle tweaks for later...');
+})();
+
+/* ---------------- 11 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(11, '🏗️', 'Smooth Intro Sentence Builder', 'Arrange the chunks to form a confident, natural conference introduction.');
+  const seq = [
+    'Hi, I am based in Israel',
+    'and I specialize in',
+    'physical rehabilitation;',
+    'my clinic focuses on',
+    'helping patients regain',
+    'their independence.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Smooth and natural! Say it aloud once!' : ' Green = right spot.';
+    if(all) ok('ord11');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 12 LIVE ROLE-PLAY CHAT ---------------- */
+(() => {
+  const b = task(12, '📱', 'Role-Play: Coffee Line Before Session 1', 'Act out this exchange with your teacher, then continue the conversation live for 4 more turns!');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Belgian Colleague (Teacher)</div>
+        <div>Good morning! The coffee smells amazing, doesn't it? Did you travel far to get here?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Rehab Doctor from Israel)</div>
+        <div>Yes, I flew in from Israel yesterday! I am [Name], by the way. I specialize in physical rehabilitation.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Belgian Colleague (Teacher)</div>
+        <div>Oh, welcome to Belgium! What kind of patients does your clinic mostly treat?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Rehab Doctor from Israel)</div>
+        <div>My clinic focuses on [your specialty area], and I work closely with physiotherapists every day. How about you — what brings you to this course?</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 4 More Turns</span>
+      <span class="starter-phrase">• That sounds fascinating! How does your clinic...?</span>
+      <span class="starter-phrase">• How are you finding the speakers so far?</span>
+      <span class="starter-phrase">• By the way, are you attending the workshop on...?</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t12', 'Live Role-Play Scratchpad', 'Type new phrases or follow-up questions live during the role-play...');
+})();
+
+/* ---------------- 13 SMALL TALK FORMULA: ANSWER + ADD + ASK ---------------- */
+(() => {
+  const b = task(13, '🔁', 'Conversation Engine: Answer + Add + Ask', 'Never let small talk die after one short answer! For each colleague question below, practice the 3-step rhythm aloud: <b>1. Answer</b> -> <b>2. Add 1 detail</b> -> <b>3. Ask back</b>.');
+
+  const nb = h('div', 'note plum');
+  nb.innerHTML = `<b>Example:</b> "Is this your first time in Belgium?"<br>
+  ✅ <b>Answer:</b> Yes, it is my first time.<br>
+  ✅ <b>Add:</b> I arrived last night and walked around the center — the architecture is gorgeous.<br>
+  ✅ <b>Ask:</b> Are you from Belgium, or did you travel here too?`;
+  b.appendChild(nb);
+
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <h4>Question 1</h4>
+      <p style="margin:6px 0; font-weight:700;">"How long have you been working in rehabilitation?"</p>
+      <div class="starter-box"><span class="starter-label">Your 3-Step Flow</span><span class="starter-phrase">Answer -> Add what you enjoy -> Ask about their career</span></div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <h4>Question 2</h4>
+      <p style="margin:6px 0; font-weight:700;">"How was your flight from Israel?"</p>
+      <div class="starter-box"><span class="starter-label">Your 3-Step Flow</span><span class="starter-phrase">Answer -> Add 1 travel detail -> Ask how they got here</span></div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <h4>Question 3</h4>
+      <p style="margin:6px 0; font-weight:700;">"Which session are you most excited about today?"</p>
+      <div class="starter-box"><span class="starter-label">Your 3-Step Flow</span><span class="starter-phrase">Answer -> Add why it helps your patients -> Ask their pick</span></div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <h4>Question 4</h4>
+      <p style="margin:6px 0; font-weight:700;">"Have you tried Belgian waffles or chocolate yet?"</p>
+      <div class="starter-box"><span class="starter-label">Your 3-Step Flow</span><span class="starter-phrase">Answer -> Add a food preference -> Ask for a recommendation</span></div>
+    </div>
+  `;
+  b.appendChild(g);
+})();
+
+/* ---------------- 14 SPEED NETWORKING ARENA (4 PERSONAS) ---------------- */
+(() => {
+  const b = task(14, '🌍', 'Speed-Networking Arena: Meet 4 Doctors in Belgium', 'Your teacher plays each colleague below. Respond aloud for 45 seconds without translating, then click "Met ✔" to check them off.');
+  const PERSONAS = [
+    { flag: '🇳🇱', name: 'Dr. Pieter (Netherlands)', role: 'Sports & Orthopedic Physiotherapist', line: '"Hi! I noticed you are from Israel. Do you treat many post-op knee or shoulder patients?"', starter: 'In my clinic, we treat... / My team focuses on...' },
+    { flag: '🇫🇷', name: 'Dr. Claire (France)', role: 'Neurorehabilitation Specialist', line: '"Bonjour! I love meeting rehab doctors from outside Europe. How big is your hospital team?"', starter: 'I am based in... / I work closely with...' },
+    { flag: '🇩🇪', name: 'Dr. Stefan (Germany)', role: 'Pain Management Physician', line: '"Good afternoon! What is your biggest challenge with chronic pain patients?"', starter: 'From my daily practice, the hardest part is... / What works well is...' },
+    { flag: '🇧🇪', name: 'Prof. Anne (Belgium)', role: 'Course Organizer', line: '"Welcome! I am so glad you could join us for these 4 days. What are you hoping to get out of the course?"', starter: 'Thank you for having me! I am really looking forward to...' }
+  ];
+
+  reg(PERSONAS.length);
+  const g = h('div', 'card-grid');
+  PERSONAS.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--teal)';
+    c.innerHTML = `
+      <span class="card-emoji">${p.flag}</span>
+      <h4>${p.name}</h4>
+      <div style="font-size:0.84rem; font-weight:800; color:var(--plum); margin-bottom:6px;">${p.role}</div>
+      <p style="margin:0; color:var(--ink); font-weight:600;">${p.line}</p>
+      <div class="starter-box"><span class="starter-label">Starter</span><span class="starter-phrase">• ${p.starter}</span></div>
+    `;
+    const btn = h('button', 'btn alt', 'Mark as Met ✔');
+    btn.style.marginTop = '10px';
+    btn.onclick = () => { btn.classList.add('good'); btn.textContent = 'Met in Belgium ✔'; ok('net_' + idx); };
+    c.appendChild(btn);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 15 FLUENCY ROULETTE ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Fluency Roulette: 60-Second Zero-Translation Challenge', 'Spin for a spontaneous Lesson 1 prompt. Start speaking within 3 seconds using the starter phrase — ignore tiny grammar slips and keep flowing!');
+  const CH = [
+    { q: 'Introduce yourself to a table of 5 doctors at the opening lunch in Belgium.', s: 'Starter: Hi everyone! I am based in Israel, and I specialize in...' },
+    { q: 'Explain what a Physical Rehabilitation Doctor does to someone who confuses it with massage therapy.', s: 'Starter: Actually, physical rehabilitation focuses on...' },
+    { q: 'A colleague speaks too fast and you miss a word. Stay calm, ask them to repeat, and keep the chat going.', s: 'Starter: Sorry, could you say that again? Just to make sure I understood...' },
+    { q: 'Describe the team you work with in Israel and why teamwork matters in rehab.', s: 'Starter: In my hospital, I work closely with...' },
+    { q: 'You just finished a great conversation with a doctor from Ghent. Wrap up warmly and suggest staying connected.', s: 'Starter: It was really lovely talking to you — let us keep in touch...' },
+    { q: 'Explain why you chose rehabilitation medicine instead of another specialty.', s: 'Starter: What I love about rehabilitation is that my work helps patients...' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for a Belgium Speaking Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Zero translation! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+})();
+
+/* ---------------- 16 FINAL INTRO SCRIPT & LIVE TEACHER FEEDBACK ---------------- */
+(() => {
+  const b = task(16, '✍️', 'Final Polish: Your Belgium Intro & Live Teacher Feedback', 'Write your polished 30-second introduction below (try to activate at least <b>4</b> target chunks). Both boxes sync live between teacher and student!');
+
+  const W = ['specialize in', 'based in', 'focuses on', 'work closely with', 'treat', 'regain', 'what brings you', 'first time'];
+  const ta = h('textarea');
+  ta.placeholder = 'Hi! I am based in Israel and I specialize in physical rehabilitation. My clinic focuses on...';
+  registerSyncField(ta, 'final_intro_draft');
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target chunks used`;
+    if(n >= 4 && wc >= 25) ok('write16');
+  };
+  ta.addEventListener('input', upd2);
+  b.append(ta, wd, cnt);
+  upd2();
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher\'s Final Feedback & Top 3 Wins Today', 'Write 3 things she did brilliantly today + 1–2 gentle endings to remember for Lesson 2...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('rehab_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('rehab_fb_room');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+</body>
+</html>
+'''
+
+output_path = "Lesson_1_B1_2_Who_I_Am_Doctor_Intro.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
