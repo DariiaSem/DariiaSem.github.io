@@ -1,0 +1,819 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 33: C1 | The Ethics of Aesthetic Perfection</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); }
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; }
+
+.hero { max-width: 960px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.1rem; max-width: 720px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 60px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.05rem; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card-emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* MINDMAP */
+.mindmap { display: flex; flex-direction: column; gap: 16px; align-items: center; margin-bottom: 20px; padding: 20px; background: var(--goldsoft); border-radius: 20px; border: 2px dashed var(--gold); }
+.mm-core { background: var(--ink); color: #fff; font-family: 'Fraunces', serif; font-size: 1.65rem; padding: 12px 24px; border-radius: 30px; font-weight: 800; z-index: 2; position: relative; text-align: center; }
+.mm-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.mm-branch { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
+.mm-branch h4 { color: var(--teal); margin-bottom: 8px; font-family: 'Nunito', sans-serif; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+.mm-branch ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mm-branch li { background: var(--bg); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; border: 1px solid var(--line); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.05rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* VOCAB FLIP CARDS */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.vcard { position: relative; height: 195px; cursor: pointer; }
+.vocab-front, .vocab-def { position: absolute; inset: 0; border-radius: 16px; padding: 14px; transition: opacity .25s; display: flex; flex-direction: column; justify-content: center; border: 2px solid var(--line); }
+.vocab-front { background: #fff; opacity: 1; align-items: center; text-align: center; gap: 4px; }
+.vocab-def { background: var(--tealsoft); opacity: 0; font-size: .88rem; overflow: auto; align-items: center; text-align: center; gap: 6px; border-color: var(--teal); font-weight: 600; }
+.vcard:hover .vocab-front, .vcard.flip .vocab-front { opacity: 0; }
+.vcard:hover .vocab-def, .vcard.flip .vocab-def { opacity: 1; }
+.en { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.35rem; color: var(--coral); }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.25rem; min-width: 170px; }
+.pron .ipa { color: var(--mute); min-width: 145px; font-family: monospace; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+
+/* GAP FILL, REWRITE & TOOLKIT */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.03rem; }
+.rewrite-row { padding: 14px 0; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 8px; }
+.rewrite-orig { font-weight: 700; color: var(--ink); }
+.rewrite-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rewrite-controls input[type=text] { min-width: 240px; flex: 1; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.05rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.03rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.1rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 1rem; font-weight: 600; position: relative; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.75rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--coral); }
+td.def { color: var(--mute); }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.98rem; }
+textarea { width: 100%; min-height: 120px; resize: vertical; margin-bottom: 8px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* UA HOVER */
+.ua-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ua-hover:hover { background: var(--tealsoft); }
+.ua-hover::after { content: attr(data-ua); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ua-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 600px) { .match { grid-template-columns: 1fr; } .mm-branches { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="bar"><b>L33 · C1</b><div id="nav"></div><div class="score">⭐ <span id="score">0 / 0</span></div></div>
+
+<div class="hero">
+  <span class="tag">DENTAL ETHICS · LESSON 33 · C1</span>
+  <h1>The Ethics of Aesthetic Perfection</h1>
+  <p>Debate social media smile filters, aggressive dental tourism, and clinical boundaries. Deep-drill just <b>three Inverted Conditional structures</b> (<b>Should</b>, <b>Were...to</b>, <b>Had</b>) until they feel effortless in speaking and case analysis.</p>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 33 · The Ethics of Aesthetic Perfection · C1 Dental English ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+function flip(front, def) {
+  const c = h('div', 'vcard');
+  c.innerHTML = `<div class="vocab-front">${front}</div><div class="vocab-def">${def}</div>`;
+  c.onclick = () => c.classList.toggle('flip');
+  return c;
+}
+
+/* ---------------- 1 WARM-UP SPEAKING ---------------- */
+(() => {
+  const b = task(1, '🔥', 'Warm-Up: The Filter Smile vs. Healthy Enamel', 'Discuss these opening prompts aloud. Use the starting phrases to anchor your response.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">📱</span>
+      <h4>The "Turkey Teeth" Phenomenon</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Healthy 22-year-olds are flying abroad to shave down virgin enamel for ultra-white crowns marketed as "veneers." Where does patient autonomy end and clinical ethics begin?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Were a healthy 22-year-old to ask me for full-mouth crowns, I would...</span>
+        <span class="starter-phrase">• Had social media influencers disclosed the long-term risks, fewer young patients would have...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🛡️</span>
+      <h4>The Right to Refuse Treatment</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">When a paying patient demands an aggressive cosmetic procedure that contradicts minimally invasive dentistry, how firmly should a clinician say no?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Should a patient insist on an invasive procedure I deem unsafe, I will...</span>
+        <span class="starter-phrase">• Were dentists to treat every aesthetic request like a salon service, the profession would...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+
+  mcq(b, [
+    { q: 'When a medical or dental intervention unintentionally causes new harm or disease (such as pulp necrosis from over-preparing healthy teeth), that harm is called...', o: ['iatrogenic', 'idiopathic', 'asymptomatic'] },
+    { q: 'Which ethical principle requires clinicians to prioritize "first, do no harm" even when a patient offers to pay for an unnecessary procedure?', o: ['Non-maleficence', 'Commoditization', 'Price elasticity'] }
+  ], 'q1_');
+})();
+
+/* ---------------- 2 VOCABULARY MINDMAP ---------------- */
+(() => {
+  const b = task(2, '🧠', 'Vocabulary Mindmap', 'Explore eight C1 terms for discussing aesthetic ethics, clinical risk, and professional boundaries.');
+  const mm = h('div', 'mindmap');
+  mm.innerHTML = `
+    <div class="mm-core">Aesthetic Dentistry &amp; Clinical Ethics (C1)</div>
+    <div class="mm-branches">
+      <div class="mm-branch" style="border-color: var(--teal)">
+        <h4>Clinical Risk</h4>
+        <ul>
+          <li><b>Iatrogenic:</b> Harm, injury, or disease unintentionally caused by medical or dental treatment.</li>
+          <li><b>Irreversible:</b> Impossible to undo or restore to the original natural biological state.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--coral)">
+        <h4>Treatment Philosophy</h4>
+        <ul>
+          <li><b>Invasive:</b> Involving aggressive drilling, cutting, or removal of healthy tooth structure.</li>
+          <li><b>Restorative:</b> Focused on repairing natural function, occlusion, and biological health.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--plum)">
+        <h4>Patient Psychology &amp; Outcome</h4>
+        <ul>
+          <li><b>Dysmorphia:</b> A distressing, distorted obsession with perceived flaws in one's appearance.</li>
+          <li><b>Prognosis:</b> The informed clinical forecast of how a tooth or treatment will fare long-term.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--gold)">
+        <h4>Professional Standards</h4>
+        <ul>
+          <li><b>Malpractice:</b> Improper, negligent, or unethical conduct that falls below clinical standards.</li>
+          <li><b>Accountability:</b> Accepting ethical and legal responsibility for the long-term outcome of care.</li>
+        </ul>
+      </div>
+    </div>
+  `;
+  b.appendChild(mm);
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right', 'Press 🔊, listen, then click the <b>stressed syllable</b> of these C1 clinical terms.');
+  const P = [
+    ['iatrogenic', '/aɪˌætrəˈdʒenɪk/', ['i', 'a', 'tro', 'gen', 'ic'], 3, 'Stress on GEN.'],
+    ['irreversible', '/ˌɪrɪˈvɜːsəbl/', ['ir', 're', 'ver', 'si', 'ble'], 2, 'Stress on VER.'],
+    ['dysmorphia', '/dɪsˈmɔːfiə/', ['dys', 'mor', 'phi', 'a'], 1, 'Stress on MOR.'],
+    ['prognosis', '/prɒɡˈnəʊsɪs/', ['prog', 'no', 'sis'], 1, 'Stress on NO.'],
+    ['accountability', '/əˌkaʊntəˈbɪləti/', ['ac', 'count', 'a', 'bil', 'i', 'ty'], 3, 'Stress on BIL.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 VOCAB FLIP CARDS + MICRO-SPEAKING ---------------- */
+(() => {
+  const b = task(4, '🎴', 'Concept Check & Micro-Speaking', 'Tap each card to reveal the definition and a speaking starter. Finish the sentence aloud.');
+  const V = [
+    ['Iatrogenic', 'Harm caused directly by the treatment itself.', 'Starter: Had the clinic avoided over-prepping the enamel, this iatrogenic pulpitis...'],
+    ['Dysmorphia', 'Distorted obsession with minor or imagined flaws.', 'Starter: Should a patient show signs of body dysmorphia, a responsible clinician...'],
+    ['Prognosis', 'The expected long-term clinical outcome.', 'Starter: Were we to place porcelain over untreated gum disease, the long-term prognosis...'],
+    ['Accountability', 'Legal and ethical responsibility for aftercare.', 'Starter: Without cross-border accountability, dental tourism patients often...']
+  ];
+  const g = h('div', 'cards');
+  V.forEach(v => {
+    const f = `<div class="en">${v[0]}</div><button class="say" title="Listen">🔊</button><small style="color:var(--mute); margin-top:6px;">tap to flip</small>`;
+    const d = `<div>${v[1]}</div><div style="color:var(--plum); font-size:0.82rem; margin-top:6px;">${v[2]}</div>`;
+    const c = flip(f, d);
+    c.querySelector('.say').onclick = e => { e.stopPropagation(); say(v[0]); };
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 5 MATCH THE PARALLEL ---------------- */
+(() => {
+  const b = task(5, '🧩', 'Match the Parallel', 'Click the C1 term on the left, then match it to its real-world clinical scenario on the right.');
+  const pairs = [
+    ['Irreversible', 'Grinding down 70% of healthy enamel—a biological tissue that can never regenerate.'],
+    ['Iatrogenic', 'Severe thermal sensitivity and nerve death caused directly by an aggressive crown preparation.'],
+    ['Restorative', 'Using orthodontics and minimal composite bonding to rebuild worn edges without harming healthy teeth.'],
+    ['Malpractice', 'Placing 20 crowns on a patient with active periodontitis without taking a single X-ray.'],
+    ['Accountability', 'A clinic overseas blocking a patient on WhatsApp the moment a veneer debonds back home.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 6 GRAMMAR CORE: 3 INVERTED CONDITIONALS ---------------- */
+(() => {
+  const b = task(6, '⚖️', 'Grammar Focus: 3 Inverted Conditionals', 'Instead of covering many topics lightly, today we master ONE powerhouse C1 system: dropping "if" and inverting the auxiliary in three exact timeframes.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Structure</th><th>Replaces &amp; Function</th><th>Clinical Example</th></tr>
+    <tr>
+      <td class="en">Should + S + V</td>
+      <td><b>Formal 1st Conditional (If + S + happens to...)</b><br>Polite warnings, clinic policies, and future contingencies.</td>
+      <td><b>Should</b> post-op sensitivity <b>persist</b> beyond two weeks, contact our clinic immediately.</td>
+    </tr>
+    <tr>
+      <td class="en">Were + S + to + V</td>
+      <td><b>Formal 2nd Conditional (If + S + V2...)</b><br>Unlikely or hypothetical clinical &amp; ethical scenarios.</td>
+      <td><b>Were</b> a clinician <b>to shave</b> down virgin enamel needlessly, it would violate medical ethics.</td>
+    </tr>
+    <tr>
+      <td class="en">Had + S + V3</td>
+      <td><b>Formal 3rd Conditional (If + S + had + V3...)</b><br>Past regrets, complications, and retrospective case analysis.</td>
+      <td><b>Had</b> the patient <b>chosen</b> aligners and whitening first, her natural teeth would have been saved.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note plum');
+  nb.innerHTML = `<b>Golden Negative Rule (No Contractions!):</b> In inverted conditionals, NEVER contract "not" with the first word. Put <b>not</b> after the subject.<br>
+  ❌ Shouldn't the patient sign... / Hadn't they taken an X-ray...<br>
+  ✅ <b>Should the patient not</b> sign... / <b>Had they not</b> taken an X-ray... / <b>Were we not to</b> intervene...`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 7 DRILL 1: CHOOSE THE RIGHT STRUCTURE (6 ITEMS) ---------------- */
+(() => {
+  const b = task(7, '📝', 'Drill 1: Match the Timeframe (Should / Were / Had)', 'Look closely at the main clause (will / would / would have) to select the exact inverted opener.');
+  const bank = ['Should', 'Were', 'Had'];
+  const G = [
+    ['___ you experience any throbbing pain after the veneer placement, please call the emergency line.', 'Should'],
+    ['___ the clinic taken a CBCT scan beforehand, they would have spotted the hidden periapical lesion.', 'Had'],
+    ['___ regulators to ban misleading "smile package" ads, fewer teenagers would seek invasive crowns.', 'Were'],
+    ['___ a patient refuse to treat active gum disease first, we will politely decline cosmetic work.', 'Should'],
+    ['___ I to open my own practice tomorrow, I would build it entirely around minimally invasive restorative care.', 'Were'],
+    ['___ the dentist explained the irreversible nature of crown prep, the patient would never have consented.', 'Had']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + bank.map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('gp7_'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+
+  const sp = h('div', 'starter-box');
+  sp.innerHTML = `
+    <span class="starter-label">Quick Oral Drill (Finish All 3 Aloud)</span>
+    <span class="starter-phrase">• Should a friend ask me about cheap veneers abroad, I will tell them...</span>
+    <span class="starter-phrase">• Were I to advise a young patient with healthy teeth, I would...</span>
+    <span class="starter-phrase">• Had I known earlier how fast dental trends change, I would have...</span>
+  `;
+  b.appendChild(sp);
+})();
+
+/* ---------------- 8 DRILL 2: ACTIVE TRANSFORMATION (IF -> INVERTED) ---------------- */
+(() => {
+  const b = task(8, '🔄', 'Drill 2: Upgrade to C1 Inversion', 'Rewrite the bold "If"-clause into an inverted conditional using <b>Should</b>, <b>Were...to</b>, or <b>Had</b>. Type only the inverted clause (up to the comma).');
+  const R = [
+    {
+      orig: '<b>If complications arise</b>, the overseas clinic rarely covers flight or repair costs.',
+      rest: ', the overseas clinic rarely covers flight or repair costs.',
+      ans: ['should complications arise'],
+      hint: 'Start with: Should...'
+    },
+    {
+      orig: '<b>If we removed</b> 60% of a healthy molar for aesthetics, the long-term prognosis would drop sharply.',
+      rest: ', the long-term prognosis would drop sharply.',
+      ans: ['were we to remove 60 of a healthy molar for aesthetics', 'were we to remove 60 percent of a healthy molar for aesthetics', 'were we to remove'],
+      hint: 'Start with: Were we to remove...'
+    },
+    {
+      orig: '<b>If the dentist had spotted</b> the signs of dysmorphia, she would have referred the patient to a counselor.',
+      rest: ', she would have referred the patient to a counselor.',
+      ans: ['had the dentist spotted the signs of dysmorphia', 'had the dentist spotted'],
+      hint: 'Start with: Had the dentist...'
+    },
+    {
+      orig: '<b>If you need</b> a second opinion before an irreversible procedure, always consult an independent specialist.',
+      rest: ', always consult an independent specialist.',
+      ans: ['should you need a second opinion before an irreversible procedure', 'should you need'],
+      hint: 'Start with: Should you...'
+    },
+    {
+      orig: '<b>If the clinic had not rushed</b> the treatment into three days, the bite alignment would have been accurate.',
+      rest: ', the bite alignment would have been accurate.',
+      ans: ['had the clinic not rushed the treatment into three days', 'had the clinic not rushed'],
+      hint: 'Negative rule: Had the clinic not...'
+    }
+  ];
+
+  // Make Task 8 super clean and unambiguous: ask for just the bolded part!
+  const R2 = [
+    {
+      orig: '<b>If complications arise</b>, the overseas clinic rarely covers repair costs.',
+      prompt: 'Rewrite "If complications arise":',
+      ans: ['should complications arise'],
+      display: 'Should complications arise'
+    },
+    {
+      orig: '<b>If we removed</b> healthy enamel for a trend, the prognosis would suffer.',
+      prompt: 'Rewrite "If we removed":',
+      ans: ['were we to remove'],
+      display: 'Were we to remove'
+    },
+    {
+      orig: '<b>If the dentist had spotted</b> the dysmorphia, she would have paused treatment.',
+      prompt: 'Rewrite "If the dentist had spotted":',
+      ans: ['had the dentist spotted'],
+      display: 'Had the dentist spotted'
+    },
+    {
+      orig: '<b>If a patient does not consent</b>, no restorative work may proceed.',
+      prompt: 'Rewrite "If a patient does not consent":',
+      ans: ['should a patient not consent'],
+      display: 'Should a patient not consent'
+    },
+    {
+      orig: '<b>If the clinic had not rushed</b> the case, the crown margins would have sealed properly.',
+      prompt: 'Rewrite "If the clinic had not rushed":',
+      ans: ['had the clinic not rushed'],
+      display: 'Had the clinic not rushed'
+    }
+  ];
+
+  R2.forEach((item, i) => {
+    reg();
+    const row = h('div', 'rewrite-row');
+    row.innerHTML = `<div class="rewrite-orig">${i+1}. ${item.orig}</div>`;
+    const ctrl = h('div', 'rewrite-controls');
+    const inp = h('input'); inp.type = 'text'; inp.placeholder = item.prompt;
+    const chk = h('button', 'btn', 'Check');
+    const show = h('button', 'btn alt', 'Hint');
+    const fb = h('span', 'fb');
+    let solved = false;
+
+    chk.onclick = () => {
+      if(solved) return;
+      if(item.ans.map(norm).includes(norm(inp.value))) {
+        solved = true;
+        inp.className = 'good';
+        inp.value = item.display;
+        inp.disabled = true;
+        fb.style.color = 'var(--ok)';
+        fb.textContent = '✔ Spot-on C1 inversion!';
+        ok('rw8_' + i);
+      } else {
+        inp.className = 'bad';
+        fb.style.color = 'var(--bad)';
+        fb.textContent = 'Check word order (remember: no "if", no contractions).';
+      }
+    };
+    show.onclick = () => {
+      fb.style.color = 'var(--plum)';
+      fb.textContent = 'Model: ' + item.display;
+    };
+    inp.onkeydown = ev => { if(ev.key === 'Enter') chk.click(); };
+    ctrl.append(inp, chk, show, fb);
+    row.appendChild(ctrl);
+    b.appendChild(row);
+  });
+})();
+
+/* ---------------- 9 DRILL 3: NEGATIVES & SUBTLE VERB FORMS ---------------- */
+(() => {
+  const b = task(9, '🎯', 'Drill 3: Negative Forms & Verb Precision', 'Master the trickiest C1 details: placing "not" correctly and pairing "Were" with "to + verb".');
+  const bank = ['Should the patient not follow', 'Were we not to intervene', 'Had the laboratory not miscalculated', 'Were a dentist to advertise', 'Had he sought'];
+  const G = [
+    ['___ post-operative hygiene instructions, the warranty on the veneers becomes void.', 'Should the patient not follow'],
+    ['___ early, this small crack would eventually require a full root canal.', 'Were we not to intervene'],
+    ['___ the shade under natural daylight, the crowns would have blended seamlessly.', 'Had the laboratory not miscalculated'],
+    ['___ "painless 48-hour smile makeovers" without mentioning risks, regulators would investigate.', 'Were a dentist to advertise'],
+    ['___ a conservative orthodontist first, he could have avoided losing healthy enamel forever.', 'Had he sought']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('fp9_'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 10 READING & COMPREHENSION ---------------- */
+(() => {
+  const b = task(10, '📖', 'Reading: The Price of the "Filter Smile"', 'Hover over the dotted phrases for Ukrainian translations. Notice how all three inverted conditionals frame clinical warnings, hypotheticals, and case regrets.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p>
+      In the era of high-definition filters, clinics increasingly see young adults demanding blindingly white, uniform teeth. 
+      <b>Were</b> a clinician <b>to comply</b> with every such request, healthy smiles would routinely undergo <span class="ua-hover" data-ua="інвазивний">invasive</span>, <span class="ua-hover" data-ua="незворотний">irreversible</span> enamel reduction. 
+      For patients quietly struggling with appearance <span class="ua-hover" data-ua="дисморфія">dysmorphia</span>, aggressive cosmetic work rarely brings peace; instead, it locks them into a lifetime of crown replacements.
+    </p>
+    <p style="margin-top:12px;">
+      This tension is sharpest in cross-border dental tourism. <b>Had</b> many returning patients <b>understood</b> the long-term <span class="ua-hover" data-ua="прогноз">prognosis</span> of full-mouth crowns, they would have chosen conservative <span class="ua-hover" data-ua="відновлювальний / реставраційний">restorative</span> options at home. 
+      <b>Should</b> <span class="ua-hover" data-ua="ятрогенний (спричинений лікуванням)">iatrogenic</span> nerve damage develop months later, patients often discover there is zero legal <span class="ua-hover" data-ua="підзвітність / відповідальність">accountability</span> across borders—leaving local dentists to manage the fallout of another clinic's <span class="ua-hover" data-ua="лікарська недбалість">malpractice</span>.
+    </p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['The passage argues that aggressive cosmetic crowns usually resolve appearance dysmorphia permanently.', false, 'The text states it rarely brings peace and locks patients into lifetime replacements.'],
+    ['The sentence starting with "Had many returning patients understood..." expresses a past regret about uninformed choices.', true, 'Correct — Had + S + V3 is a formal 3rd conditional for past retrospective analysis.'],
+    ['According to the author, local dentists often end up treating iatrogenic complications from unregulated overseas procedures.', true]
+  ], 'r10_');
+})();
+
+/* ---------------- 11 SPEAKING ARENA (DEEP PRACTICE OF THE 3 STRUCTURES) ---------------- */
+(() => {
+  const b = task(11, '💬', 'Speaking Arena: Clinical Boundary Scenarios', 'Spend 2 minutes on each dilemma. Every starting phrase locks in one of our three target structures.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">💎</span>
+      <h4>Healthy Teeth &amp; Crown Requests</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">A 21-year-old with zero cavities wants 16 ceramic veneers for a wedding in three weeks. How do you handle the consultation?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Were I to prep virgin enamel for a three-week deadline, I would...</span>
+        <span class="starter-phrase">• Should you want a brighter smile safely, we can...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">✈️</span>
+      <h4>Repairing Dental Tourism Fallout</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">A patient returns from abroad with 20 linked crowns, bleeding gums, and severe pain. Would you accept the case, and what risks do you inherit?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Had the original clinic respected biological width, this inflammation would not have...</span>
+        <span class="starter-phrase">• Should I agree to take over this case, I will first require...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🪞</span>
+      <h4>Recognizing Dysmorphia</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">A patient keeps returning after spotless bonding work, convinced their central incisors are "crooked" by 0.2 millimeters. When do you stop treating?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Were we to keep redoing clinically sound restorations, we would only...</span>
+        <span class="starter-phrase">• Should a patient show persistent signs of dysmorphia, the ethical step is...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🤖</span>
+      <h4>AI Smile Filters in Marketing</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Many clinics use AI apps to show patients an instant "Hollywood smile" preview before any exam. Does this improve informed consent or create false expectations?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Were clinics to use realistic mock-ups instead of beauty filters, patients would...</span>
+        <span class="starter-phrase">• Had digital marketing prioritized restorative health over perfection, the public would have...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+})();
+
+/* ---------------- 12 ERROR SPY (INVERTED CONDITIONALS ONLY) ---------------- */
+(() => {
+  const b = task(12, '🔍', 'Error Spy: Conditional Debug', 'Each sentence hides ONE classic mistake in Inverted Conditionals. Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['[Hadn\'t the clinic] skipped the periodontal exam, the [prognosis] would have been [far better].', 0, ['had the clinic not']],
+    ['[Were the dentist] [shave] healthy enamel needlessly, it would [count as] malpractice.', 1, ['to shave']],
+    ['[Should] any post-op bleeding [will continue] tonight, [apply] gentle gauze pressure.', 1, ['continue']],
+    ['[Had] the patient [knew] the prep was irreversible, she [would have] chosen aligners.', 1, ['known']],
+    ['[If were I] to design a clinic policy, I [would ban] aggressive [discounts] on crowns.', 0, ['were i']]
+  ];
+
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 13 ROLE-PLAY CHAT ---------------- */
+(() => {
+  const b = task(13, '📱', 'Role-Play: The Influencer Patient vs. The Ethical Dentist', 'Read the consultation aloud with your teacher, then continue for 3 more turns using our three inverted conditional structures.');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Influencer Patient</div>
+        <div>I have a brand shoot next month and I want ultra-white porcelain veneers on all 16 front teeth. If you don't do it, I'll fly abroad next week!</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">Ethical Dentist (You)</div>
+        <div><b>Were I to grind down</b> your completely healthy enamel, I would be causing <b>irreversible</b> harm. You have zero decay—my duty is to protect your long-term <b>prognosis</b>.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Influencer Patient</div>
+        <div>My friend got hers done in four days overseas and they look amazing on camera! Why is everyone here so cautious?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">Ethical Dentist (You)</div>
+        <div><b>Should</b> a crown chip or trigger <b>iatrogenic</b> nerve pain a year from now, you'll face painful root canals with no local <b>accountability</b>. <b>Had</b> I offered you whitening and micro-bonding first, would you consider a non-invasive trial?</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:16px;">
+      <span class="starter-label">Continue the Consultation Aloud</span>
+      <span class="starter-phrase">• Should you decide to try conservative whitening first, we can...</span>
+      <span class="starter-phrase">• Were you to regret aggressive crown prep at age 35, there would be...</span>
+      <span class="starter-phrase">• Had you seen the X-rays of patients who rushed into overseas packages, you would...</span>
+    </div>
+  `;
+})();
+
+/* ---------------- 14 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(14, '🏗️', 'C1 Sentence Builder', 'Arrange the chunks to form a polished negative 3rd-conditional inversion.');
+  const seq = [
+    'Had the clinic',
+    'not prioritized',
+    'speed over safety,',
+    'the patient',
+    'would have avoided',
+    'irreversible',
+    'iatrogenic damage.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check syntax'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Perfect C1 syntax!' : ' Green = right place.';
+    if(all) ok('ord14');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 15 SPEAKING ROULETTE & WRITING LOG ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Ethics Roulette & Reflection Log', 'Spin to get a C1 clinical prompt and a mandatory inverted conditional starter. Speak for 60 seconds, then write your synthesis below.');
+  const CH = [
+    {
+      q: 'What should dental associations do if influencers continue promoting aggressive overseas crown packages to teenagers?',
+      s: 'Starting phrase: Were dental associations to partner with social platforms, they could...'
+    },
+    {
+      q: 'How should a clinician respond if a patient threatens to leave a bad online review after being refused an unsafe cosmetic procedure?',
+      s: 'Starting phrase: Should a patient threaten a negative review after an ethical refusal, I would...'
+    },
+    {
+      q: 'Think about a cosmetic trend (in dentistry or medicine) that aged poorly. What would have happened if clinicians had pushed back earlier?',
+      s: 'Starting phrase: Had clinicians prioritized long-term prognosis over quick profit, patients would have...'
+    },
+    {
+      q: 'If you had to design a mandatory "cooling-off period" before any irreversible aesthetic procedure, how would it work?',
+      s: 'Starting phrase: Were clinics required to enforce a 14-day cooling-off period, impulsive patients would...'
+    },
+    {
+      q: 'What advice would you give a patient who wants to fix their smile on a tight budget without falling for risky shortcuts?',
+      s: 'Starting phrase: Should you want to improve your smile conservatively, the safest restorative path is...'
+    }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for your C1 Speaking Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  b.appendChild(h('h3', null, '✍️ Quick Synthesis Log')); b.lastChild.style.margin = '20px 0 8px';
+  b.appendChild(h('p', 'instr', 'Write 4–6 sentences summarizing your stance on aesthetic boundaries in dentistry. Aim to use all 3 inverted conditionals (<b>should</b>, <b>were</b>, <b>had</b>) and at least 2 target words below.'));
+
+  const W = ['iatrogenic', 'irreversible', 'invasive', 'restorative', 'dysmorphia', 'prognosis', 'malpractice', 'accountability', 'should', 'were', 'had'];
+  const ta = h('textarea'); ta.placeholder = 'Were a clinician to prioritize trends over enamel preservation, the long-term prognosis...';
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target items used`;
+    if(n >= 3 && wc >= 30) ok('write');
+  };
+  ta.oninput = upd2; b.append(ta, wd, cnt); upd2();
+})();
+</script>
+</body>
+</html>
+'''
+
+filename = "Lesson_33_C1_Aesthetic_Ethics_Inverted_Conditionals.html"
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {filename} ({len(html_content)} bytes)")
