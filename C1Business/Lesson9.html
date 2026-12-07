@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 9: C2 | The Philosophy of Leadership</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.2rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.45rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.card-emoji { font-size: 1.85rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 13.5px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-uk { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; min-width: 175px; }
+.pron .ipa { color: var(--mute); min-width: 145px; font-family: monospace; font-size: 0.9rem; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, NOTES, TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.94rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.03rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.02rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.05rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* BUILDER CHIPS */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+.chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.preview-box { background: #fff; border: 2px solid var(--plum); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.45rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+textarea { width: 100%; min-height: 100px; resize: vertical; margin-bottom: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* UK HOVER */
+.uk-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.uk-hover:hover { background: var(--tealsoft); }
+.uk-hover::after { content: attr(data-uk); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.86rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.uk-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .match { grid-template-columns: 1fr; } .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>L09 · C2</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 0</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in the lesson saves automatically and syncs live between teacher and student when connected to a Firebase room.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ C2 Phrasal Verbs &amp; Executive Upgrades</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type live C2 upgrades or sharper leadership phrasing during speaking..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Preposition &amp; Register Fixes</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: face up the issue -&gt; face up to the issue..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Practice Notes</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Draft a 6-sentence leadership debrief using 5 three-part phrasal verbs..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything you write inside Lesson 9 appears instantly on your student's screen (and vice versa).</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="exec-lesson-9">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">EXECUTIVE C2 · LESSON 09 · SOCIAL &amp; STRATEGY</span>
+  <h1>The Philosophy of Leadership</h1>
+  <p>Dissect authority dynamics on the sports court versus the corporate boardroom — mastering C2 three-part phrasal verbs with precision and punch.</p>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🗣️ Speaking Goal</small>Deliver razor-sharp verdicts on power, ego, and accountability in 30–45 seconds.</div>
+    <div class="goal-chip"><small>🔧 Grammar Focus</small>Three-part Phrasal Verbs with Prepositions (inseparability, gerunds, passives).</div>
+    <div class="goal-chip"><small>🗺️ Mind Map Focus</small>Authority &amp; Friction (Standards, Dissent, Execution, Accountability).</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 09 · The Philosophy of Leadership · C2 Executive English ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'exec_l9_';
+let fbRef = null;
+const syncElements = new Map();
+
+function saveLocal(key, val) { try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {} }
+function loadLocal(key) { try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; } }
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'execL9_' + Date.now());
+    fbRef = app.database().ref('lessons/' + cleanRoom);
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+    localStorage.setItem('exec_fb_url', cleanUrl);
+    localStorage.setItem('exec_fb_room_l9', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('exec_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('exec_fb_room_l9') || 'exec-lesson-9';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'exec-lesson-9';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 WARM-UP: COURT VS BOARDROOM ---------------- */
+(() => {
+  const b = task(1, '🏀', 'Warm-Up: The Court vs. The Boardroom', 'Keep each answer crisp (2 sentences max). Pick a starter and deliver your verdict immediately.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">📣</span>
+      <h4>Feared or Respected?</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">On a basketball court, a coach can scream at a star player in public. Why does that rarely work in corporate banking?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• The fundamental difference in authority is that...</span>
+        <span class="starter-phrase">• Public confrontation works on the court only when...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🌟</span>
+      <h4>The Brilliant Rebel</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Your top rainmaker brings in 30% of the desk's revenue but ignores compliance rules. Do you bench them or tolerate them?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If you let one star get away with..., the whole team...</span>
+        <span class="starter-phrase">• Short-term revenue never justifies...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🤝</span>
+      <h4>Doubles Chemistry</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">In padel or basketball, chemistry beats raw talent. When have you seen a less skilled team outperform a room full of egos?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Raw talent collapses the moment...</span>
+        <span class="starter-phrase">• True leadership means getting people to buy into...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t1', 'Teacher Live Notes (Warm-Up)', 'Capture sharp leadership phrases or preposition slips from the warm-up...');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE (12 C2 3-PART PHRASAL VERBS) ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocab Skill Tree: C2 Phrasal Verbs of Power', 'Twelve high-precision three-part phrasal verbs. Tap each node to listen, inspect the nuance, say the executive starter aloud, and unlock it.');
+  const BR = [
+    { name: 'Authority & Standards', icon: '⚖️', color: '#1f9d8f', ang: -135, words: [
+      { w: 'clamp down on', ipa: '/klæmp daʊn ɒn/', def: 'To take strict, decisive action to stop or limit unacceptable behavior.', uk: 'жорстко припиняти / закручувати гайки', ex: 'Regulators clamped down on speculative trading after the breach.', st: 'A strong leader has to clamp down on...' },
+      { w: 'live up to', ipa: '/lɪv ʌp tuː/', def: 'To match the high expectations, reputation, or standards set for you.', uk: 'відповідати високим очікуванням', ex: 'The new managing director struggled to live up to his predecessor.', st: 'In high-stakes banking, it is exhausting to live up to...' },
+      { w: 'come down hard on', ipa: '/kʌm daʊn hɑːd ɒn/', def: 'To criticize or punish someone severely for a mistake or rule violation.', uk: 'суворо карати / розносити', ex: 'The coach came down hard on the defense for lacking discipline.', st: 'Management had no choice but to come down hard on...' }
+    ]},
+    { name: 'Friction & Dissent', icon: '⚡', color: '#ef6f5e', ang: -45, words: [
+      { w: 'push back against', ipa: '/pʊʃ bæk əˈɡenst/', def: 'To resist, challenge, or oppose a decision, demand, or narrative.', uk: 'чинити опір / аргументовано заперечувати', ex: 'Senior bankers pushed back against the unrealistic Q4 targets.', st: 'When a client makes an unreasonable demand, I push back against...' },
+      { w: 'put up with', ipa: '/pʊt ʌp wɪð/', def: 'To tolerate an unpleasant situation or toxic behavior without complaining.', uk: 'терпіти / миритися з', ex: 'No championship locker room puts up with laziness in practice.', st: 'There is a fine line between patience and putting up with...' },
+      { w: 'fall out with', ipa: '/fɔːl aʊt wɪð/', def: 'To have a serious disagreement that damages a professional or personal relationship.', uk: 'посваритися / розірвати стосунки', ex: 'The star striker fell out with the manager over tactics.', st: 'You can disagree with a partner without falling out with...' }
+    ]},
+    { name: 'Strategy & Execution', icon: '🎯', color: '#c98a10', ang: 45, words: [
+      { w: 'follow through on', ipa: '/ˈfɒləʊ θruː ɒn/', def: 'To complete an action or keep a promise after announcing it.', uk: 'доводити до кінця / виконувати обіцяне', ex: 'Authority evaporates if you fail to follow through on your warnings.', st: 'Credibility depends on whether you follow through on...' },
+      { w: 'zero in on', ipa: '/ˈzɪərəʊ ɪn ɒn/', def: 'To direct all your attention and energy onto one exact issue or weakness.', uk: 'зосередитися на головному', ex: 'During halftime, the coach zeroed in on their perimeter defense.', st: 'In a crisis meeting, we need to zero in on...' },
+      { w: 'measure up to', ipa: '/ˈmeʒər ʌp tuː/', def: 'To be good enough or reach the required level of competence.', uk: 'дотягувати до рівня', ex: 'His impressive resume did not measure up to his actual performance under fire.', st: 'Under real market pressure, very few rookies measure up to...' }
+    ]},
+    { name: 'Accountability', icon: '🛡️', color: '#7a4fa3', ang: 135, words: [
+      { w: 'face up to', ipa: '/feɪs ʌp tuː/', def: 'To accept and confront an uncomfortable truth or difficult reality.', uk: 'дивитися правді в очі / визнати проблему', ex: 'The board finally faced up to the fact that the strategy was obsolete.', st: 'The hardest part of leadership is forcing yourself to face up to...' },
+      { w: 'get away with', ipa: '/ɡet əˈweɪ wɪð/', def: 'To escape blame or punishment for doing something wrong or risky.', uk: 'вийти сухим із води', ex: 'He thought he could get away with bypassing risk compliance.', st: 'When a top performer gets away with..., morale collapses.' },
+      { w: 'stand up for', ipa: '/stænd ʌp fɔː/', def: 'To defend a person, principle, or decision when it is under attack.', uk: 'відстоювати / захищати', ex: 'A captain earns loyalty by standing up for the team in front of the press.', st: 'Even when it is unpopular, a leader must stand up for...' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Leadership vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to inspect the C2 phrasal verb, listen, and say the starter aloud.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'AUTHORITY';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'MASTERED!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-uk">🇺🇦 ${w.uk}</p>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Say It Aloud Right Now</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this chunk');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 96, y: hy - 24, width: 192, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(372, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(205, Math.max(122, w.w.length * 8.6 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION: STRESS IN 3-PART PHRASAL VERBS ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right: Stress in 3-Part Phrasal Verbs', 'In three-part phrasal verbs (Verb + Adverb + Preposition), the <b>primary stress</b> almost always lands on the <b>middle word (the adverb)</b>, while the final preposition weakens. Press 🔊 and click the stressed word!');
+  const P = [
+    ['clamp down on', '/klæmp ˈdaʊn ɒn/', ['clamp', 'DOWN', 'on'], 1, 'Stress DOWN; "on" is quick and unstressed.'],
+    ['push back against', '/pʊʃ ˈbæk əɡenst/', ['push', 'BACK', 'against'], 1, 'Hit BACK firmly; "against" reduces smoothly.'],
+    ['live up to', '/lɪv ˈʌp tə/', ['live', 'UP', 'to'], 1, 'Stress UP; "to" reduces to /tə/.'],
+    ['face up to', '/feɪs ˈʌp tə/', ['face', 'UP', 'to'], 1, 'Stress UP; link "face-up-tə".'],
+    ['zero in on', '/ˈzɪərəʊ ˈɪn ɒn/', ['zero', 'IN', 'on'], 1, 'Stress IN; "on" is weak.'],
+    ['get away with', '/ɡet əˈweɪ wɪð/', ['get', 'AWAY', 'with'], 1, 'Main stress on a-WAY; "with" is soft.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t.toLowerCase());
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 SITUATION MATCH ---------------- */
+(() => {
+  const b = task(4, '🧩', 'Match the Leadership Dilemma to the C2 Response', 'Click the boardroom or court scenario on the left, then match it with the sharpest C2 response on the right.');
+  const pairs = [
+    ['A junior analyst keeps missing compliance deadlines.', 'We need to clamp down on missed deadlines before an audit hits.'],
+    ['The client demands a fee cut that destroys our margin.', 'We have to push back against that rate with hard data.'],
+    ['Your padel partner blames the referee for every error.', 'He needs to face up to his own unforced errors.'],
+    ['The captain promised extra drills, then cancelled them.', 'If you do not follow through on your word, you lose the room.'],
+    ['A star banker mocks interns during morning briefings.', 'High revenue or not, I will not put up with toxic behavior.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR FOCUS: C2 3-PART PHRASAL VERB MECHANICS ---------------- */
+(() => {
+  const b = task(5, '🔧', 'Grammar Focus: C2 Mechanics of Phrasal Verbs with Prepositions', 'At C2, knowing the meaning is only half the battle. Mastering word order, gerunds, and passives separates fluent speakers from native-level executives.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>C2 Rule</th><th>Mechanism</th><th>Executive Examples</th></tr>
+    <tr>
+      <td class="en">1. Strictly Inseparable</td>
+      <td>The object <b>always</b> goes at the very end — even when it is a pronoun (<b>it / them / him</b>).</td>
+      <td>✅ We cannot <b>put up with it</b>.<br>❌ We cannot put it up with.</td>
+    </tr>
+    <tr>
+      <td class="en">2. The Gerund Mandate</td>
+      <td>Because the final word is a preposition, any verb that follows <b>must be -ing</b>.</td>
+      <td>✅ He <b>got away with cutting</b> corners.<br>✅ She <b>faced up to losing</b> the account.</td>
+    </tr>
+    <tr>
+      <td class="en">3. Formal Passive</td>
+      <td>Keep all three parts glued together at the end of the passive clause.</td>
+      <td>✅ Dissent will not be <b>clamped down on</b>.<br>✅ The standard was <b>lived up to</b>.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>C2 Nuance Check (Transitive Split Exception):</b><br>
+  A tiny group of 3-part verbs puts the person in the middle: <b>let someone in on</b> a secret, <b>put someone up to</b> a stunt, <b>take it out on</b> the team.<br>
+  Example: A mature leader never <b>takes stress out on</b> junior staff.`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAP FILL: C2 PRECISION ---------------- */
+(() => {
+  const b = task(6, '📝', 'C2 Precision: Complete the Executive Briefing', 'Choose the exact grammatical form, then read the 5-sentence leadership report aloud.');
+  const G = [
+    ['After the compliance leak, the board immediately clamped down ___ informal messaging apps.', ['on', 'to', 'with'], 'on'],
+    ['The star trader thought he could get away with ___ the risk committee.', ['bypassing', 'bypass', 'to bypass'], 'bypassing'],
+    ['When the client pushed for a 20% discount, our director pushed back ___ it calmly.', ['against', 'to', 'for'], 'against'],
+    ['A toxic locker-room culture should never be put ___ by a head coach.', ['up with', 'with up', 'up'], 'up with'],
+    ['If you fail to follow through ___ your commitments, your authority vanishes.', ['on', 'in', 'to'], 'on']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(g[1]).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[2]) { s.className = 'good'; ok('gf'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 7 DIALOGUE STUDY: LOCKER ROOM VS BOARDROOM ---------------- */
+(() => {
+  const b = task(7, '📖', 'Case Dialogue: The Halftime Mentality in Banking', 'Read aloud with your teacher. Hover over the dotted teal phrases for Ukrainian support.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p><b>Managing Director (You):</b> Let us be blunt. Our corporate desk did not <span class="uk-hover" data-uk="відповідати очікуванням">live up to</span> expectations this quarter. We need to <span class="uk-hover" data-uk="визнати проблему">face up to</span> the fact that our client retention is slipping.</p>
+    <p style="margin-top:8px;"><b>Head of Sales:</b> I hear you, but if we <span class="uk-hover" data-uk="суворо покараємо">come down hard on</span> the relationship managers right now, we risk <span class="uk-hover" data-uk="посваритися з">falling out with</span> our top producers.</p>
+    <p style="margin-top:8px;"><b>Managing Director:</b> I am not looking for a witch hunt. On a basketball court, a coach does not <span class="uk-hover" data-uk="терпіти">put up with</span> sloppy defense just because a player scores thirty points. We must <span class="uk-hover" data-uk="зосередитися на">zero in on</span> execution and <span class="uk-hover" data-uk="довести до кінця">follow through on</span> our service standards.</p>
+    <p style="margin-top:8px;"><b>Head of Sales:</b> Fair point. And if senior management <span class="uk-hover" data-uk="захистить">stands up for</span> the team when clients make unreasonable demands, they will respect the discipline.</p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['The Managing Director wants to ignore slipping retention to keep top producers happy.', false, 'The MD insists they must face up to the problem and zero in on execution.'],
+    ['The Head of Sales warns that harsh punishment could damage relationships with top performers.', true, 'They mention the risk of falling out with top producers.'],
+    ['The Managing Director uses a basketball analogy to argue that high output does not excuse poor discipline.', true]
+  ], 'r7_');
+})();
+
+/* ---------------- 8 ERROR SPY ---------------- */
+(() => {
+  const b = task(8, '🔍', 'Error Spy: Fix the C2 Preposition &amp; Syntax Slips', 'Each sentence hides ONE subtle C2 error. Click the wrong bracketed phrase, then type the exact correction.');
+  const E = [
+    ['You cannot [put it up with] any longer — [address] the [issue] today.', 0, ['put up with it']],
+    ['He got away [with to ignore] the [compliance] [protocol] twice.', 0, ['with ignoring']],
+    ['The new [associate] failed to measure [up for] the [standards] of the firm.', 1, ['up to']],
+    ['The board [clamped down to] [unapproved] [expenses] last month.', 0, ['clamped down on']],
+    ['A real leader never [takes out stress on] the [junior] [analysts].', 0, ['takes stress out on']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Sharp C2 fix!</span>'; ok('e8_'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 9 INTERACTIVE LEADERSHIP MANIFESTO BUILDER ---------------- */
+(() => {
+  const b = task(9, '🏛️', 'Leadership Philosophy Builder: Define Your Code', 'Click the choices that match YOUR real leadership philosophy. Read the generated C2 statement aloud and defend your final choice in 1 sentence!');
+  reg(1);
+  const GROUPS = [
+    { label: 'Core Style', opts: ['pragmatic', 'unyielding', 'collaborative', 'data-driven'] },
+    { label: 'Non-Negotiable Action', opts: ['clamp down on complacency', 'zero in on measurable execution', 'follow through on every promise'] },
+    { label: 'Zero Tolerance For', opts: ['putting up with ego-driven politics', 'letting stars get away with shortcuts', 'failing to face up to hard numbers'] },
+    { label: 'Loyalty Rule', opts: ['stand up for the team under fire', 'push back against unrealistic client demands'] }
+  ];
+  const chosen = ['pragmatic', 'follow through on every promise', 'letting stars get away with shortcuts', 'stand up for the team under fire'];
+  const preview = h('div', 'preview-box');
+
+  function updatePreview() {
+    preview.innerHTML = `🗣️ "As a <b>${chosen[0]}</b> leader, my priority is to <b>${chosen[1]}</b>. I refuse to accept <b>${chosen[2]}</b>, yet I will always <b>${chosen[3]}</b>."`;
+  }
+
+  GROUPS.forEach((gr, gi) => {
+    const lbl = h('div', null, `<b>${gr.label}:</b>`);
+    lbl.style.fontSize = '0.9rem'; lbl.style.color = 'var(--plum)';
+    const row = h('div', 'chip-row');
+    gr.opts.forEach(opt => {
+      const ch = h('button', 'chip' + (chosen[gi] === opt ? ' on' : ''), opt);
+      ch.onclick = () => {
+        row.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        chosen[gi] = opt;
+        updatePreview();
+        ok('code9');
+      };
+      row.appendChild(ch);
+    });
+    b.append(lbl, row);
+  });
+
+  updatePreview();
+  b.appendChild(preview);
+  liveNoteBox(b, 'note_t9', 'Defend Your Code (Live Notes)', 'Note any C2 refinements or follow-up arguments...');
+})();
+
+/* ---------------- 10 DISCUSSION ARENA: COURT VS BOARDROOM ---------------- */
+(() => {
+  const b = task(10, '💬', 'Discussion Arena: 4 High-Stakes Dilemmas', 'No long monologues — answer each dilemma in 30–45 seconds using at least ONE three-part phrasal verb.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🏀</span>
+      <h4>The Captain vs. The Coach</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">In sports, a player-captain leads from inside the trenches; a coach leads from the sideline. Which model works better in corporate banking?</p>
+      <div class="starter-box">
+        <span class="starter-label">Target Prompt</span>
+        <span class="starter-phrase">• Use: <b>live up to</b> or <b>zero in on</b></span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">📉</span>
+      <h4>The Public Blunder</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">A junior banker makes a costly error in front of an international client. Do you step in immediately or protect their credibility?</p>
+      <div class="starter-box">
+        <span class="starter-label">Target Prompt</span>
+        <span class="starter-phrase">• Use: <b>stand up for</b> or <b>come down hard on</b></span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🎾</span>
+      <h4>The Padel Partner Meltdown</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Your partner is losing focus and snapping at you mid-match. How do you reset the dynamic without falling out with them?</p>
+      <div class="starter-box">
+        <span class="starter-label">Target Prompt</span>
+        <span class="starter-phrase">• Use: <b>put up with</b> or <b>fall out with</b></span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🏦</span>
+      <h4>Pushing Back Upstairs</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">When is it career suicide to push back against a Managing Director, and when does it actually earn you respect?</p>
+      <div class="starter-box">
+        <span class="starter-label">Target Prompt</span>
+        <span class="starter-phrase">• Use: <b>push back against</b> or <b>face up to</b></span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t10', 'Teacher Live Notes (Discussion Arena)', 'Track target phrasal verbs used + any natural C2 upgrades...');
+})();
+
+/* ---------------- 11 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(11, '🏗️', 'C2 Syntax Builder: Executive Accountability', 'Order the chunks to form a razor-sharp C2 boardroom statement.');
+  const seq = [
+    'Unless we clamp down on',
+    'cutting corners now,',
+    'our desk will never',
+    'live up to the standards',
+    'that international clients',
+    'expect from us.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Executive perfection! Deliver it aloud.' : ' Green = right spot.';
+    if(all) ok('ord11');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 12 LIVE ROLE-PLAY CHAT: THE ROGUE STAR ---------------- */
+(() => {
+  const b = task(12, '📱', 'Role-Play: Confronting the Rogue Rainmaker', 'Act out this tense 1-on-1 with your teacher, then improvise 4 more live turns to reach a resolution.');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Star Banker (Teacher)</div>
+        <div>You wanted to see me? If this is about the compliance memo, I closed a €40M facility yesterday — I think I have earned some flexibility.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Desk Head)</div>
+        <div>Your numbers are great, Alex, but we need to face up to the fact that you bypassed sign-off twice this month.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Star Banker (Teacher)</div>
+        <div>Honestly, those rules are slowing us down. Why are you coming down hard on me when I am carrying the whole desk?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Desk Head)</div>
+        <div>I am not trying to fall out with you, but I cannot let anyone get away with ignoring risk protocols.</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 4 More Turns</span>
+      <span class="starter-phrase">• If we do not clamp down on this now...</span>
+      <span class="starter-phrase">• I will always stand up for you with the board, provided you follow through on...</span>
+      <span class="starter-phrase">• Let us zero in on a workflow that keeps you fast and compliant.</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t12', 'Live Confrontation Scratchpad', 'Jot down sharp phrases or pushbacks during the role-play...');
+})();
+
+/* ---------------- 13 FAST-PACED STATIONS (4 LEADERSHIP PERSONAS) ---------------- */
+(() => {
+  const b = task(13, '🏃', 'Fast-Paced Role-Play: 4 Authority Hotseats', 'Your teacher plays 4 different people challenging your authority. Give a 25–30 second executive response to each, then clear the station!');
+  const STATIONS = [
+    { icon: '🏦', name: '1. The Demanding Client', line: '"Your competitor offered us 40 basis points less. Match it today or we walk."', starter: 'I have to push back against that comparison because...' },
+    { icon: '🏀', name: '2. The Benched Star Player', line: '"You pulled me in the fourth quarter! Do you even want to win this game?"', starter: 'You need to face up to the fact that your defense did not measure up to...' },
+    { icon: '📊', name: '3. The Burned-Out Analyst', line: '"The new VP keeps dumping weekend decks on us and taking his stress out on the team."', starter: 'Thank you for telling me. I will not put up with... and I will stand up for...' },
+    { icon: '⚖️', name: '4. The Skeptical Board Member', line: '"You promised a turnaround six months ago. Why should we believe you now?"', starter: 'We have zeroed in on the bottleneck, and this quarter we will follow through on...' }
+  ];
+
+  reg(STATIONS.length);
+  const g = h('div', 'card-grid');
+  STATIONS.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--coral)';
+    c.innerHTML = `
+      <span class="card-emoji">${p.icon}</span>
+      <h4>${p.name}</h4>
+      <p style="margin:6px 0 0; color:var(--ink); font-weight:600;">${p.line}</p>
+      <div class="starter-box"><span class="starter-label">Starter</span><span class="starter-phrase">• ${p.starter}</span></div>
+    `;
+    const btn = h('button', 'btn alt', 'Station Cleared ✔');
+    btn.style.marginTop = '10px';
+    btn.onclick = () => { btn.classList.add('good'); btn.textContent = 'Cleared ✔'; ok('st_' + idx); };
+    c.appendChild(btn);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 14 QUICK-FIRE C2 UPGRADES (MCQ) ---------------- */
+(() => {
+  const b = task(14, '✨', 'Executive C2 Upgrades (MCQ)', 'Replace the flat B2 sentence with the sharpest, most natural C2 phrasal verb upgrade.');
+  mcq(b, [
+    { q: 'B2: "We must finally accept the uncomfortable reality that our model is outdated."', o: ['We must finally face up to the fact that our model is outdated.', 'We must finally face on to the fact that our model is outdated.', 'We must finally face it up to that our model is outdated.'], w: 'Face up to + noun/fact = exact C2 register.' },
+    { q: 'B2: "He escaped punishment even though he broke the trading limit."', o: ['He got away with breaking the trading limit.', 'He got away with to break the trading limit.', 'He got breaking away with the trading limit.'], w: 'Preposition "with" + gerund (-ing) is mandatory.' },
+    { q: 'B2: "The regulator took strict action to stop insider leaks."', o: ['The regulator clamped down on insider leaks.', 'The regulator clamped up on insider leaks.', 'The regulator clamped insider leaks down on.'], w: 'Clamp down on is strictly inseparable.' }
+  ], 'upg14_');
+})();
+
+/* ---------------- 15 FLUENCY ROULETTE ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Boardroom Roulette: 45-Second C2 Verdict', 'Spin for a leadership provocation. Start speaking within 3 seconds — no rambling, just a sharp 45-second executive take!');
+  const CH = [
+    { q: 'Why do brilliant athletes often fail as head coaches — and why do top bankers often fail as managers?', s: 'Target: live up to / measure up to' },
+    { q: 'Give one example of a corporate rule that leaders should clamp down on, and one they should relax.', s: 'Target: clamp down on / put up with' },
+    { q: 'Is it possible to come down hard on a teammate without falling out with them?', s: 'Target: come down hard on / fall out with' },
+    { q: 'Describe a moment when pushing back against a bad idea saved a project or a match.', s: 'Target: push back against / stand up for' },
+    { q: 'Why do organizations let toxic high performers get away with bad behavior for so long?', s: 'Target: get away with / face up to' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for a C2 Leadership Provocation</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 45 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 45; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Sharp verdict! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+})();
+
+/* ---------------- 16 FINAL MEMO & LIVE TEACHER FEEDBACK ---------------- */
+(() => {
+  const b = task(16, '✍️', 'Final Polish: Executive Leadership Memo &amp; Live Feedback', 'Write a concise 5–6 sentence memo to your team resetting standards for next quarter (activate at least <b>4</b> C2 phrasal verbs below). Both boxes sync live!');
+
+  const W = ['clamp down on', 'live up to', 'push back against', 'put up with', 'follow through on', 'zero in on', 'face up to', 'get away with', 'stand up for'];
+  const ta = h('textarea');
+  ta.placeholder = 'Team, as we enter Q1, we need to face up to our recent execution gaps and zero in on...';
+  registerSyncField(ta, 'final_leadership_memo');
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} C2 phrasal verbs used`;
+    if(n >= 4 && wc >= 35) ok('write16');
+  };
+  ta.addEventListener('input', upd2);
+  b.append(ta, wd, cnt);
+  upd2();
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher\'s Final Feedback & Top 3 C2 Wins Today', 'Write 3 sharp moments from today + 1–2 preposition habits to lock in for Lesson 10...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('exec_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('exec_fb_room_l9');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+</body>
+</html>
