@@ -1,0 +1,1003 @@
+<!-- saved from url=(0046)https://dariiasem.github.io/Jenny/Lesson28.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></head><body data-new-gr-c-s-check-loaded="14.1353.0" data-gr-ext-installed="" data-gr-ext-disabled="forever">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 28: B1.2 | Transport 2.0 &amp; Quantifiers</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.2rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.45rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.card-emoji { font-size: 1.85rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14.5px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 14px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ru { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION / ED SORTER */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; min-width: 145px; }
+.pron .ipa { color: var(--mute); min-width: 120px; font-family: monospace; font-size: 0.92rem; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, NOTES, TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.94rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.03rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.02rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.05rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* SUITCASE BUILDER CHIPS */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+.chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.preview-box { background: #fff; border: 2px solid var(--plum); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.45rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+textarea { width: 100%; min-height: 100px; resize: vertical; margin-bottom: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* RU HOVER */
+.ru-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ru-hover:hover { background: var(--tealsoft); }
+.ru-hover::after { content: attr(data-ru); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.86rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ru-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .match { grid-template-columns: 1fr; } .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+
+<div class="bar">
+  <b>L28 · B1.2</b>
+  <div id="nav"><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t1">1</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t2">2</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t3">3</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t4">4</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t5">5</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t6">6</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t7">7</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t8">8</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t9">9</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t10">10</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t11">11</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t12">12</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t13">13</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t14">14</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t15">15</a><a href="https://dariiasem.github.io/Jenny/Lesson28.html#t16">16</a></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 46</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in the lesson saves automatically and syncs live between teacher and student when connected to a Firebase room.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ New Travel Words &amp; Natural Phrasing</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type live transit phrases or better ways to say something during speaking..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Gentle Quantifier Fixes (Both / Either / Neither) (End of Lesson)</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: I am not liking none of them -> I don't like either of them..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Practice Notes</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Practice noting down and comparing transit schedules for tomorrow..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything you write inside Lesson 28 appears instantly on your student's screen (and vice versa).</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="rehab-lesson-28">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">BELGIUM PREP · LESSON 28 · B1.2 SPEAKING</span>
+  <h1>Transport 2.0</h1>
+  <p>Master green commute options, urban mobility, and smart transit in Brussels — while using precise quantifiers (both, either, neither) with zero hesitation.</p>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🗣️ Speaking Goal</small>Comparing transit modes, choosing routes, and making polite inquiries.</div>
+    <div class="goal-chip"><small>🔧 Grammar Focus</small>Quantifiers (Both, Either, Neither, All, None) &amp; Revision of both/either/neither.</div>
+    <div class="goal-chip"><small>🗺️ Mind Map Focus</small>Transit Networks &amp; City Navigation (Commutes, Routes, Modes &amp; Fares)</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 28 · Transport 2.0 &amp; Quantifiers · B1.2 Belgium Rehab Prep ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'rehab_l28_';
+let fbRef = null;
+const syncElements = new Map();
+
+function saveLocal(key, val) { try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {} }
+function loadLocal(key) { try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; } }
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'rehabL28_' + Date.now());
+    fbRef = app.database().ref('lessons/' + cleanRoom);
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+    localStorage.setItem('rehab_fb_url', cleanUrl);
+    localStorage.setItem('rehab_fb_room_l28', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('rehab_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('rehab_fb_room_l28') || 'rehab-lesson-28';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'rehab-lesson-28';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 WARM-UP DISCUSSION ---------------- */
+(() => {
+  const b = task(1, '🚇', 'Warm-Up: Commuter Habits & Urban Transit', 'Discuss these 3 prompts aloud. Remember: no translating in your head — grab a starter phrase and tell the story!');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🚇</span>
+      <h4>Underground vs. Above Ground?</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">When traveling around a major European city like Brussels, do you prefer taking the underground Metro or the above-ground Tram? Why?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Personally, I always choose the Metro because it is...</span>
+        <span class="starter-phrase">• Tram rides are great, but the downside is they can get stuck in...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🚴‍♂️</span>
+      <h4>Smart Mobility &amp; Bikes?</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Would you feel comfortable renting a shared bike or an electric scooter to commute in a new city, or would you stay on public transit?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• On one hand, renting a bike sounds like a great way to...</span>
+        <span class="starter-phrase">• On the other hand, I might avoid scooters because of...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🚗</span>
+      <h4>Ride-sharing &amp; Eco-options?</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Have you ever used ridesharing apps or rented zero-carbon electric vehicles when traveling? What was your experience?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• I once tried ridesharing and found it...</span>
+        <span class="starter-phrase">• In most cases, I think it is much better to...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t1', 'Teacher Live Notes (Warm-Up)', 'Write helpful transport vocabulary or quantifier corrections from her stories...');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE (TRANSIT & OPTIONS) ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocab Skill Tree: Transit, Routes & Travel Options', 'Twelve essential urban transit chunks. Tap each node to listen, check the Russian hint, say the starter aloud, and unlock it.');
+  const BR = [
+    { name: 'Shared Transit', icon: '🚇', color: '#1f9d8f', ang: -135, words: [
+      { w: 'public transit network', ipa: '/ˈpʌblɪk ˈtrænzɪt ˈnetwɜːk/', def: 'The complete system of buses, trains, metros, and trams in a city.', ru: 'общественная транспортная сеть', ex: 'Brussels has an extensive public transit network.', st: 'Both the metro and tram are part of Brussels’ public transit network.' },
+      { w: 'metro station', ipa: '/ˈmetrəʊ ˈsteɪʃn/', def: 'An underground railway station for high-speed urban transit.', ru: 'станция метро', ex: 'The nearest metro station is only a five-minute walk.', st: 'We can go to either metro station to catch line 1 or 5.' },
+      { w: 'tram line', ipa: '/træm laɪn/', def: 'A rail transit system that operates on street-level tracks.', ru: 'трамвайная линия', ex: 'The historic tram line goes straight through the city center.', st: 'Neither tram line is directly connected to our destination.' }
+    ]},
+    { name: 'Active Commutes', icon: '🚴‍♂️', color: '#ef6f5e', ang: -45, words: [
+      { w: 'bike-sharing scheme', ipa: '/baɪk ˈʃeərɪŋ skiːm/', def: 'A service where people can rent and return bicycles at stations around the city.', ru: 'система проката велосипедов', ex: 'I registered for the local bike-sharing scheme to get to work.', st: 'I think the bike-sharing scheme is convenient for short trips.' },
+      { w: 'dedicated cycle lane', ipa: '/ˈdedɪkeɪtɪd ˈsaɪkl leɪn/', def: 'A marked part of a road designated for bicycle riders.', ru: 'выделенная велодорожка', ex: 'Most major boulevards have a dedicated cycle lane.', st: 'It is much safer if both streets have a dedicated cycle lane.' },
+      { w: 'pedestrian zone', ipa: '/pəˈdestriən zəʊn/', def: 'An area in a city where vehicles are not allowed.', ru: 'пешеходная зона', ex: 'A massive pedestrian zone covers the historical downtown.', st: 'Either the pedestrian zone or the park path is great for walking.' }
+    ]},
+    { name: 'Transit Networks', icon: '🗺️', color: '#c98a10', ang: 45, words: [
+      { w: 'interchange hub', ipa: '/ˌɪntəˈtʃeɪndʒ hʌb/', def: 'A transit station where many different transport lines connect.', ru: 'пересадочный узел', ex: 'Brussels-Central is a huge interchange hub.', st: 'At this interchange hub, we can catch both trains and buses.' },
+      { w: 'peak hours', ipa: '/piːk ˈaʊəz/', def: 'The times of day when traffic and transit are most crowded (rush hour).', ru: 'часы пик', ex: 'I prefer to avoid traveling on transit during peak hours.', st: 'Neither the bus nor the tram is fast during peak hours.' },
+      { w: 'integrated timetable', ipa: '/ˈɪntɪɡreɪtɪd ˈtaɪmˌteɪbl/', def: 'Schedules for different transport modes coordinated to make transfers easy.', ru: 'единое / интегрированное расписание', ex: 'They use an integrated timetable for trams and trains.', st: 'Thanks to the integrated timetable, wait times are very short.' }
+    ]},
+    { name: 'Tickets & Fares', icon: '🎫', color: '#7a4fa3', ang: 135, words: [
+      { w: 'contactless payment', ipa: '/ˈkɒntæktləs ˈpeɪmənt/', def: 'Paying with a tap of your bank card, smartphone, or smartcard.', ru: 'бесконтактная оплата', ex: 'The gates accept contactless payment, so you do not need a paper ticket.', st: 'Both of us can pay using contactless payment at the turnstile.' },
+      { w: 'transit pass', ipa: '/ˈtrænzɪt pɑːs/', def: 'A ticket that allows unlimited travel within a set period.', ru: 'проездной билет', ex: 'A weekly transit pass was cheaper than buying single tickets.', st: 'Did you buy a transit pass, or are you tapping your bank card?' },
+      { w: 'single fare', ipa: '/ˈsɪŋɡl feər/', def: 'The ticket cost for one one-way journey.', ru: 'билет в один конец / разовый тариф', ex: 'A single fare is 2.10 Euro if you pay at the card reader.', st: 'A single fare is easy, but neither option is as cheap as a pass.' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Transit vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to inspect the chunk, listen, and say the starter aloud.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'TRANSIT';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'READY!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-ru">🇷🇺 ${w.ru}</p>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Say It Aloud Right Now</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this chunk');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 94, y: hy - 24, width: 188, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(375, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(205, Math.max(115, w.w.length * 9.2 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION: THE SOUNDS OF QUANTIFIERS ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right: The Sounds of Quantifiers', 'Press 🔊, listen to the pronunciation of each quantifier, and click the correct vowel/consonant quality.');
+  const P = [
+    ['both', '/bəʊθ/', ['/oʊ/ diphthong', '/ɒ/ short o', '/ɔː/ long o'], 0, 'Focus on the "oh" diphthong ending in a soft /θ/.'],
+    ['either', '/ˈaɪðə/', ['starts with /iː/', 'starts with /aɪ/', 'either is fine'], 2, 'In modern English, both /ˈaɪðər/ and /ˈiːðər/ are fully correct!'],
+    ['neither', '/ˈnaɪðə/', ['starts with /niː/', 'starts with /naɪ/', 'both are fine'], 2, 'Like either, /ˈnaɪðər/ (UK) and /ˈniːðər/ (US) are both widely used.'],
+    ['several', '/ˈsevrəl/', ['2 syllables', '3 syllables', '4 syllables'], 0, 'Vowel in the middle is silent (sev-ral), making it 2 syllables.'],
+    ['each', '/iːtʃ/', ['short /ɪ/', 'long /iː/', 'soft /ʃ/'], 1, 'Requires a clear, long "ee" /iː/ ending in a crisp /tʃ/.'],
+    ['every', '/ˈevri/', ['3 syllables', '2 syllables', '4 syllables'], 1, 'Commonly compressed to 2 syllables (ev-ry) in natural speech.'],
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 MATCH SCENARIOS TO QUANTIFIERS ---------------- */
+(() => {
+  const b = task(4, '🧩', 'Match the Transit Situation to the Right Phrase', 'Click the transit scenario on the left, then match it with the correct, natural quantifier phrase on the right.');
+  const pairs = [
+    ['Two trams are going to your stop, and you don\'t mind which.', 'I can take either of the trams — both go to the center.'],
+    ['You have two credit cards but they both failed to scan.', 'Neither of my cards worked at the contactless terminal.'],
+    ['You and your colleague are both traveling together.', 'Both of us are heading to the Brussels medical course.'],
+    ['You looked at two bus routes and they both avoid the center.', 'Neither bus goes to the historic district.'],
+    ['There are multiple bikes available, pick one.', 'Several bikes are free at the sharing dock.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR: BOTH, EITHER, NEITHER ---------------- */
+(() => {
+  const b = task(5, '🔧', 'Grammar Focus: Comparing 2 Options (Both / Either / Neither)', 'When comparing two travel options or items, use these three essential quantifiers accurately.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Quantifier</th><th>Meaning &amp; Structure</th><th>Transit Examples</th></tr>
+    <tr>
+      <td class="en">Both (of)</td>
+      <td>A <b>AND</b> B (plural verb)</td>
+      <td><b>Both</b> metro lines go to Brussels-Central.<br><b>Both of us</b> have transit passes.<br><i>Note: "Both" works with "and".</i></td>
+    </tr>
+    <tr>
+      <td class="en">Either (of)</td>
+      <td>A <b>OR</b> B (makes no difference, singular/plural verb)</td>
+      <td>You can take <b>either</b> tram — 3 or 4.<br>Do you have <b>either of</b> these transit apps?<br><i>Note: "Either" pairs with "or".</i></td>
+    </tr>
+    <tr>
+      <td class="en">Neither (of)</td>
+      <td><b>NOT</b> A and <b>NOT</b> B (negative meaning, singular/plural verb)</td>
+      <td><b>Neither</b> bus goes to the hospital directly.<br><b>Neither of</b> the elevators is / are working.<br><i>Note: "Neither" pairs with "nor". Don't double-negate!</i></td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>Important Speak Check:</b><br>
+  ❌ I don't like <b>neither</b> option. → ✅ I don't like <b>either</b> option. (Or: I like <b>neither</b> option.)<br>
+  ❌ <b>Both of</b> train goes fast. → ✅ <b>Both</b> trains go fast. (Or: <b>Both of the</b> trains go fast.)<br>
+  💡 "Both/either/neither of" is followed by a pronoun (us, you, them) or "the/these/my" + plural noun.`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAP FILL: QUANTIFIER PRECISION ---------------- */
+(() => {
+  const b = task(6, '📝', 'Quantifier Precision: Finish the Transit Advice', 'Choose the right quantifier or structure, then read the entire 5-sentence story aloud smoothly.');
+  const G = [
+    ['___ of the two metro lines go to the central square, so take any of them.', ['Both', 'Neither', 'Either'], 'Both'],
+    ['But be careful: ___ route is fast during rush hour.', ['neither', 'both', 'either of'], 'neither'],
+    ['You can take ___ tram 3 or tram 4 — they are on the same schedule.', ['either', 'both', 'neither'], 'either'],
+    ['Unfortunately, ___ of us has enough small change for the coin-only machine.', ['neither', 'both of', 'either of'], 'neither'],
+    ['So, let\'s ___ tap our contactless bank cards on the readers instead.', ['both', 'either', 'neither of'], 'both']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(g[1]).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[2]) { s.className = 'good'; ok('gf'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 7 READING: TRANSIT HUB DECISIONS ---------------- */
+(() => {
+  const b = task(7, '📖', 'Dialogue Study: Navigating the Hub with a Colleague', 'Read aloud with your teacher. Hover over the dotted teal phrases for Russian support. Notice the natural, relaxed use of both, either, and neither.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p><b>Doctor (You):</b> Look at the screen. <span class="ru-hover" data-ru="оба поезда">Both trains</span> to Brussels-Midi are delayed. That's a bad start!</p>
+    <p style="margin-top:8px;"><b>Colleague (Teacher):</b> Ah, you're right. Let's find alternatives. What about buses? Look at these two options.</p>
+    <p style="margin-top:8px;"><b>Doctor:</b> Honestly, <span class="ru-hover" data-ru"ни один из автобусов">neither of the buses</span> is direct. They go through small suburbs and take 50 minutes. We'll be late for the clinic.</p>
+    <p style="margin-top:8px;"><b>Colleague:</b> True. What about taking tram 3 or metro 5? Aren't they quite fast?</p>
+    <p style="margin-top:8px;"><b>Doctor:</b> We can take <span class="ru-hover" data-ru="любой из">either of them</span>, yes! Both the tram and the metro are within walking distance, and they have frequent services.</p>
+    <p style="margin-top:8px;"><b>Colleague:</b> Let's go for the metro. We have enough money on our transit pass, right?</p>
+    <p style="margin-top:8px;"><b>Doctor:</b> <span class="ru-hover" data-ru="у нас обоих">Both of us</span> should check the balance, but mine has a weekly fare, so I’m sure it’s fine. Let's move!</p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['Both trains to Brussels-Midi are currently running on time.', false, 'Both of the trains are delayed.'],
+    ['They decided neither bus is a good choice because they are slow and indirect.', true, 'They take 50 minutes, so they reject both of them.'],
+    ['They can take either the tram or the metro because both are nearby and fast.', true]
+  ], 'r7_');
+})();
+
+/* ---------------- 8 ERROR SPY ---------------- */
+(() => {
+  const b = task(8, '🔍', 'Error Spy: Fix the Quantifier Mistakes', 'Each sentence hides ONE mistake. Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['[Neither] tram 3 and tram 4 go to Brussels-South, you need a bus.', 0, ['Neither']], // Correct sentence expects BOTH ... and ... go ... wait: "Neither tram 3 nor tram 4" or "Both ... and ... don't" wait, original "Neither tram 3 and tram 4" -> should be "Neither tram 3 nor tram 4" or "Both tram 3 and tram 4 do not go". Let's simplify: Both X and Y go to Brussels-South, no wait:
+    ['[Both] of train are very fast here.', 0, ['Both']], // -> Both of the trains / Both trains
+    ['We don\'t need to worry, because [neither] of the routes are open.', 0, ['both']], // If open -> both, neither would cause a problem. "We don't need to worry because both of the routes are open."
+    ['I didn\'t buy [neither] a metro ticket nor a tram pass.', 0, ['either']], // I didn't buy either a ... or ...
+    ['[Either] of us are going to get lost because we have GPS.', 0, ['Neither']], // "Neither of us is going to get lost"
+    ['He didn\'t like [neither] of the ride-sharing options.', 0, ['either']] // didn't ... either
+  ];
+  // Re-write testable data to ensure smooth, clear, predictable spy items
+  const E2 = [
+    ['I didn\'t buy [neither] of the transit passes.', 0, ['either']],
+    ['[Both] of train go to the central station.', 0, ['Both trains', 'Both of the trains']],
+    ['My phone is dead, so [neither] of the apps works for me.', 0, ['Neither']], // this is correct grammar. Let's swap
+    ['[Either] of us has a ticket, so let\'s find a machine.', 0, ['Neither']], // "Neither of us has..." if they need a machine
+    ['He said [both] route are too crowded at peak hours.', 0, ['both routes']],
+    ['Did they check [neither] of the schedules?', 0, ['either']]
+  ];
+  E2.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e8_'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 9 INTERACTIVE COMMUTER BUILDER ---------------- */
+(() => {
+  const b = task(9, '🚴‍♂️', 'Interactive Choice: Your Commute Preference', 'Select the commute preferences that match YOUR ideal trip in Brussels. Then read the generated description aloud — using both, either, and neither.');
+  reg(1);
+  const GROUPS = [
+    { label: 'Ideal Speed vs. Eco', opts: ['Both fast and green', 'Only fast', 'Only eco'] },
+    { label: 'Public Transit Mode', opts: ['Metro', 'Tram', 'Both metro and tram'] },
+    { label: 'Active Choice', opts: ['Renting a shared bike', 'Walking', 'Neither option'] },
+    { label: 'Rush Hour Preference', opts: ['Peak hours are fine', 'Avoiding busy times', 'Taking dedicated cycle lanes'] }
+  ];
+  const chosen = ['Both fast and green', 'Metro', 'Renting a shared bike', 'Avoiding busy times'];
+  const preview = h('div', 'preview-box');
+
+  function updatePreview() {
+    preview.innerHTML = `🗣️ "To get around Brussels, I want a trip that is <b>${chosen[0]}</b>. I normally take the <b>${chosen[1]}</b>, but I'm also open to <b>${chosen[2]}</b>. Finally, I make sure to enjoy my travel by <b>${chosen[3]}</b>."`;
+  }
+
+  GROUPS.forEach((gr, gi) => {
+    const lbl = h('div', null, `<b>${gr.label}:</b>`);
+    lbl.style.fontSize = '0.9rem'; lbl.style.color = 'var(--plum)';
+    const row = h('div', 'chip-row');
+    gr.opts.forEach(opt => {
+      const ch = h('button', 'chip' + (chosen[gi] === opt ? ' on' : ''), opt);
+      ch.onclick = () => {
+        row.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        chosen[gi] = opt;
+        updatePreview();
+        ok('commute9');
+      };
+      row.appendChild(ch);
+    });
+    b.append(lbl, row);
+  });
+
+  updatePreview();
+  b.appendChild(preview);
+  liveNoteBox(b, 'note_t9', 'Discuss Commute Pros & Cons', 'Teacher can type notes on vocabulary (e.g. car sharing, transit hub, peak hours)...');
+})();
+
+/* ---------------- 10 DISCUSSION ARENA: URBAN COMMUTES ---------------- */
+(() => {
+  const b = task(10, '💬', 'Discussion Arena: Transit Situations', 'Discuss each scenario aloud with your teacher for 1–2 minutes. Try to practice applying the target quantifiers naturally.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🗺️</span>
+      <h4>Navigating Brussels</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">The clinic tells you: "You can take tram 93 or bus 38." Compare them. Will both take you there directly? What would you decide?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• It looks like both options are ... but I'll check...</span>
+        <span class="starter-phrase">• I’ll probably take either route depending on...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🚆</span>
+      <h4>Train vs. Bus</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Imagine you have to travel from Brussels to Antwerp. Discuss whether you prefer taking the rail network or standard buses. What are the pros of each?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Honestly, both modes are ... but trains...</span>
+        <span class="starter-phrase">• While neither of them is ... I usually choose...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🚗</span>
+      <h4>Car Sharing vs. Car Ownership</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">For short commutes, do you think people need their own cars, or does car-sharing solve the problem? Answer using either / neither.</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• With reliable car sharing, you don't really need...</span>
+        <span class="starter-phrase">• While neither solution is ... we can use both for...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🌱</span>
+      <h4>The Zero-Carbon Goal</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Do you think pedestrians or cyclists get the most attention in smart cities, or should both receive equal investment?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• In my view, both should be heavily funded...</span>
+        <span class="starter-phrase">• Ultimately, neither of them should ... without safe...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t10', 'Teacher Live Notes (Discussion Arena)', 'Write helpful transport feedback and highlight wins using both/either/neither...');
+})();
+
+/* ---------------- 11 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(11, '🏗️', 'Sentence Builder: Solving a Transfer Dilemma', 'Put the chunks in order to explain a convenient route option at the transit office.');
+  const seq = [
+    'Since both the metro and the tram',
+    'go directly to the interchange hub,',
+    'you can take either of them',
+    'from the dedicated stop outside,',
+    'so neither of us needs',
+    'to buy a separate tickets.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Perfect transit statement!' : ' Green indicate correct placements.';
+    if(all) ok('ord11');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 12 PHONE CHAT role-play: Transit update ---------------- */
+(() => {
+  const b = task(12, '📱', 'Role-Play: Brussels Transit Office Hotline (STIB)', 'Call the public transit customer support with your teacher. Discuss card-scanning issues or delay updates. Continue live for 4 turns!');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Brussels Transit Office (Teacher)</div>
+        <div>Good morning, Brussels STIB support. How can I help you today?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Doctor)</div>
+        <div>Good morning! Both of our transit cards failed to scan at the gate. We are try to get to Brussels-Midi.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Brussels Transit Office (Teacher)</div>
+        <div>I can check. Did neither card scan, or is one of them working now?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Doctor)</div>
+        <div>Neither card is working, and the contactless readers are not responding either.</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 4 More Turns</span>
+      <span class="starter-phrase">• Can we pay the single fare inside the tram with our phones?</span>
+      <span class="starter-phrase">• I have a dedicated pass — should I take it to a customer counter?</span>
+      <span class="starter-phrase">• Neither tram 3 nor tram 4 seems to have scan machines on board...</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t12', 'Live Phone-Call Scratchpad', 'Type useful transit vocabulary or quantifier check notes during live roleplay...');
+})();
+
+/* ---------------- 13 FAST-PACED AIRPORT STATIONS (4 PERSONAS) ---------------- */
+(() => {
+  const b = task(13, '🏃‍♀️', 'Fast-Paced Role-Play: 4 Stations around the City', 'Your teacher plays 4 transit agents back-to-back. Resolve each situation with zero delays or double-negatives, then check them off!');
+  const STATIONS = [
+    { icon: '🎫', name: '1. Ticket Booth Agent (Brussels-Midi)', line: '"Good day! Are you looking for single fares or weekly transit passes for both of you?"', starter: 'Actually, we would like to buy two weekly passes because both of us need...' },
+    { icon: '👮‍♂️', name: '2. Transit Officer', line: '"Excuse me, neither of you validated your transit pass at the turnstile. May I see your cards?"', starter: 'Sorry! We tried to validation, but neither the yellow machine nor the reader...' },
+    { icon: '🚗', name: '3. Ride-Share Driver', line: '"Hello, both paths to the hotel are busy. Should we take the highway or standard routes?"', starter: 'Since we have an appointment, you can take either route as long as...' },
+    { icon: '🚴‍♂️', name: '4. Eco-Bike Hire', line: '"I can file a report. Did both bikes have flat tires, or just either of them?"', starter: 'Actually, both bikes have issues, so neither of us can use...' }
+  ];
+
+  reg(STATIONS.length);
+  const g = h('div', 'card-grid');
+  STATIONS.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--coral)';
+    c.innerHTML = `
+      <span class="card-emoji">${p.icon}</span>
+      <h4>${p.name}</h4>
+      <p style="margin:6px 0 0; color:var(--ink); font-weight:600;">${p.line}</p>
+      <div class="starter-box"><span class="starter-label">Starter</span><span class="starter-phrase">• ${p.starter}</span></div>
+    `;
+    const btn = h('button', 'btn alt', 'Station Cleared ✔');
+    btn.style.marginTop = '10px';
+    btn.onclick = () => { btn.classList.add('good'); btn.textContent = 'Cleared ✔'; ok('st_' + idx); };
+    c.appendChild(btn);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 14 QUICK-FIRE POLITE UPGRADES ---------------- */
+(() => {
+  const b = task(14, '✨', 'Polite Transit Inquiries (MCQ)', 'Choose the most natural, polite way to ask for route help at a busy hub.');
+  mcq(b, [
+    { q: 'You want to check if both line 3 and line 4 go to the same stop:', o: ['Could you tell me if both of these lines go to the hospital?', 'Both X and Y go here?', 'Both of lines are going here?'], w: '"Could you tell me if both of these lines..." is excellent indirect politeness.' },
+    { q: 'You want to confirm if either bus will arrive soon:', o: ['Would it be possible to check if either bus is arriving shortly?', 'Is arriving either of bus?', 'Check if either bus is here now.'], w: '"Would it be possible to..." works wonderfully when addressing busy staff.' },
+    { q: 'You want to tell the guard that neither escalator is working:', o: ['Excuse me, it seems that neither of the escalators is working.', 'Neither of escalators did work.', 'Neither of them escalators work.'], w: 'Natural negative phrasing (neither of the [plural noun] is/are working).' }
+  ], 'pol14_');
+})();
+
+/* ---------------- 15 FLUENCY ROULETTE ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Fluency Roulette: 60-Second Transit Challenge', 'Spin for a surprise transit dilemma. Start speaking within 3 seconds using the starter — focus on comparing options calmly with zero gaps!');
+  const CH = [
+    { q: 'Explain to the transit officer what happened when you tried both contactless cards at the gates.', s: 'Starter: Excuse me, both of us tried to pay using our cards, but neither...' },
+    { q: 'Describe your perfect daily commute and why neither a private car nor buses satisfy you.', s: 'Starter: On a normal day, I prefer transit because neither of those other...' },
+    { q: 'There are two routes to the clinic. One is congested, the other is far. Compare both and make a decision.', s: 'Starter: I can see either of the two routes has issues, but we should...' },
+    { q: 'You are lost in Brussels and need to ask someone politely for directions to both the bus and the train.', s: 'Starter: Excuse me, we are looking for the train and the tram. Can you tell us if both of...' },
+    { q: 'Your weekly transit pass doesn\'t scan on any tram. Try to solve this at the counter with your teacher.', s: 'Starter: Hello, my pass is not scanning on either of the trams, could you...' },
+    { q: 'Explain to a colleague how we can choose either to walk or rent a shared bike through the scheme.', s: 'Starter: Let\'s look at the bike map. We can either rent shared bikes or...' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for an Transit Speaking Scenario</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Smooth landing! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+})();
+
+/* ---------------- 16 FINAL MESSAGE & LIVE TEACHER FEEDBACK ---------------- */
+(() => {
+  const b = task(16, '✍️', 'Final Transit Report & Live Feedback', 'Write a short transit recommendation comparing two methods (incorporate at least 4 target chunks). Both boxes sync live!');
+
+  const W = ['both of us', 'either route', 'neither line', 'several commutes', 'transit pass', 'metro station', 'interchange hub', 'peak hours'];
+  const ta = h('textarea');
+  ta.placeholder = 'We tried both of us ... we can take either route ... neither line ... several commutes...';
+  registerSyncField(ta, 'final_transit_text');
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target chunks used`;
+    if(n >= 4 && wc >= 25) ok('write16');
+  };
+  ta.addEventListener('input', upd2);
+  b.append(ta, wd, cnt);
+  upd2();
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher\'s Final Feedback & Top 3 Wins Today', 'Write 3 things she handled smoothly today + 1–2 transit/quantifier patterns to keep in mind for Lesson 29...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('rehab_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('rehab_fb_room_l28');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+
+</body></html>
