@@ -1,0 +1,1015 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3: B1.2 | Arriving in Belgium: Hotels &amp; New Cities</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.2rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.45rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.card-emoji { font-size: 1.85rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14.5px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 14px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ru { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; min-width: 155px; }
+.pron .ipa { color: var(--mute); min-width: 145px; font-family: monospace; font-size: 0.92rem; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, NOTES, TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.94rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.03rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.02rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.05rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* REQUEST BUILDER CHIPS */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+.chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.preview-box { background: #fff; border: 2px solid var(--plum); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.45rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+textarea { width: 100%; min-height: 100px; resize: vertical; margin-bottom: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* RU HOVER */
+.ru-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ru-hover:hover { background: var(--tealsoft); }
+.ru-hover::after { content: attr(data-ru); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.86rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ru-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .match { grid-template-columns: 1fr; } .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>L03 · B1.2</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 0</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in the lesson saves automatically and syncs live between teacher and student when connected to a Firebase room.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ New Hotel &amp; City Phrases</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type live directions, hotel vocabulary, or polite phrasing..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Gentle Word Order &amp; Continuous Fixes</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: Could you tell me where is the station? -> ...where the station is?"></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Belgium Practice Notes</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Practice 5 indirect questions aloud before Lesson 4..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything you write inside Lesson 3 appears instantly on your student's screen (and vice versa).</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="rehab-lesson-3">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">BELGIUM PREP · LESSON 03 · B1.2 SPEAKING</span>
+  <h1>Arriving in Belgium: Hotels &amp; New Cities</h1>
+  <p>Check into your hotel, navigate Belgian streets with confidence, and buy train or tram tickets using polite indirect questions instead of direct Russian or Hebrew phrasing.</p>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🗣️ Speaking Goal</small>Polite indirect questions (Could you tell me where...?) instead of direct phrasing.</div>
+    <div class="goal-chip"><small>🔧 Grammar Focus</small>Question word order + Present Continuous (I am staying until Friday)</div>
+    <div class="goal-chip"><small>🗺️ Mind Map Focus</small>Travel &amp; Cities branch (Hotels, Directions, Public Transit &amp; Requests)</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 03 · Arriving in Belgium: Hotels &amp; New Cities · B1.2 Belgium Rehab Prep ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'rehab_l3_';
+let fbRef = null;
+const syncElements = new Map();
+
+function saveLocal(key, val) { try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {} }
+function loadLocal(key) { try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; } }
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'rehabL3_' + Date.now());
+    fbRef = app.database().ref('lessons/' + cleanRoom);
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+    localStorage.setItem('rehab_fb_url', cleanUrl);
+    localStorage.setItem('rehab_fb_room_l3', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('rehab_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('rehab_fb_room_l3') || 'rehab-lesson-3';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'rehab-lesson-3';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 WARM-UP DISCUSSION ---------------- */
+(() => {
+  const b = task(1, '🏨', 'Warm-Up: First Hour in a New European City', 'Discuss each prompt aloud for 1–2 minutes. Grab a starter phrase and jump straight into English without translating!');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🗺️</span>
+      <h4>Google Maps or Ask a Local?</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">When you arrive in a new city, do you prefer following Google Maps quietly or asking people on the street for directions?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Usually I rely on ..., unless...</span>
+        <span class="starter-phrase">• Asking locals feels easier when...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🛏️</span>
+      <h4>Hotel Must-Haves</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">For a 4-day intensive medical course, what makes a hotel room comfortable for you? Quiet street, good breakfast, fast Wi-Fi, or walking distance?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• For a work trip, the most important thing for me is...</span>
+        <span class="starter-phrase">• I always check whether the hotel is...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🚋</span>
+      <h4>Trains &amp; Trams in Europe</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">How do you feel about using public transport in a foreign country? Have you ever gotten on the wrong train or tram?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• I actually enjoy taking the train/tram because...</span>
+        <span class="starter-phrase">• Once, in another city, I accidentally...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t1', 'Teacher Live Notes (Warm-Up)', 'Write helpful city/hotel phrases that come up during the warm-up...');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE (HOTELS & NEW CITIES) ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocab Skill Tree: Hotels, Directions & Transit', 'Twelve practical chunks for arriving in Belgium. Tap each node to listen, check the Russian hint, say the starter aloud, and unlock it.');
+  const BR = [
+    { name: 'Hotel Check-In', icon: '🛎️', color: '#1f9d8f', ang: -135, words: [
+      { w: 'under the name', ipa: '/ˈʌndə ðə neɪm/', def: 'Used to tell the receptionist whose name the booking is saved under.', ru: 'на имя (бронь)', ex: 'Hello, I have a reservation under the name Cohen.', st: 'Good evening! I have a reservation under the name...' },
+      { w: 'check-out time', ipa: '/ˈtʃek aʊt taɪm/', def: 'The deadline when you must leave your hotel room on your final day.', ru: 'время выезда', ex: 'Could you tell me what time check-out is on Friday?', st: 'Could you tell me what the check-out time is?' },
+      { w: 'store my luggage', ipa: '/stɔː maɪ ˈlʌɡɪdʒ/', def: 'To leave your suitcase safely at hotel reception before check-in or after check-out.', ru: 'оставить багаж на хранение', ex: 'Would it be possible to store my luggage here until my room is ready?', st: 'My train leaves at 6 PM — can I store my luggage at reception?' }
+    ]},
+    { name: 'Directions', icon: '🧭', color: '#ef6f5e', ang: -45, words: [
+      { w: 'within walking distance', ipa: '/wɪˈðɪn ˈwɔːkɪŋ ˈdɪstəns/', def: 'Close enough to walk there comfortably.', ru: 'в пешей доступности', ex: 'Is the conference center within walking distance of the hotel?', st: 'Could you tell me if the venue is within walking distance?' },
+      { w: 'could you point me', ipa: '/kʊd juː pɔɪnt miː/', def: 'A polite, warm way to ask someone which direction to walk.', ru: 'не могли бы вы подсказать дорогу', ex: 'Excuse me, could you point me toward the Grand Place?', st: 'Excuse me, could you point me toward the nearest tram stop?' },
+      { w: 'straight ahead', ipa: '/streɪt əˈhed/', def: 'Keep walking forward without turning left or right.', ru: 'прямо вперёд', ex: 'Go straight ahead for two blocks, then turn left at the pharmacy.', st: 'So I just go straight ahead and then turn...?' }
+    ]},
+    { name: 'Trains & Trams', icon: '🚆', color: '#c98a10', ang: 45, words: [
+      { w: 'public transit', ipa: '/ˈpʌblɪk ˈtrænzɪt/', def: 'Buses, trams, metro, and local trains in a city.', ru: 'общественный транспорт', ex: 'What is the easiest way to pay for public transit in Brussels?', st: 'Do you know how public transit tickets work here?' },
+      { w: 'return ticket', ipa: '/rɪˈtɜːn ˈtɪkɪt/', def: 'A round-trip ticket (going there and coming back).', ru: 'билет туда и обратно', ex: 'Could I have a return ticket to Ghent, please?', st: 'I am going to ... today — could I buy a return ticket?' },
+      { w: 'which platform', ipa: '/wɪtʃ ˈplætfɔːm/', def: 'Used to ask which track your train departs from.', ru: 'с какой платформы', ex: 'Could you tell me which platform the train to Antwerp leaves from?', st: 'Excuse me, do you know which platform the next train leaves from?' }
+    ]},
+    { name: 'Polite Requests', icon: '✨', color: '#7a4fa3', ang: 135, words: [
+      { w: 'would it be possible', ipa: '/wʊd ɪt biː ˈpɒsəbəl/', def: 'The golden polite opener for asking for a favor, change, or upgrade.', ru: 'возможно ли было бы', ex: 'Would it be possible to get a quieter room away from the street?', st: 'Would it be possible to have a late check-out on Friday?' },
+      { w: 'there seems to be', ipa: '/ðeə siːmz tuː biː/', def: 'A calm, diplomatic way to report a hotel issue without sounding angry.', ru: 'кажется, здесь (проблема)', ex: 'Excuse me, there seems to be an issue with my key card.', st: 'Hi, there seems to be a problem with the Wi-Fi / heating in my room.' },
+      { w: 'is breakfast included', ipa: '/ɪz ˈbrekfəst ɪnˈkluːdɪd/', def: 'Used to check whether breakfast is already paid for in your room rate.', ru: 'завтрак включён', ex: 'Could you confirm whether breakfast is included in my booking?', st: 'Could you tell me if breakfast is included and what time it starts?' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Hotel and city vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to inspect the chunk, listen, and say the starter aloud.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'NEW CITY';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'READY!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-ru">🇷🇺 ${w.ru}</p>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Say It Aloud Right Now</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this chunk');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 94, y: hy - 24, width: 188, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(375, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(205, Math.max(115, w.w.length * 9.2 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right: Hotel & City Word Stress', 'Press 🔊, listen carefully, and click the <b>stressed syllable</b>.');
+  const P = [
+    ['reservation', '/ˌrezəˈveɪʃən/', ['re', 'ser', 'va', 'tion'], 2, 'Main stress on VA.'],
+    ['reception', '/rɪˈsepʃən/', ['re', 'cep', 'tion'], 1, 'Stress on CEP.'],
+    ['direction', '/daɪˈrekʃən/', ['di', 'rec', 'tion'], 1, 'Stress on REC.'],
+    ['platform', '/ˈplætfɔːm/', ['plat', 'form'], 0, 'Stress on PLAT.'],
+    ['comfortable', '/ˈkʌmftəbəl/', ['comf', 'ta', 'ble'], 0, 'Stress on COMF (3 syllables, not 4!).'],
+    ['available', '/əˈveɪləbəl/', ['a', 'vail', 'a', 'ble'], 1, 'Stress on VAIL.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 STOP DOUBLE TRANSLATING (DIRECT -> POLITE INDIRECT) ---------------- */
+(() => {
+  const b = task(4, '🧩', 'Stop Double Translating: Direct vs. Polite European English', 'In Russian and Hebrew, direct questions are totally normal. In Europe, adding a polite opener makes people smile and help faster! Match each direct question on the left with its smooth indirect version on the right.');
+  const pairs = [
+    ['"Where is the nearest tram stop?"', 'Could you tell me where the nearest tram stop is?'],
+    ['"What time does breakfast start?"', 'Do you know what time breakfast starts?'],
+    ['"Which platform is the train to Ghent?"', 'Could you tell me which platform the train to Ghent leaves from?'],
+    ['"Is the conference center far?"', 'Do you know if the conference center is within walking distance?'],
+    ['"Give me a quieter room."', 'Would it be possible to get a quieter room, please?']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR: INDIRECT QUESTIONS + PRESENT CONTINUOUS ---------------- */
+(() => {
+  const b = task(5, '🔧', 'Grammar Focus: Indirect Question Word Order & Present Continuous', 'Two high-impact tools for arriving in Belgium: keeping <b>statement word order</b> inside polite questions, and using <b>Present Continuous</b> for your temporary hotel stay and plans.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Pattern</th><th>The Golden Rule</th><th>Belgium Examples</th></tr>
+    <tr>
+      <td class="en">Indirect Wh- Questions</td>
+      <td><b>Could you tell me / Do you know + wh-word + SUBJECT + VERB</b><br>(No "do/does", and put "is/are" at the end!)</td>
+      <td>✅ Could you tell me where <b>the lift is</b>?<br>✅ Do you know what time <b>breakfast starts</b>?</td>
+    </tr>
+    <tr>
+      <td class="en">Indirect Yes/No Questions</td>
+      <td><b>Could you tell me + if / whether + SUBJECT + VERB</b></td>
+      <td>✅ Could you tell me <b>if breakfast is</b> included?<br>✅ Do you know <b>if this tram goes</b> to Central Station?</td>
+    </tr>
+    <tr>
+      <td class="en">Present Continuous (Temporary Stay &amp; Plans)</td>
+      <td><b>am / is / are + verb-ing</b><br>(For a 4-day stay or fixed travel schedule!)</td>
+      <td>✅ I <b>am staying</b> at Hotel Indigo until Friday.<br>✅ I <b>am attending</b> a four-day rehab course.<br>✅ I <b>am taking</b> the 8:15 train tomorrow.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>The #1 Word-Order Trap:</b><br>
+  ❌ Could you tell me where <b>is the train station</b>?<br>
+  ✅ Could you tell me where <b>the train station is</b>?<br>
+  💡 Think of it this way: the first half ("Could you tell me...") already does the question job, so the second half relaxes into normal statement order!`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAP FILL: WORD ORDER & PRESENT CONTINUOUS ---------------- */
+(() => {
+  const b = task(6, '📝', 'Precision Check: Hotels & Transit', 'Complete each sentence, then read all 5 aloud smoothly.');
+  const G = [
+    ['Could you tell me where ___?', ['the nearest tram stop is', 'is the nearest tram stop', 'does the nearest tram stop'], 'the nearest tram stop is'],
+    ['I ___ at this hotel until Friday morning.', ['am staying', 'staying', 'am stay'], 'am staying'],
+    ['Do you know what time ___?', ['breakfast starts', 'does breakfast start', 'starts breakfast'], 'breakfast starts'],
+    ['Excuse me, could you tell me if ___ to the central station?', ['this bus goes', 'does this bus go', 'goes this bus'], 'this bus goes'],
+    ['Tomorrow I ___ a rehabilitation workshop near the university.', ['am attending', 'attending', 'attend am'], 'am attending']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(g[1]).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[2]) { s.className = 'good'; ok('gf'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+
+  const sp = h('div', 'starter-box');
+  sp.innerHTML = `
+    <span class="starter-label">Say 3 Sentences About Your Real Belgium Trip Aloud</span>
+    <span class="starter-phrase">• I am staying in Belgium from ... until...</span>
+    <span class="starter-phrase">• I am attending a course on...</span>
+    <span class="starter-phrase">• Could you tell me where ... is?</span>
+  `;
+  b.appendChild(sp);
+})();
+
+/* ---------------- 7 READING: HOTEL CHECK-IN IN BRUSSELS ---------------- */
+(() => {
+  const b = task(7, '📖', 'Dialogue Study: Checking Into Your Hotel in Brussels', 'Read aloud with your teacher. Hover over the dotted teal phrases for Russian support. Notice the indirect questions and Present Continuous!');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p><b>Receptionist:</b> Good evening! Welcome to Hotel Louise. How can I help you?</p>
+    <p style="margin-top:8px;"><b>Doctor (You):</b> Good evening! I have a reservation <span class="ru-hover" data-ru="на имя">under the name</span> Maya Levin. I <span class="ru-hover" data-ru="останавливаюсь (временно)">am staying</span> until Friday morning.</p>
+    <p style="margin-top:8px;"><b>Receptionist:</b> Lovely, let me check... Yes, I see your booking for four nights. May I see your passport?</p>
+    <p style="margin-top:8px;"><b>Doctor:</b> Here you are. <span class="ru-hover" data-ru="Не могли бы вы подсказать">Could you tell me</span> if <span class="ru-hover" data-ru="завтрак включён">breakfast is included</span> and what time it starts?</p>
+    <p style="margin-top:8px;"><b>Receptionist:</b> Yes, breakfast is included, and we serve it from 6:30 to 10:00 on the first floor. Here is your key card for room 412.</p>
+    <p style="margin-top:8px;"><b>Doctor:</b> Thank you! One last question — do you know if the Medical Center is <span class="ru-hover" data-ru="в пешей доступности">within walking distance</span>, or should I take <span class="ru-hover" data-ru="общественный транспорт">public transit</span>?</p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['The doctor uses "I am staying until Friday" to describe her temporary 4-night trip.', true, 'Present Continuous is the most natural tense for temporary hotel stays.'],
+    ['The doctor asks "What time does it start?" directly.', false, 'She uses a polite indirect question: "Could you tell me ... what time it starts?"'],
+    ['Breakfast is served from 6:30 to 10:00 and is included in her booking.', true]
+  ], 'r7_');
+})();
+
+/* ---------------- 8 ERROR SPY ---------------- */
+(() => {
+  const b = task(8, '🔍', 'Error Spy: Catch the Word-Order & Hotel Slips', 'Each sentence hides ONE mistake. Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['Could you tell me [where is the elevator] [in] this [hotel]?', 0, ['where the elevator is']],
+    ['I [staying] at a small [hotel] near the [station] until Friday.', 0, ['am staying']],
+    ['Do you know [what time does breakfast start] [on] [weekdays]?', 0, ['what time breakfast starts']],
+    ['Could you tell me [which platform does the train leave] [from]?', 0, ['which platform the train leaves']],
+    ['Excuse me, [there seem] to be a [problem] with my [key card].', 0, ['there seems']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Great catch!</span>'; ok('e8_'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 9 INTERACTIVE POLITE REQUEST BUILDER ---------------- */
+(() => {
+  const b = task(9, '🛎️', 'Polite Request Builder: Hotel & City Phrases', 'Mix and match an opener + a real Belgium request, then say your complete sentence aloud smoothly!');
+  reg(1);
+  const GROUPS = [
+    { label: '1. Polite Opener', opts: ['Excuse me, could you tell me', 'Hi, do you happen to know', 'Would it be possible to'] },
+    { label: '2. Your Request (pick a matching ending!)', opts: [
+      'where the nearest tram stop is?',
+      'if breakfast is included in my room?',
+      'which platform the train to Ghent leaves from?',
+      'store my luggage here until 5 PM?',
+      'get a quieter room on a higher floor?'
+    ]}
+  ];
+  const chosen = ['Excuse me, could you tell me', 'where the nearest tram stop is?'];
+  const preview = h('div', 'preview-box');
+
+  function updatePreview() {
+    preview.innerHTML = `🗣️ "${chosen[0]} <b>${chosen[1]}</b>"`;
+  }
+
+  GROUPS.forEach((gr, gi) => {
+    const lbl = h('div', null, `<b>${gr.label}:</b>`);
+    lbl.style.fontSize = '0.9rem'; lbl.style.color = 'var(--plum)';
+    const row = h('div', 'chip-row');
+    gr.opts.forEach(opt => {
+      const ch = h('button', 'chip' + (chosen[gi] === opt ? ' on' : ''), opt);
+      ch.onclick = () => {
+        row.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        chosen[gi] = opt;
+        updatePreview();
+        ok('req9');
+      };
+      row.appendChild(ch);
+    });
+    b.append(lbl, row);
+  });
+
+  updatePreview();
+  b.appendChild(preview);
+  liveNoteBox(b, 'note_t9', 'Custom Hotel/City Questions You Want Ready', 'Type any specific questions for your real hotel or city in Belgium...');
+})();
+
+/* ---------------- 10 DISCUSSION ARENA: NEW CITY SCENARIOS ---------------- */
+(() => {
+  const b = task(10, '💬', 'Discussion Arena: Handling a New City Solo', 'Speak for 1–2 minutes per card. Use Present Continuous for plans and polite indirect questions!');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🔊</span>
+      <h4>The Noisy Hotel Room</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You check in, unpack, and realize your window faces a loud tram line. You need good sleep before your 8:30 AM course. What do you say at reception?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Excuse me, there seems to be a small issue with...</span>
+        <span class="starter-phrase">• Would it be possible to switch to...?</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🌧️</span>
+      <h4>Rainy Morning Before Day 1</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">It is raining in Belgium and your phone battery is at 5%. You need to find the tram to the medical center. How do you ask a local for help?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Excuse me, could you point me toward...?</span>
+        <span class="starter-phrase">• Do you know which tram goes to...?</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🏰</span>
+      <h4>One Free Afternoon in Belgium</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Imagine your course finishes early on Day 3. Would you take a short train to Bruges or Ghent, visit a museum, or just stroll and drink coffee?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If I have a free afternoon, I am definitely visiting...</span>
+        <span class="starter-phrase">• What I love doing in a new European city is...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">💳</span>
+      <h4>Ticket Machine Confusion</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">The Belgian train ticket machine is in Dutch and French and won't accept your card. How do you explain the problem politely at the ticket counter?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Hi, there seems to be a problem with the machine...</span>
+        <span class="starter-phrase">• Could I buy a return ticket to ... here?</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t10', 'Teacher Live Notes (Discussion Arena)', 'Jot down great natural phrases she used + 1–2 word-order reminders...');
+})();
+
+/* ---------------- 11 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(11, '🏗️', 'Polite Indirect Question Builder', 'Arrange the chunks to form a smooth, polite question at a Belgian train station.');
+  const seq = [
+    'Excuse me,',
+    'could you tell me',
+    'which platform',
+    'the next train to Ghent',
+    'leaves from,',
+    'please?'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Perfect indirect word order! Say it aloud once!' : ' Green = right spot.';
+    if(all) ok('ord11');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 12 LIVE ROLE-PLAY CHAT: BUYING A TRAIN TICKET ---------------- */
+(() => {
+  const b = task(12, '📱', 'Role-Play: Buying a Train Ticket in Brussels', 'Act out this exchange with your teacher, then continue live for 4 more turns (ask about travel time, return trains, and contactless payment)!');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Ticket Counter Agent (Teacher)</div>
+        <div>Good morning! How can I help you today?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Doctor)</div>
+        <div>Good morning! Could I have a return ticket to Ghent, please? I am traveling back this evening.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Ticket Counter Agent (Teacher)</div>
+        <div>Of course! That is 21 euros. Would you like to pay by card?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Doctor)</div>
+        <div>Yes, by card please. Could you also tell me which platform the next train leaves from?</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 4 More Turns</span>
+      <span class="starter-phrase">• Do you know how long the journey takes?</span>
+      <span class="starter-phrase">• Could you tell me if I need to change trains, or is it direct?</span>
+      <span class="starter-phrase">• Do you know what time the last train back to Brussels leaves?</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t12', 'Live Station Role-Play Scratchpad', 'Type useful phrases, times, or platform numbers live during the role-play...');
+})();
+
+/* ---------------- 13 FAST-PACED 4-STATION CITY ROLE-PLAY ---------------- */
+(() => {
+  const b = task(13, '🏃‍♀️', 'Fast-Paced Role-Play: 4 Stops in Belgium', 'Your teacher plays 4 different locals. Respond aloud in 30–45 seconds using polite indirect questions and Present Continuous, then mark each stop cleared!');
+  const STOPS = [
+    { icon: '🛎️', name: '1. Hotel Receptionist', line: '"Welcome! Are you checking in today? How many nights are you staying with us?"', starter: 'Yes, I have a reservation under the name... / I am staying until...' },
+    { icon: '🚋', name: '2. Tram Driver / Inspector', line: '"Hello! Do you need help buying a ticket? Where are you heading today?"', starter: 'Hi! I am going to ... / Could you tell me how to tap my card...?' },
+    { icon: '🚶', name: '3. Friendly Local on the Street', line: '"You look a little lost! Can I help you find something?"', starter: 'Thank you so much! Could you point me toward...?' },
+    { icon: '🗝️', name: '4. Hotel Concierge (Checkout Day)', line: '"Good morning! Checking out already? When are you heading back to the airport?"', starter: 'I am leaving for the airport at ... / Would it be possible to store my luggage...?' }
+  ];
+
+  reg(STOPS.length);
+  const g = h('div', 'card-grid');
+  STOPS.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--coral)';
+    c.innerHTML = `
+      <span class="card-emoji">${p.icon}</span>
+      <h4>${p.name}</h4>
+      <p style="margin:6px 0 0; color:var(--ink); font-weight:600;">${p.line}</p>
+      <div class="starter-box"><span class="starter-label">Starter</span><span class="starter-phrase">• ${p.starter}</span></div>
+    `;
+    const btn = h('button', 'btn alt', 'Stop Cleared ✔');
+    btn.style.marginTop = '10px';
+    btn.onclick = () => { btn.classList.add('good'); btn.textContent = 'Cleared ✔'; ok('st_' + idx); };
+    c.appendChild(btn);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 14 QUICK-FIRE INDIRECT QUESTION CHECK (MCQ) ---------------- */
+(() => {
+  const b = task(14, '✨', 'Polite Word-Order Check (MCQ)', 'Only ONE option in each set has the exact right indirect question word order.');
+  mcq(b, [
+    { q: 'You want to ask where the hotel gym is:', o: ['Could you tell me where the hotel gym is?', 'Could you tell me where is the hotel gym?', 'Could you tell me where does the hotel gym?'], w: 'Subject (the hotel gym) + verb (is) at the end!' },
+    { q: 'You want to know if this tram stops near your hotel:', o: ['Do you know if this tram stops near Hotel Louise?', 'Do you know does this tram stop near Hotel Louise?', 'Do you know if stops this tram near Hotel Louise?'], w: 'Use "if" + normal statement order (this tram stops).' },
+    { q: 'You want to ask when check-out is tomorrow:', o: ['Could you tell me what time check-out is tomorrow?', 'Could you tell me what time is check-out tomorrow?', 'Tell me what time check-out is.'], w: 'Polite opener + subject (check-out) + verb (is).' }
+  ], 'pol14_');
+})();
+
+/* ---------------- 15 CITY FLUENCY ROULETTE ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Belgium City Roulette: 60-Second Zero-Translation Challenge', 'Spin for a real-life hotel or city situation. Start speaking within 3 seconds using the starter — stay calm and polite!');
+  const CH = [
+    { q: 'Check into your hotel in Brussels, mention how long you are staying, and ask two polite questions (Wi-Fi and breakfast).', s: 'Starter: Good evening! I have a reservation under the name ... and I am staying until...' },
+    { q: 'Your hotel key card stopped working at 10 PM after dinner. Go to reception and explain calmly.', s: 'Starter: Excuse me, there seems to be a problem with my key card...' },
+    { q: 'You are standing outside Central Station and need to reach your hotel. Ask a local if it is within walking distance.', s: 'Starter: Excuse me, could you tell me if ... is within walking distance?' },
+    { q: 'Buy a return train ticket to Bruges and ask which platform the next train leaves from.', s: 'Starter: Hi! Could I have a return ticket to ..., and could you tell me which platform...?' },
+    { q: 'It is Friday morning (your last day). Check out of your room and ask if you can store your suitcase until 4 PM.', s: 'Starter: Good morning! I am checking out now — would it be possible to store my luggage...?' },
+    { q: 'Ask the hotel receptionist for a quiet walking route and one nice local spot to visit after your afternoon lecture.', s: 'Starter: Do you know any nice places within walking distance where I could...?' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for a Belgium Hotel / City Scenario</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Smooth & polite! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+})();
+
+/* ---------------- 16 FINAL MESSAGE & LIVE TEACHER FEEDBACK ---------------- */
+(() => {
+  const b = task(16, '✍️', 'Final Polish: Pre-Arrival Message to Your Hotel & Live Feedback', 'Write a short, polite message to your Belgian hotel before you fly (mention when you are arriving, how long you are staying, and 1 polite request). Activate at least <b>4</b> target chunks below!');
+
+  const W = ['under the name', 'am staying', 'would it be possible', 'could you tell me', 'walking distance', 'breakfast', 'luggage', 'quiet'];
+  const ta = h('textarea');
+  ta.placeholder = 'Dear Hotel Team, I have a reservation under the name ... and I am staying from Tuesday until Friday. Would it be possible to...';
+  registerSyncField(ta, 'final_hotel_msg');
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target chunks used`;
+    if(n >= 4 && wc >= 25) ok('write16');
+  };
+  ta.addEventListener('input', upd2);
+  b.append(ta, wd, cnt);
+  upd2();
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher\'s Final Feedback & Top 3 Wins Today', 'Write 3 things she did smoothly today + 1–2 indirect question reminders for Lesson 4 (Cafes & Dining)...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('rehab_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('rehab_fb_room_l3');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+</body>
+</html>
+'''
+
+output_path = "Lesson_3_B1_2_Arriving_in_Belgium_Hotels_and_Cities.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
