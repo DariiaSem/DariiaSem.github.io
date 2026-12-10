@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 16: C1 | NHS Nursing Abbreviations &amp; Conditionals</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); }
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; }
+
+.hero { max-width: 960px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.1rem; max-width: 720px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 60px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.05rem; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card-emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* MINDMAP */
+.mindmap { display: flex; flex-direction: column; gap: 16px; align-items: center; margin-bottom: 20px; padding: 20px; background: var(--goldsoft); border-radius: 20px; border: 2px dashed var(--gold); }
+.mm-core { background: var(--ink); color: #fff; font-family: 'Fraunces', serif; font-size: 1.65rem; padding: 12px 24px; border-radius: 30px; font-weight: 800; z-index: 2; position: relative; text-align: center; }
+.mm-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.mm-branch { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
+.mm-branch h4 { color: var(--teal); margin-bottom: 8px; font-family: 'Nunito', sans-serif; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+.mm-branch ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mm-branch li { background: var(--bg); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; border: 1px solid var(--line); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.05rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* VOCAB FLIP CARDS */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.vcard { position: relative; height: 205px; cursor: pointer; }
+.vocab-front, .vocab-def { position: absolute; inset: 0; border-radius: 16px; padding: 14px; transition: opacity .25s; display: flex; flex-direction: column; justify-content: center; border: 2px solid var(--line); }
+.vocab-front { background: #fff; opacity: 1; align-items: center; text-align: center; gap: 4px; }
+.vocab-def { background: var(--tealsoft); opacity: 0; font-size: .88rem; overflow: auto; align-items: center; text-align: center; gap: 6px; border-color: var(--teal); font-weight: 600; }
+.vcard:hover .vocab-front, .vcard.flip .vocab-front { opacity: 0; }
+.vcard:hover .vocab-def, .vcard.flip .vocab-def { opacity: 1; }
+.en { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.35rem; color: var(--coral); }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.25rem; min-width: 165px; }
+.pron .ipa { color: var(--mute); min-width: 145px; font-family: monospace; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+
+/* GAP FILL & TOOLKIT */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.03rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.05rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.03rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.1rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 1rem; font-weight: 600; position: relative; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.75rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--coral); }
+td.def { color: var(--mute); }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.98rem; }
+textarea { width: 100%; min-height: 120px; resize: vertical; margin-bottom: 8px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* UA HOVER */
+.ua-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ua-hover:hover { background: var(--tealsoft); }
+.ua-hover::after { content: attr(data-ua); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ua-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 600px) { .match { grid-template-columns: 1fr; } .mm-branches { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="bar"><b>L16 · C1</b><div id="nav"></div><div class="score">⭐ <span id="score">0 / 0</span></div></div>
+
+<div class="hero">
+  <span class="tag">NHS NURSING · LESSON 16 · C1</span>
+  <h1>NHS Medical Abbreviations &amp; Ward Shorthand</h1>
+  <p>Decode real UK nursing records, drug charts, and ward handovers using official NHS abbreviations. Master <i>Zero, First, Second, Third, and Mixed Conditionals</i> for safe clinical decision-making.</p>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 16 · NHS Medical Abbreviations &amp; Conditionals · C1 Nursing English ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+function flip(front, def) {
+  const c = h('div', 'vcard');
+  c.innerHTML = `<div class="vocab-front">${front}</div><div class="vocab-def">${def}</div>`;
+  c.onclick = () => c.classList.toggle('flip');
+  return c;
+}
+
+/* ---------------- 1 WARM-UP SPEAKING ---------------- */
+(() => {
+  const b = task(1, '🇬🇧', 'Warm-Up: Decoding the NHS Drug Chart', 'Discuss these opening nursing prompts aloud. Use the starting phrases to anchor your response.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">📋</span>
+      <h4>Speed vs. Safety</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">NHS medical records rely heavily on shorthand like NBM, PRN, and TDS. When do abbreviations save vital time, and when do they risk dangerous misinterpretation?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If a nurse misreads OD (once daily) as QDS (four times daily), the patient...</span>
+        <span class="starter-phrase">• If hospitals banned all ambiguous Latin abbreviations, prescribing would...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">📱</span>
+      <h4>Patients Reading Their Own Notes</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">In the UK, patients can now read their GP and hospital records in the NHS App. How should nurses translate terms like NAD or DNACPR into plain English?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If a patient sees "NoF #" or "NAD" without an explanation, they will probably...</span>
+        <span class="starter-phrase">• If I were explaining a DNACPR form to a worried relative, I would...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+
+  mcq(b, [
+    { q: 'On an NHS ward, what does "NBM" above a patient’s bed mean before surgery?', o: ['Nil by mouth (no food or drink)', 'Normal bowel movement', 'No bed mobility'] },
+    { q: 'Which NHS abbreviation refers to discharge medications prepared for a patient going home?', o: ['TTO / TTA (To take out / To take away)', 'TPR (Temperature, pulse, respiration)', 'TCI (To come in)'] }
+  ], 'q1_');
+})();
+
+/* ---------------- 2 VOCABULARY MINDMAP ---------------- */
+(() => {
+  const b = task(2, '🧠', 'NHS Abbreviations Mindmap', 'Master the core UK/NHS abbreviations nurses encounter daily on drug charts, observation sheets, and handover notes.');
+  const mm = h('div', 'mindmap');
+  mm.innerHTML = `
+    <div class="mm-core">Essential NHS Nursing Shorthand</div>
+    <div class="mm-branches">
+      <div class="mm-branch" style="border-color: var(--teal)">
+        <h4>Dosing &amp; Prescribing</h4>
+        <ul>
+          <li><b>OD / BD (BDS) / TDS / QDS:</b> Once / Twice / 3× / 4× a day.</li>
+          <li><b>PRN / stat. / nocte:</b> As needed / Immediately (now) / Every night.</li>
+          <li><b>PO / IVI / SC / IM:</b> By mouth / IV infusion / Under skin / Into muscle.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--coral)">
+        <h4>Ward Care &amp; Observations</h4>
+        <ul>
+          <li><b>NBM:</b> Nil by mouth (nothing to eat or drink).</li>
+          <li><b>TPR / BP:</b> Temperature, pulse &amp; respiration / Blood pressure.</li>
+          <li><b>BO / BNO / PU:</b> Bowels open / Bowels not open / Passed urine.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--plum)">
+        <h4>Tests &amp; Investigations (Ix)</h4>
+        <ul>
+          <li><b>FBC / LFT / TFT:</b> Full blood count / Liver / Thyroid function test.</li>
+          <li><b>CXR / ECG / MSU:</b> Chest X-ray / Electrocardiogram / Mid-stream urine.</li>
+          <li><b>NAD:</b> Nothing abnormal discovered.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--gold)">
+        <h4>Admission, Team &amp; Status</h4>
+        <ul>
+          <li><b>p/c / Hx / o/e / #:</b> Presenting complaint / History / On exam / Fracture.</li>
+          <li><b>NoF / TTO (TTA):</b> Neck of femur / To take out (discharge meds).</li>
+          <li><b>DNACPR / RN / HCA:</b> Do not attempt CPR / Registered Nurse / Healthcare Assistant.</li>
+        </ul>
+      </div>
+    </div>
+  `;
+  b.appendChild(mm);
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right: Full Terms Behind the Shorthand', 'Press 🔊, listen, then click the <b>stressed syllable</b> of the full UK clinical terms behind these NHS abbreviations.');
+  const P = [
+    ['intravenous (IV / IVI)', '/ˌɪntrəˈviːnəs/', ['in', 'tra', 've', 'nous'], 2, 'Stress on VE.'],
+    ['subcutaneous (SC)', '/ˌsʌbkjuːˈteɪniəs/', ['sub', 'cu', 'ta', 'ne', 'ous'], 2, 'Stress on TA.'],
+    ['anaesthetic (GA / LA)', '/ˌænəsˈθetɪk/', ['an', 'aes', 'thet', 'ic'], 2, 'Stress on THET.'],
+    ['resuscitation (DNACPR)', '/rɪˌsʌsɪˈteɪʃən/', ['re', 'sus', 'ci', 'ta', 'tion'], 3, 'Stress on TA.'],
+    ['haemoglobin (Hb)', '/ˌhiːməˈɡləʊbɪn/', ['hae', 'mo', 'glo', 'bin'], 2, 'Stress on GLO.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0].split(' (')[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 VOCAB FLIP CARDS + MICRO-SPEAKING ---------------- */
+(() => {
+  const b = task(4, '🎴', 'NHS Shorthand Cards &amp; Micro-Speaking', 'Tap each card to reveal the NHS meaning and a conditional speaking starter. Finish the sentence aloud.');
+  const V = [
+    ['NBM', 'Nil by mouth — no food, water, or oral meds.', 'Starter: If a surgical patient ignores the NBM sign before a GA, theatre staff will...'],
+    ['PRN &amp; stat.', 'PRN = as needed; stat. = immediately, with no delay.', 'Starter: If a patient’s pain score hits 8/10, the RN checks whether PRN analgesia...'],
+    ['BNO / PU', 'BNO = bowels not open; PU = passed urine.', 'Starter: If an elderly post-op patient has been BNO for four days, we would usually...'],
+    ['TTO / TTA', 'To take out / To take away (discharge prescription).', 'Starter: If pharmacy had dispensed the TTOs before midday, Bed 4 would already be...']
+  ];
+  const g = h('div', 'cards');
+  V.forEach(v => {
+    const f = `<div class="en">${v[0]}</div><button class="say" title="Listen">🔊</button><small style="color:var(--mute); margin-top:6px;">tap to flip</small>`;
+    const d = `<div>${v[1]}</div><div style="color:var(--plum); font-size:0.82rem; margin-top:6px;">${v[2]}</div>`;
+    const c = flip(f, d);
+    c.querySelector('.say').onclick = e => { e.stopPropagation(); say(v[0].replace('&amp;', 'and')); };
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 5 MATCH THE NHS ABBREVIATION ---------------- */
+(() => {
+  const b = task(5, '🧩', 'Match the NHS Chart Entry', 'Click the NHS abbreviation on the left, then match it to its exact ward meaning on the right.');
+  const pairs = [
+    ['# NoF', 'Fractured neck of femur (a broken hip common in frail older patients).'],
+    ['MSU — NAD', 'Mid-stream urine sample tested; nothing abnormal discovered.'],
+    ['Paracetamol 1g PO QDS', 'Give 1 gram of paracetamol by mouth four times a day.'],
+    ['FBC &amp; LFT stat.', 'Draw blood for a full blood count and liver function test immediately.'],
+    ['DNACPR in place', 'Valid clinical order not to attempt cardiopulmonary resuscitation.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[1], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 6 GRAMMAR 1: ZERO, FIRST & SECOND CONDITIONALS ---------------- */
+(() => {
+  const b = task(6, '⚖️', 'Grammar 1: Zero, First &amp; Second Conditionals', 'On an NHS ward, these three conditionals express <b>standing protocols</b>, <b>shift action plans</b>, and <b>hypothetical improvements</b>.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Type</th><th>Structure</th><th>NHS Nursing Example</th></tr>
+    <tr>
+      <td class="en">Zero Conditional</td>
+      <td><b>If + Present Simple, Present Simple</b></td>
+      <td><b>Ward rules &amp; facts:</b> If a patient <b>is</b> NBM, nurses <b>withhold</b> all PO tablets.</td>
+    </tr>
+    <tr>
+      <td class="en">First Conditional</td>
+      <td><b>If + Present Simple, will / must / can + V</b></td>
+      <td><b>Real shift plans:</b> If the FBC <b>shows</b> low Hb, the doctor <b>will order</b> a transfusion.</td>
+    </tr>
+    <tr>
+      <td class="en">Second Conditional</td>
+      <td><b>If + Past Simple, would / could + V</b></td>
+      <td><b>Hypothetical / polite advice:</b> If we <b>had</b> an extra HCA tonight, TPR obs <b>would take</b> half the time.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note');
+  nb.innerHTML = `<b>NHS Safety Connectors:</b> Use <b>unless</b> (= if not) and <b>provided that</b> (= only if) for crisp C1 clinical instructions.<br>
+  ✅ <i>Do not administer the PRN morphine <b>unless</b> the patient’s respiratory rate is above 12.</i>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 7 ZERO, FIRST & SECOND PRACTICE + SPEAKING ---------------- */
+(() => {
+  const b = task(7, '📝', 'Ward Protocol Precision (0, 1st &amp; 2nd)', 'Choose the right conditional verb form for each NHS nursing note, then complete the speaking starters aloud.');
+  const bank = ['will chase', 'check', 'would request', 'remains'];
+  const G = [
+    ['Before giving any stat. IVI antibiotic, nurses always ___ the allergy box if a patient is new to the ward.', 'check'],
+    ['If Mrs Patel ___ BNO tomorrow morning, the FY1 will prescribe a mild laxative.', 'remains'],
+    ['If the TTOs are not ready by 15:00, I ___ the ward pharmacist.', 'will chase'],
+    ['If I were uncertain about a handwritten TDS vs. QDS dose, I ___ immediate clarification from the prescriber.', 'would request']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('gp'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+
+  const sp = h('div', 'starter-box');
+  sp.innerHTML = `
+    <span class="starter-label">Speaking Follow-Up (Complete Aloud)</span>
+    <span class="starter-phrase">• If a patient has not PU for eight hours after surgery, the RN normally...</span>
+    <span class="starter-phrase">• If the MSU comes back positive for infection, we will...</span>
+  `;
+  b.appendChild(sp);
+})();
+
+/* ---------------- 8 GRAMMAR 2: THIRD & MIXED CONDITIONALS ---------------- */
+(() => {
+  const b = task(8, '⏳', 'Grammar 2: Third &amp; Mixed Conditionals', 'Essential for NHS Datix incident reviews and shift reflections: evaluating <b>past missed steps</b> and <b>how they impact the ward right now</b>.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Type</th><th>Structure</th><th>NHS Handover Example</th></tr>
+    <tr>
+      <td class="en">Third Conditional</td>
+      <td><b>If + Past Perfect, would have + V3</b></td>
+      <td><b>Past → Past:</b> If the HCA <b>had flagged</b> the high TPR earlier, the SpR <b>would have reviewed</b> him before midnight.</td>
+    </tr>
+    <tr>
+      <td class="en">Mixed (Past → Present)</td>
+      <td><b>If + Past Perfect, would + V (now)</b></td>
+      <td><b>Past mistake → Present state:</b> If the morning team <b>had kept</b> him NBM, he <b>would be</b> in theatre right now.</td>
+    </tr>
+    <tr>
+      <td class="en">Mixed (Present → Past)</td>
+      <td><b>If + Past Simple, would have + V3</b></td>
+      <td><b>Permanent fact → Past decision:</b> If she <b>did not have</b> a DNACPR in place, the crash team <b>would have started</b> CPR last night.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note plum');
+  nb.innerHTML = `<b>C1 Formal Inversion (Professional Nursing Reports):</b><br>
+  • <i><b>Had</b> the night nurse checked the LFT results, she would have held the paracetamol.</i><br>
+  • <i><b>Were</b> the patient not NBM, we could give the analgesic PO instead of IVI.</i>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 9 ALL 5 CONDITIONALS GAP-FILL ---------------- */
+(() => {
+  const b = task(9, '🎯', 'Master All 5 Conditionals on the Ward', 'Select the exact form to match the clinical time frame (0, 1st, 2nd, 3rd, or Mixed).');
+  const bank = ['would not be', 'would have cancelled', 'will send', 'had noticed'];
+  const G = [
+    ['If the anaesthetist had known the patient drank tea at 07:00, he ___ the GA immediately.', 'would have cancelled'],
+    ['If the outgoing RN ___ the missed nocte dose, the patient would have slept far better.', 'had noticed'],
+    ['Had pharmacy finalized the TTOs yesterday afternoon, Bed 6 ___ still waiting for discharge right now.', 'would not be'],
+    ['If the patient’s temperature climbs above 38°C tonight, we ___ an MSU and blood cultures.', 'will send']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('fp'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 10 READING & COMPREHENSION: NHS WARD HANDOVER ---------------- */
+(() => {
+  const b = task(10, '📖', 'Reading: NHS Ward 4B Handover Note', 'Hover over the dotted NHS abbreviations for Ukrainian translations. Notice how all five Conditionals guide nursing priorities.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p>
+      <b>Bed 3 — Mr Evans, 79 | <span class="ua-hover" data-ua="основна скарга (presenting complaint)">p/c</span>:</b> Fall at home, confirmed right <span class="ua-hover" data-ua="перелом шийки стегнової кістки (fractured neck of femur)"># NoF</span> via A&amp;E. 
+      <b>Plan:</b> Listed for hip repair under <span class="ua-hover" data-ua="загальна анестезія (general anaesthetic)">GA</span> at 14:00; strictly <span class="ua-hover" data-ua="нічого через рот (nil by mouth)">NBM</span> since 06:00 with maintenance <span class="ua-hover" data-ua="внутрішньовенна інфузія (IV infusion)">IVI</span> running. 
+      In orthopaedic care, if a pre-op patient <b>eats</b> anything solid, theatre staff <b>postpone</b> the GA for safety. 
+      Had the morning HCA not removed his water jug at 06:00, he <b>would not be</b> ready for theatre right now. 
+      His <span class="ua-hover" data-ua="загальний аналіз крові (full blood count)">FBC</span>, <span class="ua-hover" data-ua="печінкові проби (liver function test)">LFT</span>, and <span class="ua-hover" data-ua="рентген грудної клітки (chest X-ray)">CXR</span> are all <span class="ua-hover" data-ua="без патології (nothing abnormal discovered)">NAD</span>. 
+      If his pain escalates before theatre, give IV paracetamol <span class="ua-hover" data-ua="за потреби (as needed)">PRN</span>—do not give <span class="ua-hover" data-ua="перорально (by mouth)">PO</span>.
+    </p>
+    <p style="margin-top:12px;">
+      <b>Bed 7 — Mrs Clarke, 68 | Status:</b> Day 3 post-pneumonia, stable <span class="ua-hover" data-ua="температура, пульс, дихання">TPR</span>, <span class="ua-hover" data-ua="сечовипускання в нормі (passed urine)">PU</span> well, but <span class="ua-hover" data-ua="відсутність випорожнень (bowels not open)">BNO</span> for 3 days. 
+      Switched from IV to PO antibiotics <span class="ua-hover" data-ua="двічі на день (twice daily)">BD</span>. 
+      If the ward doctor <b>had signed</b> her <span class="ua-hover" data-ua="ліки на виписку (to take out)">TTO</span> script yesterday, she <b>would have gone</b> home this morning. 
+      If she <b>has</b> her <span class="ua-hover" data-ua="щовечора (every night)">nocte</span> laxative tonight and her bowels open by morning, the team <b>will discharge</b> her by noon. 
+      Note: if this ward <b>had</b> a dedicated discharge pharmacist, TTO delays <b>would disappear</b> overnight.
+    </p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['Mr Evans can take his PRN paracetamol tablets by mouth (PO) if his pain worsens before 14:00.', false, 'He is strictly NBM for a GA, so analgesia must be given IV, not PO.'],
+    ['All of Mr Evans’s pre-operative blood tests and chest X-ray came back normal (NAD).', true, 'Correct — FBC, LFT, and CXR are all NAD.'],
+    ['Mrs Clarke is still on the ward because her TTO discharge prescription was not signed yesterday.', true, 'Correct — Third Conditional: If the doctor had signed her TTO script yesterday, she would have gone home this morning.']
+  ], 'r10_');
+})();
+
+/* ---------------- 11 SPEAKING ARENA (WITH STARTING PHRASES) ---------------- */
+(() => {
+  const b = task(11, '💬', 'Speaking Arena: NHS Ward Dilemmas', 'Spend 2 minutes on each nursing scenario. Use the conditional starting phrases and NHS abbreviations aloud.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">✍️</span>
+      <h4>Illegible Shorthand</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You are on a busy night shift and cannot tell if an FY1 wrote "OD" or "QDS" on a paper chart. The doctor is busy in A&amp;E. What do you do?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If a nurse guesses an unclear dose instead of verifying it, the patient risks...</span>
+        <span class="starter-phrase">• If I were the RN on that shift, I would hold the medication until...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🛏️</span>
+      <h4>Discharge Bottlenecks (TTO Delays)</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Medically fit patients often occupy NHS beds for extra hours waiting for TTOs. How does this ripple back to A&amp;E?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If wards finalized TTOs 24 hours before discharge, A&amp;E waiting times would...</span>
+        <span class="starter-phrase">• Had Mrs Clarke’s TTOs been signed yesterday, Bed 7 would be free for...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">❤️‍🩹</span>
+      <h4>Respecting DNACPR Orders</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Sometimes relatives misunderstand DNACPR and think it means "stop all care." How can an RN clarify this compassionately?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If a patient has a DNACPR in place, they still receive full comfort care, IVI fluids, and...</span>
+        <span class="starter-phrase">• Unless we explain DNACPR in plain English, families will naturally fear that...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🥗</span>
+      <h4>Broken NBM Fasting</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">A well-meaning visitor hands a cup of milky tea to a # NoF patient who is NBM for surgery in two hours. What are the consequences?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If the visitor had seen the NBM sign above the bed, the anaesthetist would not have...</span>
+        <span class="starter-phrase">• If we do not inform the surgical team immediately, the patient will face...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+})();
+
+/* ---------------- 12 ERROR SPY ---------------- */
+(() => {
+  const b = task(12, '🔍', 'Error Spy: NHS Conditionals Debug', 'Each ward sentence hides ONE conditional error. Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['If a patient [will be] NBM, nurses [do not give] any [PO] medication.', 0, ['is']],
+    ['If the HCA [would have checked] TPR at 04:00, we [would have caught] the fever [earlier].', 0, ['had checked']],
+    ['If the doctor [had signed] the TTOs yesterday, Bed 7 [would not have been] waiting [right now].', 1, ['would not be', 'wouldnt be']],
+    ['If our ward [has] two more RNs tonight, handovers [would run] much [smoother].', 0, ['had']],
+    ['Unless the MSU [came] back NAD tomorrow, the GP [will prescribe] a 5-day [BD] course.', 0, ['comes']]
+  ];
+
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 13 ROLE-PLAY CHAT ---------------- */
+(() => {
+  const b = task(13, '📱', 'Role-Play: 07:30 NHS Shift Handover', 'Read the handover aloud with your teacher, then continue for 3 more turns using NHS abbreviations and Conditionals.');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Night RN (Outgoing)</div>
+        <div>Morning! Quick handover on Bed 3—he’s a <b># NoF</b> awaiting <b>GA</b>, strictly <b>NBM</b> with <b>IVI</b> running. If his pain spikes before theatre, please give <b>PRN</b> IV paracetamol, not <b>PO</b>.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">Day RN (You)</div>
+        <div>Noted. What about his pre-op <b>FBC</b> and <b>CXR</b>? If anything had come back abnormal, the anaesthetist would have flagged it, right?</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Night RN</div>
+        <div>All <b>NAD</b>! Moving to Bed 7: she’s been <b>BNO</b> for three days. If the FY1 <b>had written</b> her <b>TTOs</b> yesterday, she <b>would be</b> home already.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">Day RN (You)</div>
+        <div>Typical TTO bottleneck! If I <b>catch</b> the ward pharmacist during the morning round, I <b>will expedite</b> her script so we can free the bed for <b>A&amp;E</b>.</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:16px;">
+      <span class="starter-label">Continue the Handover Aloud (Pick a Role)</span>
+      <span class="starter-phrase">• Had the HCA not rechecked his TPR at 05:00, we would not have noticed...</span>
+      <span class="starter-phrase">• If the patient is still unable to PU by midday, we will need to...</span>
+      <span class="starter-phrase">• Were we not short of an HCA today, I would ask someone to...</span>
+    </div>
+  `;
+})();
+
+/* ---------------- 14 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(14, '🏗️', 'C1 NHS Conditional Builder', 'Arrange the chunks to form a formal C1 Mixed Conditional (with inversion) about a ward safety save.');
+  const seq = [
+    'Had the night RN not verified',
+    'the patient’s NBM status',
+    'before the morning drug round,',
+    'the anaesthetist would be',
+    'cancelling the # NoF surgery',
+    'right now.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check syntax'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Spot-on NHS C1 syntax!' : ' Green = right place.';
+    if(all) ok('ord14');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 15 SPEAKING ROULETTE & WRITING LOG ---------------- */
+(() => {
+  const b = task(15, '🎤', 'NHS Ward Roulette &amp; Nursing Note Log', 'Spin to get a C1 NHS nursing prompt and a mandatory conditional starter. Speak for 60 seconds, then write your ward note below.');
+  const CH = [
+    {
+      q: 'Explain the Zero Conditional rule for NBM patients before a GA, then state what will happen (1st Conditional) if a patient accidentally drinks water.',
+      s: 'Starting phrase: If a patient is marked NBM before a GA, ...'
+    },
+    {
+      q: 'Imagine your NHS ward had unlimited staffing and an electronic prescribing system with zero glitches (2nd Conditional). How would your shift change?',
+      s: 'Starting phrase: If our ward had an extra RN and instant TTO pharmacy approval, ...'
+    },
+    {
+      q: 'Review a near-miss where a colleague nearly gave a QDS dose instead of OD (3rd Conditional). What prevented the error?',
+      s: 'Starting phrase: If the senior RN had not double-checked the drug chart, ...'
+    },
+    {
+      q: 'Use a Mixed Conditional to explain why a delayed FBC or MSU result yesterday means a patient is still on the ward today.',
+      s: 'Starting phrase: Had the lab processed the MSU yesterday afternoon, the patient would not be...'
+    },
+    {
+      q: 'Explain to a newly qualified nurse why checking DNACPR status matters before an emergency (Present → Past Mixed Conditional).',
+      s: 'Starting phrase: If the patient did not have a valid DNACPR form in place, the team would have...'
+    }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for your NHS Nursing Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  b.appendChild(h('h3', null, '✍️ NHS Nursing Handover &amp; Reflection Log')); b.lastChild.style.margin = '20px 0 8px';
+  b.appendChild(h('p', 'instr', 'Write a 4–6 sentence ward handover or safety reflection using NHS abbreviations and at least <b>two</b> different Conditional types. Activate at least <b>4</b> target items below.'));
+
+  const W = ['nbm', 'prn', 'tto', 'fbc', 'cxr', 'nad', 'bno', 'tpr', 'po', 'ivi', 'dnacpr', 'would have', 'would not be', 'if '];
+  const ta = h('textarea'); ta.placeholder = 'If Bed 3 remains NBM until 14:00, theatre staff will proceed with the GA. Had we not checked his FBC...';
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w.trim().toUpperCase()}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target items used`;
+    if(n >= 4 && wc >= 30) ok('write');
+  };
+  ta.oninput = upd2; b.append(ta, wd, cnt); upd2();
+})();
+</script>
+</body>
+</html>
