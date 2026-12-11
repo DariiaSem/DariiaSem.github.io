@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Німецька граматика — Інтерактивний урок (DE-UA)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Плавна прокрутка та приховування скролбару для вкладок на мобільних */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Верхній заголовок (Header) -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-2">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 via-red-600 to-amber-400 flex items-center justify-center text-white font-extrabold text-sm shadow-sm shrink-0">
+            DE
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+              Німецька граматика: Повний конспект
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Прийменники, дієслова з Dativ/Nominativ, сталі вирази та неправильні дієслова
+            </p>
+          </div>
+        </div>
+
+        <!-- Легенда кольорів відмінків -->
+        <div class="flex flex-wrap items-center gap-1.5 text-xs font-medium">
+          <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 border border-rose-200">Akkusativ</span>
+          <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-700 border border-orange-200">Wechsel</span>
+          <span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 border border-blue-200">Dativ</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200">Nominativ</span>
+        </div>
+      </div>
+
+      <!-- Навігація по вкладках -->
+      <nav class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Розділи уроку">
+        <button onclick="switchTab('tab-prepositions')" id="btn-tab-prepositions" role="tab" aria-selected="true"
+          class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+          1. Прийменники
+        </button>
+        <button onclick="switchTab('tab-dativ-verbs')" id="btn-tab-dativ-verbs" role="tab" aria-selected="false"
+          class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+          2. Дієслова з Dativ
+        </button>
+        <button onclick="switchTab('tab-nominativ-phrases')" id="btn-tab-nominativ-phrases" role="tab" aria-selected="false"
+          class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+          3. Nominativ та вирази
+        </button>
+        <button onclick="switchTab('tab-irregular')" id="btn-tab-irregular" role="tab" aria-selected="false"
+          class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer">
+          4. Неправильні дієслова (40)
+        </button>
+        <button onclick="switchTab('tab-quiz')" id="btn-tab-quiz" role="tab" aria-selected="false"
+          class="tab-btn whitespace-nowrap px-4 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer flex items-center gap-1.5">
+          <span>5. Міні-тест</span>
+          <span class="px-1.5 py-0.5 text-[11px] rounded-md bg-indigo-100 text-indigo-700 font-bold">10</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основний контент -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- ВКЛАДКА 1: ПРИЙМЕННИКИ (PRÄPOSITIONEN)                     -->
+    <!-- ========================================================= -->
+    <section id="tab-prepositions" class="tab-panel animate-fade-in space-y-6">
+      <!-- Коротке пояснення -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900 mb-2">Як працюють німецькі прийменники?</h2>
+        <p class="text-slate-600 text-sm sm:text-base leading-relaxed mb-4">
+          У німецькій мові прийменник «керує» іменником після себе, вимагаючи певного відмінка. Щоб не плутатися, поділіть їх на <strong>3 чіткі групи</strong>:
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+          <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="font-bold text-rose-700 mb-1">Akkusativ (Знахідний)</div>
+            <p class="text-slate-700">Відповідає на питання <strong>Wen? Was?</strong> (Кого? Що?) або напрямок руху <strong>Wohin?</strong> (Куди?).</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-orange-50 border border-orange-200">
+            <div class="font-bold text-orange-700 mb-1">Wechselpräpositionen (Подвійні)</div>
+            <p class="text-slate-700">Залежать від питання: рух <strong>Wohin? &rarr; Akkusativ</strong>; місцезнаходження <strong>Wo? &rarr; Dativ</strong>.</p>
+          </div>
+          <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="font-bold text-blue-700 mb-1">Dativ (Давальний)</div>
+            <p class="text-slate-700">Відповідає на питання <strong>Wem?</strong> (Кому?) або статичне місце <strong>Wo?</strong> (Де?).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 колонки прийменників -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Колонка 1: Тільки Akkusativ -->
+        <div class="bg-white rounded-2xl border-2 border-rose-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="bg-rose-500 text-white px-5 py-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold">Тільки Akkusativ</h3>
+              <span class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-full">6 прийменників</span>
+            </div>
+            <p class="text-rose-100 text-xs mt-1">Завжди вимагають знахідного відмінка</p>
+          </div>
+          <div class="p-5 divide-y divide-slate-100 flex-1">
+            <div class="py-2.5 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-rose-700 text-base">bis</span>
+              <span class="text-sm text-slate-600 text-right">до (часу, місця)</span>
+            </div>
+            <div class="py-2.5 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-rose-700 text-base">durch</span>
+              <span class="text-sm text-slate-600 text-right">через, крізь</span>
+            </div>
+            <div class="py-2.5 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-rose-700 text-base">für</span>
+              <span class="text-sm text-slate-600 text-right">для, за</span>
+            </div>
+            <div class="py-2.5 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-rose-700 text-base">ohne</span>
+              <span class="text-sm text-slate-600 text-right">без</span>
+            </div>
+            <div class="py-2.5 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-rose-700 text-base">gegen</span>
+              <span class="text-sm text-slate-600 text-right">проти, близько (про час)</span>
+            </div>
+            <div class="py-2.5 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-rose-700 text-base">um</span>
+              <span class="text-sm text-slate-600 text-right">навколо, о (про час)</span>
+            </div>
+          </div>
+          <div class="bg-rose-50 px-5 py-3 text-xs text-rose-800 border-t border-rose-100">
+            <strong>Підказка:</strong> запам'ятайте абревіатуру <em>FUDGO-B</em> (für, um, durch, gegen, ohne, bis).
+          </div>
+        </div>
+
+        <!-- Колонка 2: Wechselpräpositionen -->
+        <div class="bg-white rounded-2xl border-2 border-orange-300 shadow-sm overflow-hidden flex flex-col">
+          <div class="bg-orange-500 text-white px-5 py-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold">Wechselpräpositionen</h3>
+              <span class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-full">9 прийменників</span>
+            </div>
+            <p class="text-orange-100 text-xs mt-1">Wohin? (рух) &rarr; Akkusativ | Wo? (місце) &rarr; Dativ</p>
+          </div>
+          <div class="p-5 divide-y divide-slate-100 flex-1">
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-orange-700 text-base">in</span>
+              <span class="text-sm text-slate-600 text-right">в, у (всередині)</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-orange-700 text-base">an</span>
+              <span class="text-sm text-slate-600 text-right">на вертикальній поверхні, біля</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-orange-700 text-base">auf</span>
+              <span class="text-sm text-slate-600 text-right">на горизонтальній поверхні</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-orange-700 text-base">neben</span>
+              <span class="text-sm text-slate-600 text-right">поруч</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-orange-700 text-base">hinter</span>
+              <span class="text-sm text-slate-600 text-right">за, позаду</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-orange-700 text-base">über</span>
+              <span class="text-sm text-slate-600 text-right">над, через</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-orange-700 text-base">unter</span>
+              <span class="text-sm text-slate-600 text-right">під</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-orange-700 text-base">zwischen</span>
+              <span class="text-sm text-slate-600 text-right">між</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-orange-700 text-base">vor</span>
+              <span class="text-sm text-slate-600 text-right">перед</span>
+            </div>
+          </div>
+          <!-- Приклади контрасту -->
+          <div class="bg-orange-50 px-5 py-3.5 text-xs space-y-2 border-t border-orange-100">
+            <div class="font-bold text-orange-900">Контраст Wohin? vs Wo?:</div>
+            <p class="text-slate-700">
+              <span class="font-semibold text-rose-600">Wohin? (Akk):</span> Ich lege das Buch auf <strong class="text-rose-700">den Tisch</strong>. <span class="text-slate-500">(Я кладу книгу на стіл.)</span>
+            </p>
+            <p class="text-slate-700">
+              <span class="font-semibold text-blue-600">Wo? (Dat):</span> Das Buch liegt auf <strong class="text-blue-700">dem Tisch</strong>. <span class="text-slate-500">(Книга лежить на столі.)</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Колонка 3: Тільки Dativ -->
+        <div class="bg-white rounded-2xl border-2 border-blue-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="bg-blue-600 text-white px-5 py-4">
+            <div class="flex items-center justify-between">
+              <h3 class="text-lg font-bold">Тільки Dativ</h3>
+              <span class="text-xs font-semibold bg-white/20 px-2.5 py-1 rounded-full">10 прийменників</span>
+            </div>
+            <p class="text-blue-100 text-xs mt-1">Завжди вимагають давального відмінка</p>
+          </div>
+          <div class="p-5 divide-y divide-slate-100 flex-1">
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">ab</span>
+              <span class="text-sm text-slate-600 text-right">з, починаючи від</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">außer</span>
+              <span class="text-sm text-slate-600 text-right">крім, окрім</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">zu</span>
+              <span class="text-sm text-slate-600 text-right">до, на (напрямок до людини/місця)</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">nach</span>
+              <span class="text-sm text-slate-600 text-right">після; до міст/країн без артикля</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">bei</span>
+              <span class="text-sm text-slate-600 text-right">біля, у когось</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">von</span>
+              <span class="text-sm text-slate-600 text-right">від, з</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">aus</span>
+              <span class="text-sm text-slate-600 text-right">з (середини), із країни</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">mit</span>
+              <span class="text-sm text-slate-600 text-right">з, разом із</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">seit</span>
+              <span class="text-sm text-slate-600 text-right">з певного часу й досі</span>
+            </div>
+            <div class="py-2 flex justify-between items-baseline gap-2">
+              <span class="font-bold text-blue-700 text-base">gegenüber</span>
+              <span class="text-sm text-slate-600 text-right">навпроти</span>
+            </div>
+          </div>
+          <div class="bg-blue-50 px-5 py-3 text-xs text-blue-800 border-t border-blue-100">
+            <strong>Підказка:</strong> <em>mit, nach, aus, zu, von, bei, seit, außer, ab, gegenüber</em> — завжди Dativ!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ВКЛАДКА 2: ДІЄСЛОВА З DATIV                               -->
+    <!-- ========================================================= -->
+    <section id="tab-dativ-verbs" class="tab-panel hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg shrink-0">
+            D
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Дієслова, які завжди вимагають Dativ</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-1 leading-relaxed">
+              Більшість німецьких дієслів керують Akkusativ, але існує важлива група дієслів, після яких додаток <strong>завжди стоїть у Dativ (Wem? — Кому? Чому?)</strong>. Їх потрібно запам'ятати, адже в українській мові відмінок іноді не збігається (наприклад: <em>вітати кого?</em> &rarr; у німецькій <em>gratulieren <strong>wem?</strong></em>).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Сітка карток дієслів з Dativ (генерується JS для чистоти коду) -->
+      <div id="dativ-verbs-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ВКЛАДКА 3: NOMINATIV ТА СТАЛІ ВИРАЗИ З DATIV              -->
+    <!-- ========================================================= -->
+    <section id="tab-nominativ-phrases" class="tab-panel hidden animate-fade-in space-y-6">
+      <!-- Блок 1: Дієслова з Nominativ -->
+      <div class="bg-white rounded-2xl border border-emerald-200 shadow-sm overflow-hidden">
+        <div class="bg-emerald-600 text-white px-6 py-4">
+          <h2 class="text-lg sm:text-xl font-bold">Дієслова з Nominativ (Verben mit Nominativ)</h2>
+          <p class="text-emerald-100 text-xs sm:text-sm mt-1">
+            Після цих дієслів іменник <strong>не змінюється на Akkusativ</strong>, а залишається в називному відмінку — <strong>Nominativ (Wer? Was? — Хто? Що?)</strong>.
+          </p>
+        </div>
+        <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- sein -->
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-lg font-bold text-emerald-800">sein</span>
+              <span class="text-xs font-medium text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">бути</span>
+            </div>
+            <p class="text-sm font-medium text-slate-900">Er ist <span class="text-emerald-700 font-bold underline decoration-emerald-400">ein guter Lehrer</span>.</p>
+            <p class="text-xs text-slate-500 mt-1">Він — хороший вчитель.</p>
+          </div>
+          <!-- werden -->
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-lg font-bold text-emerald-800">werden</span>
+              <span class="text-xs font-medium text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">ставати</span>
+            </div>
+            <p class="text-sm font-medium text-slate-900">Sie wird <span class="text-emerald-700 font-bold underline decoration-emerald-400">Ärztin</span>.</p>
+            <p class="text-xs text-slate-500 mt-1">Вона стане лікаркою.</p>
+          </div>
+          <!-- bleiben -->
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-lg font-bold text-emerald-800">bleiben</span>
+              <span class="text-xs font-medium text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">залишатися</span>
+            </div>
+            <p class="text-sm font-medium text-slate-900">Er bleibt <span class="text-emerald-700 font-bold underline decoration-emerald-400">mein Freund</span>.</p>
+            <p class="text-xs text-slate-500 mt-1">Він залишається моїм другом.</p>
+          </div>
+          <!-- heißen -->
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-lg font-bold text-emerald-800">heißen</span>
+              <span class="text-xs font-medium text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">називатися, зватися</span>
+            </div>
+            <p class="text-sm font-medium text-slate-900">Ich heiße <span class="text-emerald-700 font-bold underline decoration-emerald-400">Anna</span>.</p>
+            <p class="text-xs text-slate-500 mt-1">Мене звати Анна.</p>
+          </div>
+          <!-- scheinen -->
+          <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 md:col-span-2 lg:col-span-2">
+            <div class="flex items-baseline justify-between mb-2">
+              <span class="text-lg font-bold text-emerald-800">scheinen</span>
+              <span class="text-xs font-medium text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">здаватися</span>
+            </div>
+            <p class="text-sm font-medium text-slate-900">Das scheint <span class="text-emerald-700 font-bold underline decoration-emerald-400">ein Fehler</span> zu sein.</p>
+            <p class="text-xs text-slate-500 mt-1">Це здається помилкою.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Блок 2: Сталі вирази з Dativ -->
+      <div class="bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden">
+        <div class="bg-blue-600 text-white px-6 py-4">
+          <h2 class="text-lg sm:text-xl font-bold">Сталі вирази з Dativ (Самопочуття та фізичний стан)</h2>
+          <p class="text-blue-100 text-xs sm:text-sm mt-1">
+            Для опису фізичного стану чи самопочуття в німецькій використовується <strong>Dativ</strong> — буквально «мені є холодно» (<em>Mir ist kalt</em>), а не «я є холодний».
+          </p>
+        </div>
+        <div class="p-5 sm:p-6 space-y-3">
+          <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-base font-medium text-slate-900">
+              <span class="font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">Mir</span> ist kalt / warm / heiß.
+            </div>
+            <div class="text-sm text-slate-600">Мені холодно / тепло / спекотно.</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-base font-medium text-slate-900">
+              <span class="font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">Mir</span> geht's gut. / Wie geht es <span class="font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">dir</span> / <span class="font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">Ihnen</span>?
+            </div>
+            <div class="text-sm text-slate-600">У мене все добре. / Як у тебе / Вас справи?</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-base font-medium text-slate-900">
+              <span class="font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">Mir</span> ist schwindelig.
+            </div>
+            <div class="text-sm text-slate-600">У мене паморочиться в голові.</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-blue-50/60 border border-blue-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="text-base font-medium text-slate-900">
+              <span class="font-bold text-blue-700 bg-blue-100 px-1.5 py-0.5 rounded">Mir</span> ist schlecht.
+            </div>
+            <div class="text-sm text-slate-600">Мені погано (нудить).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ВКЛАДКА 4: НЕПРАВИЛЬНІ ДІЄСЛОВА (40)                      -->
+    <!-- ========================================================= -->
+    <section id="tab-irregular" class="tab-panel hidden animate-fade-in space-y-5">
+      <!-- Пояснення та пошук -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">Неправильні дієслова (Unregelmäßige Verben)</h2>
+          <p class="text-slate-600 text-sm sm:text-base mt-1">
+            У таблиці подано <strong>Infinitiv</strong> (початкова форма), <strong>Präsens (er, sie, es)</strong> — де часто змінюється коренева голосна, та <strong>Perfekt</strong> (минулий час із допоміжним дієсловом <span class="font-semibold text-slate-800">haben</span> або <span class="font-semibold text-indigo-700">sein</span> для руху/зміни стану).
+          </p>
+        </div>
+
+        <!-- Панель пошуку та фільтрів -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <input type="text" id="verb-search" oninput="filterVerbs()"
+              placeholder="Пошук дієслова німецькою або українською (напр. essen, їсти, gefahren)..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+            <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="setAuxFilter('all')" id="aux-all" class="aux-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white cursor-pointer">Всі (40)</button>
+            <button onclick="setAuxFilter('haben')" id="aux-haben" class="aux-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">з hat</button>
+            <button onclick="setAuxFilter('sein')" id="aux-sein" class="aux-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">з ist</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Таблиця дієслів -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
+                <th class="py-3.5 px-4 font-bold w-10">#</th>
+                <th class="py-3.5 px-4 font-bold">Infinitiv</th>
+                <th class="py-3.5 px-4 font-bold">Präsens (er/sie/es)</th>
+                <th class="py-3.5 px-4 font-bold">Perfekt</th>
+                <th class="py-3.5 px-4 font-bold">Переклад (UA)</th>
+              </tr>
+            </thead>
+            <tbody id="irregular-verbs-tbody" class="divide-y divide-slate-100 text-sm">
+              <!-- Заповнюється через JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="no-verbs-msg" class="hidden p-8 text-center text-slate-500 text-sm">
+          Нічого не знайдено. Спробуйте інший запит.
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- ВКЛАДКА 5: МІНІ-ТЕСТ (ПЕРЕВІР СЕБЕ)                       -->
+    <!-- ========================================================= -->
+    <section id="tab-quiz" class="tab-panel hidden animate-fade-in max-w-3xl mx-auto space-y-6">
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Міні-тест: Перевір себе</h2>
+            <p class="text-sm text-slate-500">10 питань по всіх темах уроку з миттєвим поясненням</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-sm font-bold text-indigo-700 bg-indigo-50 px-3.5 py-1.5 rounded-xl border border-indigo-100">
+              Бали: <span id="quiz-score">0</span> / <span id="quiz-total">10</span>
+            </div>
+            <button onclick="resetQuiz()" class="px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer">
+              Пройти ще раз
+            </button>
+          </div>
+        </div>
+
+        <!-- Прогрес-бар -->
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="quiz-progress" class="bg-indigo-600 h-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Контейнер питань -->
+      <div id="quiz-container" class="space-y-4"></div>
+
+      <!-- Фінальний результат -->
+      <div id="quiz-summary" class="hidden bg-indigo-600 text-white rounded-2xl p-6 text-center shadow-md space-y-3">
+        <h3 class="text-2xl font-extrabold" id="summary-title">Чудова робота!</h3>
+        <p class="text-indigo-100 text-base" id="summary-text"></p>
+        <button onclick="resetQuiz()" class="mt-2 px-6 py-2.5 bg-white text-indigo-700 font-bold rounded-xl shadow hover:bg-indigo-50 transition cursor-pointer">
+          Пройти тест ще раз
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Футер -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400 mt-8">
+    Навчальний темплейт з німецької граматики (DE-UA) • Успішного навчання!
+  </footer>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT ЛОГІКА                                         -->
+  <!-- ========================================================= -->
+  <script>
+    // --- 1. ДАНІ: ДІЄСЛОВА З DATIV ---
+    const dativVerbs = [
+      { verb: 'gratulieren', ua: 'вітати', de: 'Ich gratuliere <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">meinem Freund</span> zum Geburtstag.', tr: 'Я вітаю свого друга з днем народження.' },
+      { verb: 'danken', ua: 'дякувати', de: 'Er dankt <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">seinen Eltern</span> für ihre Hilfe.', tr: 'Він дякує своїм батькам за їхню допомогу.' },
+      { verb: 'glauben', ua: 'вірити', de: 'Glaubst du <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">seinen Worten</span>?', tr: 'Ти віриш його словам?' },
+      { verb: 'antworten', ua: 'відповідати', de: 'Der Schüler antwortet <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">dem Lehrer</span>.', tr: 'Учень відповідає вчителю.' },
+      { verb: 'vertrauen', ua: 'довіряти', de: 'Ich vertraue <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">dieser Frau</span> nicht.', tr: 'Я не довіряю цій жінці.' },
+      { verb: 'helfen', ua: 'допомагати', de: 'Bitte hilf <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">deinem Bruder</span> mit den Hausaufgaben.', tr: 'Будь ласка, допоможи своєму братові з домашнім завданням.' },
+      { verb: 'zuhören', ua: 'слухати уважно', de: 'Ich höre entspannt <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">der Musik</span> zu.', tr: 'Я розслаблено слухаю музику.' },
+      { verb: 'schaden', ua: 'шкодити', de: 'Rauchen schadet <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">der Gesundheit</span>.', tr: 'Куріння шкодить здоров\'ю.' },
+      { verb: 'gefallen', ua: 'подобатися', de: 'Gefällt <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">dir</span> der Film?', tr: 'Тобі подобається фільм?' },
+      { verb: 'gehören', ua: 'належати', de: 'Diese Tasche gehört <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">meiner Frau</span>.', tr: 'Ця сумка належить моїй дружині.' },
+      { verb: 'passen', ua: 'пасувати за розміром, підходити', de: 'Der Rock passt <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">der Dame</span> nicht.', tr: 'Спідниця не підходить пані за розміром.' },
+      { verb: 'schmecken', ua: 'смакувати', de: 'Das Eis schmeckt <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">den Kindern</span> sehr gut.', tr: 'Морозиво дуже смакує дітям.' },
+      { verb: 'stehen', ua: 'личити, пасувати за стилем', de: 'Die Jacke steht <span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">dir</span> gut.', tr: 'Куртка тобі личить.' },
+      { verb: 'wehtun', ua: 'боліти', de: '<span class="text-blue-700 font-bold bg-blue-50 px-1 rounded">Mir</span> tut der Kopf weh.', tr: 'У мене болить голова.' },
+    ];
+
+    // --- 2. ДАНІ: 40 НЕПРАВИЛЬНИХ ДІЄСЛІВ ---
+    const irregularVerbs = [
+      { inf: 'beginnen', pres: '—', perf: 'hat begonnen', ua: 'починати' },
+      { inf: 'bleiben', pres: '—', perf: 'ist geblieben', ua: 'залишатися' },
+      { inf: 'braten / anbraten', pres: 'er, sie, es brät an', perf: 'hat angebraten', ua: 'смажити / підсмажувати' },
+      { inf: 'brechen', pres: 'er, sie, es bricht', perf: 'hat gebrochen', ua: 'ламати' },
+      { inf: 'bringen', pres: '—', perf: 'hat gebracht', ua: 'приносити' },
+      { inf: 'essen', pres: 'er, sie, es isst', perf: 'hat gegessen', ua: 'їсти' },
+      { inf: 'fahren', pres: 'er, sie, es fährt', perf: 'ist gefahren', ua: 'їхати' },
+      { inf: 'fallen', pres: 'er, sie, es fällt', perf: 'ist gefallen', ua: 'падати' },
+      { inf: 'finden', pres: 'er, sie, es findet', perf: 'hat gefunden', ua: 'знаходити' },
+      { inf: 'geben', pres: 'er, sie, es gibt', perf: 'hat gegeben', ua: 'давати' },
+      { inf: 'gewinnen', pres: '—', perf: 'hat gewonnen', ua: 'вигравати' },
+      { inf: 'haben', pres: 'er, sie, es hat', perf: 'hat gehabt', ua: 'мати' },
+      { inf: 'hängen', pres: '—', perf: 'hat gehangen', ua: 'висіти' },
+      { inf: 'heißen', pres: '—', perf: 'hat geheißen', ua: 'називатися' },
+      { inf: 'helfen', pres: 'er, sie, es hilft', perf: 'hat geholfen', ua: 'допомагати' },
+      { inf: 'kommen', pres: '—', perf: 'ist gekommen', ua: 'приходити, приїжджати' },
+      { inf: 'laden / einladen', pres: 'er, sie, es lädt ein', perf: 'hat eingeladen', ua: 'вантажити / запрошувати' },
+      { inf: 'lesen', pres: 'er, sie, es liest', perf: 'hat gelesen', ua: 'читати' },
+      { inf: 'liegen', pres: '—', perf: 'hat / ist gelegen', ua: 'лежати' },
+      { inf: 'nehmen', pres: 'er, sie, es nimmt', perf: 'hat genommen', ua: 'брати' },
+      { inf: 'reiten', pres: 'er, sie, es reitet', perf: 'ist geritten', ua: 'їхати верхи' },
+      { inf: 'schlafen', pres: 'er, sie, es schläft', perf: 'hat geschlafen', ua: 'спати' },
+      { inf: 'schneiden', pres: 'er, sie, es schneidet', perf: 'hat geschnitten', ua: 'різати' },
+      { inf: 'schreiben', pres: '—', perf: 'hat geschrieben', ua: 'писати' },
+      { inf: 'schwimmen', pres: '—', perf: 'ist geschwommen', ua: 'плавати' },
+      { inf: 'sehen', pres: 'er, sie, es sieht', perf: 'hat gesehen', ua: 'бачити' },
+      { inf: 'sein', pres: 'er, sie, es ist', perf: 'ist gewesen', ua: 'бути' },
+      { inf: 'singen', pres: '—', perf: 'hat gesungen', ua: 'співати' },
+      { inf: 'sitzen', pres: '—', perf: 'hat / ist gesessen', ua: 'сидіти' },
+      { inf: 'sprechen', pres: 'er, sie, es spricht', perf: 'hat gesprochen', ua: 'говорити' },
+      { inf: 'stehen', pres: '—', perf: 'hat / ist gestanden', ua: 'стояти' },
+      { inf: 'steigen / aufsteigen', pres: '—', perf: 'ist aufgestiegen', ua: 'підніматися' },
+      { inf: 'sterben', pres: 'er, sie, es stirbt', perf: 'ist gestorben', ua: 'помирати' },
+      { inf: 'trinken', pres: '—', perf: 'hat getrunken', ua: 'пити' },
+      { inf: 'tun / wehtun', pres: 'es tut weh', perf: 'hat getan / hat wehgetan', ua: 'робити / боліти' },
+      { inf: 'vergessen', pres: 'er, sie, es vergisst', perf: 'hat vergessen', ua: 'забувати' },
+      { inf: 'waschen', pres: 'er, sie, es wäscht', perf: 'hat gewaschen', ua: 'мити, прати' },
+      { inf: 'werden', pres: 'er, sie, es wird', perf: 'ist geworden', ua: 'ставати' },
+      { inf: 'wissen', pres: 'er, sie, es weiß', perf: 'hat gewusst', ua: 'знати' },
+      { inf: 'zusammenstoßen', pres: 'er, sie, es stößt zusammen', perf: 'ist zusammengestoßen', ua: 'зіштовхуватися' },
+    ];
+
+    // --- 3. ДАНІ: МІНІ-ТЕСТ (10 ПИТАНЬ) ---
+    const quizData = [
+      {
+        q: 'Який відмінок завжди вимагають прийменники «für, ohne, durch, gegen»?',
+        options: ['Nominativ', 'Akkusativ', 'Dativ'],
+        correct: 1,
+        explanation: 'Прийменники bis, durch, für, ohne, gegen, um завжди вимагають Akkusativ.'
+      },
+      {
+        q: 'Оберіть правильний варіант (питання Wo? — Де?): «Das Buch liegt auf ___ Tisch.»',
+        options: ['den', 'dem', 'der'],
+        correct: 1,
+        explanation: '«auf» — це Wechselpräposition. Оскільки книга лежить на місці (Wo?), потрібен Dativ: der Tisch → dem Tisch.'
+      },
+      {
+        q: 'Який прийменник ЗАВЖДИ вимагає Dativ?',
+        options: ['ohne', 'mit', 'für'],
+        correct: 1,
+        explanation: '«mit» (з) входить до списку прийменників тільки з Dativ.'
+      },
+      {
+        q: 'Оберіть правильне речення з дієсловом «helfen» (допомагати):',
+        options: ['Ich helfe meinen Bruder.', 'Ich helfe meinem Bruder.', 'Ich helfe mein Bruder.'],
+        correct: 1,
+        explanation: 'Дієслово «helfen» завжди керує Dativ (Wem?): mein Bruder → meinem Bruder.'
+      },
+      {
+        q: 'Як перекладається речення «Die Jacke steht dir gut»?',
+        options: ['Куртка тобі замала.', 'Куртка тобі личить.', 'Куртка належить тобі.'],
+        correct: 1,
+        explanation: '«stehen» + Dativ означає «личити, пасувати за стилем».'
+      },
+      {
+        q: 'Яке дієслово вимагає Nominativ після себе?',
+        options: ['werden', 'danken', 'gehören'],
+        correct: 0,
+        explanation: 'sein, werden, bleiben, heißen, scheinen — це дієслова з Nominativ (напр. Sie wird Ärztin).'
+      },
+      {
+        q: 'Як правильно сказати німецькою «Мені холодно»?',
+        options: ['Ich bin kalt.', 'Mich ist kalt.', 'Mir ist kalt.'],
+        correct: 2,
+        explanation: 'Для опису фізичного стану використовується сталий вираз із Dativ: Mir ist kalt.'
+      },
+      {
+        q: 'Оберіть правильну форму Perfekt для дієслова «fahren» (їхати):',
+        options: ['hat gefahren', 'ist gefahren', 'hat gefahrt'],
+        correct: 1,
+        explanation: '«fahren» позначає рух, тому в Perfekt вживається з «sein»: ist gefahren.'
+      },
+      {
+        q: 'Яка форма Präsens (er/sie/es) для дієслова «nehmen» (брати)?',
+        options: ['er nehmt', 'er nimmt', 'er nähmt'],
+        correct: 1,
+        explanation: 'У дієслові «nehmen» коренева голосна змінюється: er, sie, es nimmt.'
+      },
+      {
+        q: 'Що означає сталий вираз «Mir ist schwindelig»?',
+        options: ['У мене паморочиться в голові.', 'Мені нудно.', 'У мене болить спина.'],
+        correct: 0,
+        explanation: '«Mir ist schwindelig» перекладається як «У мене паморочиться в голові».'
+      }
+    ];
+
+    // --- ЛОГІКА ВКЛАДОК ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.getElementById(tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-slate-900', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:bg-slate-100');
+        btn.setAttribute('aria-selected', 'false');
+      });
+
+      const activeBtn = document.getElementById('btn-' + tabId);
+      activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+      activeBtn.classList.add('bg-slate-900', 'text-white', 'shadow-sm');
+      activeBtn.setAttribute('aria-selected', 'true');
+    }
+
+    // --- РЕНДЕР ДІЄСЛІВ З DATIV ---
+    function renderDativVerbs() {
+      const grid = document.getElementById('dativ-verbs-grid');
+      grid.innerHTML = dativVerbs.map((item, idx) => `
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-sm hover:border-blue-300 transition">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-400">${idx + 1}.</span>
+              <h3 class="text-lg font-bold text-slate-900">${item.verb}</h3>
+            </div>
+            <span class="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-100 px-2.5 py-1 rounded-lg">${item.ua}</span>
+          </div>
+          <p class="text-sm sm:text-base text-slate-800 leading-snug">${item.de}</p>
+          <p class="text-xs sm:text-sm text-slate-500 mt-1.5">${item.tr}</p>
+        </div>
+      `).join('');
+    }
+
+    // --- РЕНДЕР І ФІЛЬТРАЦІЯ НЕПРАВИЛЬНИХ ДІЄСЛІВ ---
+    let currentAuxFilter = 'all';
+
+    function setAuxFilter(type) {
+      currentAuxFilter = type;
+      document.querySelectorAll('.aux-btn').forEach(btn => {
+        btn.classList.remove('bg-slate-900', 'text-white');
+        btn.classList.add('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+      });
+      const active = document.getElementById('aux-' + type);
+      active.classList.remove('bg-slate-100', 'text-slate-700', 'hover:bg-slate-200');
+      active.classList.add('bg-slate-900', 'text-white');
+      filterVerbs();
+    }
+
+    function filterVerbs() {
+      const query = document.getElementById('verb-search').value.toLowerCase().trim();
+      const tbody = document.getElementById('irregular-verbs-tbody');
+      const noMsg = document.getElementById('no-verbs-msg');
+
+      const filtered = irregularVerbs.filter(v => {
+        const matchesText =
+          v.inf.toLowerCase().includes(query) ||
+          v.pres.toLowerCase().includes(query) ||
+          v.perf.toLowerCase().includes(query) ||
+          v.ua.toLowerCase().includes(query);
+
+        let matchesAux = true;
+        if (currentAuxFilter === 'haben') matchesAux = v.perf.includes('hat');
+        if (currentAuxFilter === 'sein') matchesAux = v.perf.includes('ist');
+
+        return matchesText && matchesAux;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        noMsg.classList.remove('hidden');
+        return;
+      }
+
+      noMsg.classList.add('hidden');
+      tbody.innerHTML = filtered.map((v, i) => {
+        const isSein = v.perf.startsWith('ist');
+        const perfBadge = isSein
+          ? `<span class="text-indigo-700 font-semibold">${v.perf}</span>`
+          : `<span class="text-slate-800 font-medium">${v.perf}</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-4 text-slate-400 text-xs font-medium">${i + 1}</td>
+            <td class="py-3 px-4 font-bold text-slate-900">${v.inf}</td>
+            <td class="py-3 px-4 text-slate-600">${v.pres}</td>
+            <td class="py-3 px-4">${perfBadge}</td>
+            <td class="py-3 px-4 text-slate-700">${v.ua}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- ЛОГІКА МІНІ-ТЕСТУ ---
+    let answeredCount = 0;
+    let score = 0;
+    const answeredQuestions = new Set();
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      document.getElementById('quiz-total').textContent = quizData.length;
+      document.getElementById('quiz-score').textContent = '0';
+      document.getElementById('quiz-progress').style.width = '0%';
+      document.getElementById('quiz-summary').classList.add('hidden');
+
+      answeredCount = 0;
+      score = 0;
+      answeredQuestions.clear();
+
+      container.innerHTML = quizData.map((item, qIdx) => `
+        <div id="q-card-${qIdx}" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-start gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-slate-100 text-slate-700 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${qIdx + 1}</span>
+            <h3 class="font-semibold text-slate-900 text-sm sm:text-base">${item.q}</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pl-0 sm:pl-8">
+            ${item.options.map((opt, oIdx) => `
+              <button onclick="checkAnswer(${qIdx}, ${oIdx})" id="q-${qIdx}-opt-${oIdx}"
+                class="text-left px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition cursor-pointer">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="q-exp-${qIdx}" class="hidden sm:ml-8 text-xs sm:text-sm p-3 rounded-xl"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkAnswer(qIdx, oIdx) {
+      if (answeredQuestions.has(qIdx)) return;
+      answeredQuestions.add(qIdx);
+      answeredCount++;
+
+      const item = quizData[qIdx];
+      const isCorrect = oIdx === item.correct;
+      const expEl = document.getElementById(`q-exp-${qIdx}`);
+
+      // Блокуємо кнопки цього питання
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`q-${qIdx}-opt-${idx}`);
+        btn.disabled = true;
+        btn.classList.remove('cursor-pointer', 'hover:bg-slate-50');
+        btn.classList.add('cursor-default');
+
+        if (idx === item.correct) {
+          btn.classList.remove('border-slate-200', 'text-slate-700');
+          btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-800', 'font-bold');
+        } else if (idx === oIdx && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'text-slate-700');
+          btn.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-800');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      if (isCorrect) {
+        score++;
+        expEl.className = 'sm:ml-8 text-xs sm:text-sm p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200';
+        expEl.innerHTML = `<strong>Правильно!</strong> ${item.explanation}`;
+      } else {
+        expEl.className = 'sm:ml-8 text-xs sm:text-sm p-3 rounded-xl bg-rose-50 text-rose-800 border border-rose-200';
+        expEl.innerHTML = `<strong>Не зовсім.</strong> ${item.explanation}`;
+      }
+
+      document.getElementById('quiz-score').textContent = score;
+      document.getElementById('quiz-progress').style.width = `${(answeredCount / quizData.length) * 100}%`;
+
+      if (answeredCount === quizData.length) {
+        const summary = document.getElementById('quiz-summary');
+        const title = document.getElementById('summary-title');
+        const text = document.getElementById('summary-text');
+        summary.classList.remove('hidden');
+
+        if (score >= 9) {
+          title.textContent = 'Відмінний результат! 🎉';
+          text.textContent = `Ви набрали ${score} з ${quizData.length} балів. Ви чудово засвоїли цю тему!`;
+        } else if (score >= 6) {
+          title.textContent = 'Гарний результат! 👍';
+          text.textContent = `Ви набрали ${score} з ${quizData.length} балів. Перегляньте пояснення до помилок і спробуйте ще раз.`;
+        } else {
+          title.textContent = 'Варто ще трохи повторити 📚';
+          text.textContent = `Ви набрали ${score} з ${quizData.length} балів. Поверніться до конспекту у вкладках 1–4 та пройдіть тест знову.`;
+        }
+      }
+    }
+
+    function resetQuiz() {
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- ІНІЦІАЛІЗАЦІЯ ---
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab('tab-prepositions');
+      renderDativVerbs();
+      filterVerbs();
+      renderQuiz();
+    });
+  </script>
+</body>
+</html>
