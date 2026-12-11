@@ -1,0 +1,1097 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 3: A2 | Instructor Commands: Body Position &amp; Balance</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* HIDDEN-BY-DEFAULT RUSSIAN TRANSLATIONS */
+.ru-text {
+    display: none;
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 4px;
+    background: var(--tealsoft);
+    border-left: 3px solid var(--teal);
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+body.show-ru .ru-text,
+.task.show-ru-local .ru-text,
+.hero.show-ru-local .ru-text {
+    display: block;
+}
+.ru-inline {
+    display: none;
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 0.88rem;
+    margin-left: 6px;
+}
+body.show-ru .ru-inline,
+.task.show-ru-local .ru-inline {
+    display: inline;
+}
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.pill-btn.ru-on { border-color: var(--teal); background: var(--teal); color: #fff; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.42rem; flex: 1; }
+.task-ru-btn { background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px; padding: 3px 10px; font-size: 0.78rem; font-weight: 800; color: var(--mute); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.task-ru-btn:hover, .task.show-ru-local .task-ru-btn { border-color: var(--teal); background: var(--tealsoft); color: var(--teal); }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.card-emoji { font-size: 1.85rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+.rev-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 9px; border-radius: 12px; background: var(--plumsoft); color: var(--plum); margin-bottom: 6px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14.5px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 14px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; min-width: 155px; }
+.pron .ipa { color: var(--mute); min-width: 125px; font-family: monospace; font-size: 0.92rem; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, NOTES, TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.94rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.03rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.02rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.05rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* BODY CHECK BUILDER CHIPS */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+.chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.preview-box { background: #fff; border: 2px solid var(--plum); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.42rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+textarea { width: 100%; min-height: 100px; resize: vertical; margin-bottom: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* RU HOVER */
+.ru-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ru-hover:hover { background: var(--tealsoft); }
+.ru-hover::after { content: attr(data-ru); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.86rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ru-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .match { grid-template-columns: 1fr; } .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>L03 · A2</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="globalRuBtn" title="Show/hide all Russian translations">🇷🇺 RU: OFF</button>
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 0</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in Lesson 3 saves automatically and syncs live between teacher and student when connected to Firebase.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ New Slope Commands &amp; Body Words</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type live commands or pronunciation tips during speaking..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Gentle Fixes (Imperatives &amp; Don't...)</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: Not lean back -> Don't lean back..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Practice Notes</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Practice reacting to 5 instructor commands out loud in front of a mirror..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything typed in Lesson 3 appears instantly on your student's screen (and vice versa).</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="snowboard-lesson-3">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">WINTER SPORTS PREP · LESSON 03 · A2 SPEAKING</span>
+  <h1>Instructor Commands: Body Position &amp; Balance</h1>
+  <p>Your first hour on the nursery slope: understand and react instantly to bending knees, shifting weight, leaning, and coming to a safe stop.</p>
+  <div class="ru-text" style="max-width:740px; margin:8px auto 0; text-align:left;">🇷🇺 Главные команды инструктора на учебном склоне: колени, перенос веса, корпус, взгляд и безопасное торможение.</div>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🗣️ Speaking Goal</small>Fast-reaction "Instructor Says" speaking drill: hear a command, repeat it, and say what your body does.</div>
+    <div class="goal-chip"><small>🔧 Grammar Bit</small>Imperatives &amp; Don't... (Bend your knees! Shift your weight! Don't lean back!)</div>
+    <div class="goal-chip"><small>🗺️ Mind Map Focus</small>Instructor Commands branch (Knees, Weight, Lean, Look, Slow Down, Stop)</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 03 · Instructor Commands: Body Position &amp; Balance · A2 Winter Sports Prep ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s']/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-US') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.86; speechSynthesis.speak(u); } catch(e) {} }
+
+/* ---------------- GLOBAL & PER-TASK RUSSIAN TOGGLE (HIDDEN BY DEFAULT) ---------------- */
+const globalRuBtn = $('#globalRuBtn');
+globalRuBtn.onclick = () => {
+  const on = document.body.classList.toggle('show-ru');
+  globalRuBtn.classList.toggle('ru-on', on);
+  globalRuBtn.textContent = on ? '🇷🇺 RU: ON' : '🇷🇺 RU: OFF';
+};
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'snow_l3_';
+let fbRef = null;
+const syncElements = new Map();
+
+function saveLocal(key, val) { try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {} }
+function loadLocal(key) { try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; } }
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'snowL3_' + Date.now());
+    fbRef = app.database().ref('lessons/' + cleanRoom);
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+    localStorage.setItem('snow_fb_url', cleanUrl);
+    localStorage.setItem('snow_fb_room_l3', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('snow_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('snow_fb_room_l3') || 'snowboard-lesson-3';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'snowboard-lesson-3';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr, ruInstr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  const head = h('div', 'thead');
+  head.innerHTML = `<span class="num">${icon}</span><h2>${title}</h2>`;
+  const ruBtn = h('button', 'task-ru-btn', '🇷🇺 Перевод');
+  ruBtn.title = 'Show/hide Russian for this task';
+  ruBtn.onclick = () => {
+    const on = s.classList.toggle('show-ru-local');
+    ruBtn.textContent = on ? '🇷🇺 Скрыть' : '🇷🇺 Перевод';
+  };
+  head.appendChild(ruBtn);
+  s.appendChild(head);
+  const p = h('p', 'instr', instr);
+  s.appendChild(p);
+  if(ruInstr) s.appendChild(h('div', 'ru-text', '🇷🇺 ' + ruInstr));
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q');
+    q.innerHTML = `<div class="qt">${it.q}${it.ru ? `<div class="ru-text">🇷🇺 ${it.ru}</div>` : ''}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], ru: x[3], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 MEMORY CHECK: LESSONS 1 & 2 REVIEW ---------------- */
+(() => {
+  const b = task(
+    1, '🧠', 'Memory Check: Lessons 1 & 2 Quick Review',
+    'Before we hit the nursery slope, let\'s check what you remember from Lesson 1 (Rental Shop) & Lesson 2 (Meeting Your Instructor)! Answer the 6 quick checks, then do the 2 spoken flashbacks.',
+    'Перед началом вспомним Урок 1 (прокат) и Урок 2 (знакомство с инструктором): ответьте на 6 быстрых вопросов и проговорите 2 мини-ситуации по памяти.'
+  );
+
+  mcq(b, [
+    { q: 'L1 · Your toes hurt inside the snowboard boots. You say: "These boots are ___."', ru: 'Ботинки жмут в пальцах.', o: ['too tight', 'too loose', 'too much tight'], w: 'Spot on! "too + adjective" -> too tight.' },
+    { q: 'L1 · Your gloves are thin for freezing weather. You say: "My gloves are ___."', ru: 'Перчатки недостаточно тёплые.', o: ['not warm enough', 'not enough warm', 'too warm'], w: 'Yes! "enough" always goes AFTER the adjective.' },
+    { q: 'L1 · What do you call the straps on the board that hold your boots?', ru: 'Как называются крепления на доске?', o: ['bindings', 'goggles', 'ski lockers'], w: 'Bindings (/ˈbaɪndɪŋz/)!' },
+    { q: 'L2 · You have zero experience. Choose the correct sentence:', ru: 'У вас нулевой опыт. Выберите верную фразу:', o: ['I have never tried snowboarding.', 'I haven\'t never tried snowboarding.', 'I never try snowboarding.'], w: 'Clean Present Perfect: I have never tried!' },
+    { q: 'L2 · You want to fasten your boots into the bindings. Which phrasal verb is right?', ru: 'Какой фразовый глагол означает «встегнуться»?', o: ['strap in', 'strap out', 'warm up'], w: 'Strap in = fasten; strap out = unfasten.' },
+    { q: 'L2 · Your instructor demonstrated too fast. What is the best polite request?', ru: 'Инструктор показал слишком быстро. Как вежливо попросить повторить?', o: ['Could you show me slowly?', 'Show me fast!', 'Could you to show me slowly?'], w: 'Natural and polite: Could you show me slowly?' }
+  ], 'mem1_');
+
+  const g = h('div', 'card-grid');
+  g.style.marginTop = '16px';
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="rev-badge">Lesson 1 Flashback · 15 sec</span>
+      <h4>🎿 Rental Desk Recall</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Without looking back: ask to rent a beginner snowboard, boots, a helmet, and a heated ski locker — and swap the boots because they are too tight!</p>
+      <div class="ru-text">🇷🇺 По памяти: попросите сноуборд, ботинки, шлем и шкафчик, а затем попросите ботинки на размер больше, потому что эти жмут.</div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="rev-badge">Lesson 2 Flashback · 15 sec</span>
+      <h4>👋 Instructor Intro Recall</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Without looking back: introduce yourself to your instructor, say you have zero experience, share how you feel, and ask to take it step by step!</p>
+      <div class="ru-text">🇷🇺 По памяти: представьтесь инструктору, скажите про нулевой опыт, поделитесь эмоциями и попросите идти шаг за шагом.</div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t1', 'Teacher Memory-Check Notes', 'Note any L1/L2 words that felt super strong or need one more quick review...');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE: INSTRUCTOR COMMANDS ---------------- */
+(() => {
+  const b = task(
+    2, '🗺️', 'Vocab Skill Tree: 12 Core Instructor Commands',
+    'Twelve commands you will hear nonstop during your first hour on the snow. Tap each node to listen (🔊), read the reaction starter aloud, and unlock it.',
+    '12 команд, которые вы будете слышать постоянно в первый час катания. Нажмите на узел, послушайте (🔊), скажите ответную фразу вслух и откройте его.'
+  );
+  const BR = [
+    { name: 'Legs & Posture', icon: '🧍‍♀️', color: '#1f9d8f', ang: -135, words: [
+      { w: 'bend your knees', ipa: '/bend jʊr niːz/', def: 'Keep your knees softly bent so you stay low, stable, and balanced.', ru: 'согни колени', ex: 'Bend your knees more — you will feel much more stable!', st: 'Okay, I am bending my knees — is this low enough?' },
+      { w: 'keep your back straight', ipa: '/kiːp jʊr bæk streɪt/', def: 'Stand tall with good posture instead of bending forward at the waist.', ru: 'держи спину прямо', ex: 'Bend your knees, but keep your back straight!', st: 'Let me check — am I keeping my back straight?' },
+      { w: 'relax your shoulders', ipa: '/rɪˈlæks jʊr ˈʃəʊldərz/', def: 'Drop your shoulders down and don\'t tense up your upper body.', ru: 'расслабь плечи', ex: 'Take a deep breath and relax your shoulders.', st: 'Oops, I got tense — I will relax my shoulders now.' }
+    ]},
+    { name: 'Weight & Leaning', icon: '⚖️', color: '#ef6f5e', ang: -45, words: [
+      { w: 'shift your weight', ipa: '/ʃɪft jʊr weɪt/', def: 'Move your body weight smoothly from one foot or edge to the other.', ru: 'перенеси вес', ex: 'Shift your weight to your front foot to start gliding.', st: 'Should I shift my weight to my front foot now?' },
+      { w: 'lean forward', ipa: '/liːn ˈfɔːrwərd/', def: 'Move your weight gently toward your front foot or toes.', ru: 'наклонись вперёд', ex: 'Lean forward a little so you stay in control.', st: 'When I lean forward, I feel like I pick up speed!' },
+      { w: 'lean back', ipa: '/liːn bæk/', def: 'Move your weight toward your back foot or heels (often a beginner mistake!).', ru: 'отклонись назад', ex: 'Try not to lean back too much when you get nervous.', st: 'I noticed I always lean back when I feel scared.' }
+    ]},
+    { name: 'Feet & Vision', icon: '👀', color: '#c98a10', ang: 45, words: [
+      { w: 'front foot', ipa: '/frʌnt fʊt/', def: 'The leading foot that steers your snowboard down the slope.', ru: 'передняя нога', ex: 'Put more pressure on your front foot to steer.', st: 'Should I put 60% of my weight on my front foot?' },
+      { w: 'back foot', ipa: '/bæk fʊt/', def: 'The trailing foot behind you that follows and helps you brake.', ru: 'задняя нога', ex: 'Relax your back foot and let the board slide.', st: 'My back foot gets tired quickly — is that normal?' },
+      { w: 'look where you go', ipa: '/lʊk wer juː ɡəʊ/', def: 'Keep your eyes on your direction, not down at your snowboard.', ru: 'смотри туда, куда едешь', ex: 'Don\'t look at your feet — look where you want to go!', st: 'I will look where I want to go instead of looking down.' }
+    ]},
+    { name: 'Speed & Stopping', icon: '🛑', color: '#7a4fa3', ang: 135, words: [
+      { w: 'slow down', ipa: '/sləʊ daʊn/', def: 'Reduce your speed by pressing your heels or turning across the slope.', ru: 'притормози / сбавь скорость', ex: 'Press your heels into the snow to slow down.', st: 'How do I slow down quickly if I go too fast?' },
+      { w: 'come to a stop', ipa: '/kʌm tuː ə stɒp/', def: 'Stop completely on the snow in a calm, controlled way.', ru: 'остановись полностью', ex: 'Great glide! Now come to a stop right next to me.', st: 'Let me practice coming to a stop on my heels.' },
+      { w: 'keep your balance', ipa: '/kiːp jʊr ˈbæləns/', def: 'Stay steady on the board without falling forward or backward.', ru: 'держи равновесие', ex: 'Use your arms gently to keep your balance.', st: 'Bending my knees really helps me keep my balance!' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Instructor commands vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to hear the command, check what it means, and say the reaction aloud.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'COMMANDS';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'READY!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <div class="ru-text">🇷🇺 ${w.ru}</div>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Your Spoken Reaction</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this command');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 94, y: hy - 24, width: 188, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(375, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(205, Math.max(115, w.w.length * 9.2 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION: SILENT LETTERS & STRESS ---------------- */
+(() => {
+  const b = task(
+    3, '🗣️', 'Say It Right: Silent Letters in Slope Commands',
+    'Press 🔊, listen carefully, and click the right sound or stress. Notice all the silent letters in English body & movement words!',
+    'Нажмите 🔊, послушайте и выберите правильный звук или ударение. Обратите внимание на немые буквы!'
+  );
+  const P = [
+    ['knees', '/niːz/', ['silent "k" (/niːz/)', 'pronounced "k" (/kniːz/)'], 0, 'The "k" is completely silent: /niːz/!'],
+    ['weight', '/weɪt/', ['silent "gh" (rhymes with "late")', 'pronounced "g"'], 0, 'Weight sounds exactly like "wait" (/weɪt/).'],
+    ['straight', '/streɪt/', ['silent "gh" (/streɪt/)', 'pronounced "g"'], 0, 'Silent "gh" again: /streɪt/!'],
+    ['shoulders', '/ˈʃəʊldərz/', ['SHOL-ders', 'shol-DERS'], 0, 'Stress on the 1st syllable: SHOL-ders.'],
+    ['forward', '/ˈfɔːrwərd/', ['FOR-ward', 'for-WARD'], 0, 'Stress on the 1st syllable: FOR-ward.'],
+    ['balance', '/ˈbæləns/', ['BAL-ance', 'ba-LANCE'], 0, 'Stress on the 1st syllable: BAL-ance.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 COMMAND TO ACTION MATCH ---------------- */
+(() => {
+  const b = task(
+    4, '🧩', 'Match the Command to What Your Body Does',
+    'Click the instructor\'s command on the left, then match it with what you actually do on the board on the right.',
+    'Нажмите на команду инструктора слева и подберите к ней правильное действие справа.'
+  );
+  const pairs = [
+    ['Bend your knees!', 'Stay slightly low and soft in your legs so you don\'t wobble.'],
+    ['Shift your weight to your front foot!', 'Put more pressure on your leading foot to start gliding.'],
+    ['Look where you want to go!', 'Keep your eyes up on the slope, not down at your boots.'],
+    ['Don\'t lean back!', 'Stop pulling your body toward your back foot when you feel nervous.'],
+    ['Press your heels to come to a stop!', 'Brake gently with your heel side until the board stops moving.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR BIT: IMPERATIVES & DON'T... ---------------- */
+(() => {
+  const b = task(
+    5, '🔧', 'Grammar Bit: Imperatives (Commands) & "Don\'t..."',
+    'Instructors use short, direct <b>Imperatives</b> so you can react fast on the snow! Notice there is NO "you" at the start.',
+    'Инструкторы используют короткие команды в повелительном наклонении (без "you"), чтобы вы успевали быстро реагировать на склоне.'
+  );
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Type</th><th>Structure</th><th>On-the-Slope Commands</th></tr>
+    <tr>
+      <td class="en">DO it (+)</td>
+      <td><b>Base Verb + ...</b></td>
+      <td><b>Bend</b> your knees!<br><b>Shift</b> your weight to your front foot!<br><b>Keep</b> your back straight!</td>
+    </tr>
+    <tr>
+      <td class="en">DON'T do it (-)</td>
+      <td><b>Don't + Base Verb + ...</b></td>
+      <td><b>Don't lean</b> back!<br><b>Don't look</b> down at your board!<br><b>Don't lock</b> your knees!</td>
+    </tr>
+    <tr>
+      <td class="en">Gentle Coaching</td>
+      <td><b>Try to / Try not to + Verb</b></td>
+      <td><b>Try to</b> relax your shoulders.<br><b>Try not to</b> lean back when you speed up.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>Quick Speech Check:</b><br>
+  ❌ <b>Not lean</b> back! → ✅ <b>Don't lean</b> back!<br>
+  ❌ <b>Don't to look</b> down! → ✅ <b>Don't look</b> down! (No "to" after Don't!)<br>
+  <div class="ru-text">🇷🇺 Для запрета всегда используем <b>Don't + глагол</b> (без "to"): Don't lean back! Don't look down!</div>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAP FILL: COMMAND PRECISION ---------------- */
+(() => {
+  const b = task(
+    6, '📝', 'Quick Command Check: Coach Yourself Down the Slope',
+    'Choose the right imperative form, then read all 5 coaching lines aloud like an instructor!',
+    'Выберите правильную форму команды и прочитайте все 5 фраз вслух уверенным голосом инструктора.'
+  );
+  const G = [
+    ['___ your knees softly so you stay balanced!', ['Bend', 'Bending', 'To bend'], 'Bend'],
+    ['___ back when the board starts moving!', ['Don\'t lean', 'Not lean', 'Don\'t to lean'], 'Don\'t lean'],
+    ['___ your weight to your front foot to glide forward.', ['Shift', 'Shifts', 'Shifted'], 'Shift'],
+    ['___ down at your boots — keep your eyes up!', ['Don\'t look', 'No look', 'Not looking'], 'Don\'t look'],
+    ['Great! Now press your heels and ___ to a stop.', ['come', 'coming', 'came'], 'come']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(g[1]).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[2]) { s.className = 'good'; ok('gf'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 7 DIALOGUE STUDY: FIRST HOUR ON THE NURSERY SLOPE ---------------- */
+(() => {
+  const b = task(
+    7, '📖', 'Dialogue Study: First Hour on the Nursery Slope',
+    'Read aloud with your teacher. Hover over the dotted teal phrases for instant Russian hints, then answer the 3 True/False questions.',
+    'Прочитайте диалог вслух с преподавателем. Наведите курсор на выделенные фразы для перевода и ответьте на 3 вопроса.'
+  );
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p><b>Instructor (Alex):</b> Okay, your front foot is strapped in! Let's practice our basic athletic stance. <span class="ru-hover" data-ru="согни колени">Bend your knees</span>, <span class="ru-hover" data-ru="держи спину прямо">keep your back straight</span>, and <span class="ru-hover" data-ru="расслабь плечи">relax your shoulders</span>.</p>
+    <p style="margin-top:8px;"><b>You:</b> Like this? Wait — should I put more weight on my <span class="ru-hover" data-ru="передняя нога">front foot</span> or my back foot?</p>
+    <p style="margin-top:8px;"><b>Instructor:</b> Keep it 50/50 when standing still. Now, to start gliding down this gentle hill, <span class="ru-hover" data-ru="перенеси вес">shift your weight</span> slightly to your front foot — and <span class="ru-hover" data-ru="не отклоняйся назад">don't lean back</span>!</p>
+    <p style="margin-top:8px;"><b>You:</b> Whoa, I am moving! Wait, I am picking up speed — how do I <span class="ru-hover" data-ru="притормозить">slow down</span>?</p>
+    <p style="margin-top:8px;"><b>Instructor:</b> Good! <span class="ru-hover" data-ru="смотри туда, куда едешь">Look where you want to go</span>, press your heels gently into the snow, and <span class="ru-hover" data-ru="остановись полностью">come to a stop</span>!</p>
+    <p style="margin-top:8px;"><b>You:</b> Yes! I stopped without falling! Bending my knees really helped me <span class="ru-hover" data-ru="держать равновесие">keep my balance</span>!</p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['The instructor tells the student to lock her knees and lean far back.', false, 'He says: bend your knees, keep your back straight, and don\'t lean back!', 'Инструктор говорит выпрямить колени и сильно отклониться назад.'],
+    ['To start gliding forward, the student shifts her weight slightly to her front foot.', true, 'Shift weight slightly to the front foot to glide!', 'Чтобы начать скользить вперёд, ученица слегка переносит вес на переднюю ногу.'],
+    ['She slows down and comes to a stop by pressing her heels gently into the snow.', true, 'Pressing the heels into the snow slows the board down smoothly.', 'Она притормаживает и останавливается, мягко надавив пятками в снег.']
+  ], 'r7_');
+})();
+
+/* ---------------- 8 ERROR SPY ---------------- */
+(() => {
+  const b = task(
+    8, '🔍', 'Error Spy: Fix the Command Slips',
+    'Each sentence has ONE mistake. Click the wrong bracketed phrase, then type the fix.',
+    'В каждом предложении есть ОДНА ошибка. Нажмите на неверный фрагмент и введите правильный вариант.'
+  );
+  const E = [
+    ['[Not lean] back when [you] start [moving]!', 0, ['Don\'t lean']],
+    ['Don\'t [to look] down at [your] [snowboard]!', 0, ['look']],
+    ['[Bending] your knees [more] to keep your [balance]!', 0, ['Bend']],
+    ['Keep your [back] [straightly] and relax your [shoulders].', 1, ['straight']],
+    ['Try [not] to [leaning] back on the [slope].', 1, ['lean']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e8_'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 9 INTERACTIVE BODY-CHECK BUILDER ---------------- */
+(() => {
+  const b = task(
+    9, '🧍‍♀️', 'Body-Check Builder: Say What Your Body Is Doing!',
+    'Click the chips to build your on-the-snow self-check! Say the full sentence aloud while actually doing the posture in your chair or standing up.',
+    'Выберите параметры стойки и произнесите всю фразу вслух, проверяя положение своего тела.'
+  );
+  reg(1);
+  const GROUPS = [
+    { label: 'Knees & Back', opts: ['bending my knees and keeping my back straight', 'keeping my knees soft and relaxing my shoulders'] },
+    { label: 'Weight', opts: ['shifting my weight to my front foot', 'keeping my weight 50/50 on both feet', 'not leaning back'] },
+    { label: 'Eyes', opts: ['looking where I want to go', 'not looking down at my board'] },
+    { label: 'Goal Right Now', opts: ['gliding smoothly', 'slowing down gently', 'coming to a full stop'] }
+  ];
+  const chosen = ['bending my knees and keeping my back straight', 'shifting my weight to my front foot', 'looking where I want to go', 'gliding smoothly'];
+  const preview = h('div', 'preview-box');
+
+  function updatePreview() {
+    preview.innerHTML = `🗣️ "Okay, I am <b>${chosen[0]}</b>. I am <b>${chosen[1]}</b>, and I am <b>${chosen[2]}</b> so I can focus on <b>${chosen[3]}</b>!"`;
+  }
+
+  GROUPS.forEach((gr, gi) => {
+    const lbl = h('div', null, `<b>${gr.label}:</b>`);
+    lbl.style.fontSize = '0.9rem'; lbl.style.color = 'var(--plum)';
+    const row = h('div', 'chip-row');
+    gr.opts.forEach(opt => {
+      const ch = h('button', 'chip' + (chosen[gi] === opt ? ' on' : ''), opt);
+      ch.onclick = () => {
+        row.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        chosen[gi] = opt;
+        updatePreview();
+        ok('body9');
+      };
+      row.appendChild(ch);
+    });
+    b.append(lbl, row);
+  });
+
+  updatePreview();
+  b.appendChild(preview);
+  liveNoteBox(b, 'note_t9', 'Quick Posture Note', 'Write any body-part word she wants to remember (hips, ankles, wrists, heels, toes)...');
+})();
+
+/* ---------------- 10 SPEAKING ARENA: 4 NURSERY-SLOPE MOMENTS ---------------- */
+(() => {
+  const b = task(
+    10, '💬', 'Speaking Arena: 4 Real Nursery-Slope Moments',
+    'Talk through each moment aloud for 20–40 seconds. Tell your instructor what is happening and ask for help!',
+    'Проговорите каждую из 4 ситуаций на учебном склоне вслух (20–40 секунд), объясняя, что происходит.'
+  );
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">💨</span>
+      <h4>Picking Up Speed</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You start gliding and suddenly feel like you are going too fast! What do you shout or ask your instructor?</p>
+      <div class="ru-text">🇷🇺 Вы начинаете скользить и чувствуете, что набираете слишком высокую скорость. Что скажете инструктору?</div>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Wait, I am going too fast — how do I slow down?</span>
+        <span class="starter-phrase">• Should I press my heels to come to a stop?</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">😬</span>
+      <h4>Leaning Back by Mistake</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Every time the board moves, you get nervous and lean back onto your back foot. Explain this habit to your instructor!</p>
+      <div class="ru-text">🇷🇺 Каждый раз, когда доска едет, вы невольно отклоняетесь назад. Объясните это инструктору.</div>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• When I get nervous, I always lean back!</span>
+        <span class="starter-phrase">• How can I remember to shift my weight to my front foot?</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">👀</span>
+      <h4>Looking at Your Feet</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Your instructor reminds you: "Don't look down!" Explain why it is hard not to look at your board and what you will try next.</p>
+      <div class="ru-text">🇷🇺 Инструктор напоминает: «Не смотри вниз!». Объясните, почему хочется смотреть на доску, и что вы попробуете сделать.</div>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Sorry, I keep looking down because I want to check...</span>
+        <span class="starter-phrase">• Next time, I will look where I want to go!</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🦵</span>
+      <h4>Tired Legs &amp; Tense Shoulders</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">After 20 minutes of bending your knees, your thighs are burning and your shoulders feel stiff. Tell your instructor!</p>
+      <div class="ru-text">🇷🇺 Через 20 минут ноги устали, а плечи зажаты. Скажите об этом инструктору.</div>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• My legs are getting tired from bending my knees!</span>
+        <span class="starter-phrase">• Let me shake out my legs and relax my shoulders for a minute.</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t10', 'Teacher Live Notes (Speaking Arena)', 'Write great phrases she used + 1–2 gentle fixes...');
+})();
+
+/* ---------------- 11 COMMAND SEQUENCE BUILDER ---------------- */
+(() => {
+  const b = task(
+    11, '🏗️', 'First-Glide Checklist Builder',
+    'Put the 6 coaching steps in the right logical order from standing up to stopping safely.',
+    'Расставьте 6 шагов в правильном порядке — от стойки до безопасной остановки.'
+  );
+  const seq = [
+    'First, bend your knees',
+    'and keep your back straight.',
+    'Next, look where you want to go',
+    'and shift your weight to your front foot.',
+    'Don\'t lean back while you glide!',
+    'Finally, press your heels to come to a stop.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Perfect sequence! Read it aloud once!' : ' Green = right spot.';
+    if(all) ok('ord11');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 12 LIVE ROLE-PLAY CHAT: COACHING ON THE SNOW ---------------- */
+(() => {
+  const b = task(
+    12, '📱', 'Role-Play: Live Coaching on the Beginner Slope',
+    'Act out this short coaching exchange with your teacher, then continue live for 4 more turns as you try a second glide!',
+    'Разыграйте короткий диалог с преподавателем, а затем продолжите его на 4 живые реплики.'
+  );
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Instructor (Teacher)</div>
+        <div>Ready for glide number one? Bend your knees, relax your shoulders, and look straight ahead!</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>Okay! Knees bent, back straight, looking ahead. Should I shift my weight to my front foot now?</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Instructor (Teacher)</div>
+        <div>Yes! Gently forward — don't lean back! Nice! Now press your heels to slow down and come to a stop!</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>I did it! Wait — did I lean back a little at the end?</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 4 More Turns</span>
+      <span class="starter-phrase">• Am I bending my knees enough, or should I go lower?</span>
+      <span class="starter-phrase">• Let me try one more time — I will look where I want to go!</span>
+      <span class="starter-phrase">• That felt much better! How do I keep my balance when it is a little steeper?</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t12', 'Live Coaching Scratchpad', 'Type live commands or feedback during the role-play...');
+})();
+
+/* ---------------- 13 FAST-REACTION "INSTRUCTOR SAYS!" DRILL ---------------- */
+(() => {
+  const b = task(
+    13, '🏃‍♀️', 'Fast-Reaction Drill: "Instructor Says!" (6 Commands)',
+    'Press 🔊 (or listen to your teacher shout the command). React in 5 seconds: <b>1) Repeat the command</b> + <b>2) Say what your body does</b>! Tick each one off when nailed.',
+    'Нажмите 🔊 (или слушайте преподавателя). Реагируйте за 5 секунд: 1) повторите команду, 2) скажите, что делает ваше тело!'
+  );
+  const DRILLS = [
+    { icon: '🦵', cmd: 'Bend your knees!', sayTxt: 'Bend your knees!', starter: 'Got it — bending my knees so I stay low and balanced!' },
+    { icon: '⚖️', cmd: 'Shift your weight to your front foot!', sayTxt: 'Shift your weight to your front foot!', starter: 'Okay, shifting my weight forward onto my front foot!' },
+    { icon: '🚫', cmd: 'Don\'t lean back!', sayTxt: 'Don\'t lean back!', starter: 'Oops, sorry — I won\'t lean back, keeping my weight centered!' },
+    { icon: '👀', cmd: 'Look where you want to go!', sayTxt: 'Look where you want to go!', starter: 'Eyes up! Looking ahead, not down at my board!' },
+    { icon: '🧘‍♀️', cmd: 'Keep your back straight and relax your shoulders!', sayTxt: 'Keep your back straight and relax your shoulders!', starter: 'Standing tall and dropping my shoulders!' },
+    { icon: '🛑', cmd: 'Slow down and come to a stop!', sayTxt: 'Slow down and come to a stop!', starter: 'Pressing my heels gently to slow down and stop!' }
+  ];
+
+  reg(DRILLS.length);
+  const g = h('div', 'card-grid');
+  DRILLS.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--coral)';
+    c.innerHTML = `
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <span class="card-emoji" style="margin:0;">${p.icon}</span>
+        <button class="say" title="Hear command" style="font-size:1.35rem;">🔊</button>
+      </div>
+      <h4 style="margin-top:8px;">"${p.cmd}"</h4>
+      <div class="starter-box"><span class="starter-label">Fast Spoken Reaction</span><span class="starter-phrase">• ${p.starter}</span></div>
+    `;
+    c.querySelector('.say').onclick = () => say(p.sayTxt);
+    const btn = h('button', 'btn alt', 'Nailed It ✔');
+    btn.style.marginTop = '10px';
+    btn.onclick = () => { btn.classList.add('good'); btn.textContent = 'Nailed It ✔'; ok('dr_' + idx); };
+    c.appendChild(btn);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 14 COMMAND ROULETTE & POCKET SELF-REMINDER ---------------- */
+(() => {
+  const b = task(
+    14, '🎤', 'Command Roulette (45s) & Your Personal Slope Checklist',
+    'Spin for a surprise coaching scenario (45 seconds!). Then write a short 4-line "Notes to Myself on the Snow" checklist using at least <b>4</b> target commands.',
+    'Крутите рулетку для 45-секундного задания. Затем напишите короткую шпаргалку для себя на склон (минимум 4 команды).'
+  );
+  const CH = [
+    { q: 'Be the instructor for 30 seconds! Give 4 clear commands (positive + Don\'t...) to a brand-new snowboarder.', s: 'Starter: Okay, first bend your knees! Keep your back straight, and don\'t...' },
+    { q: 'Explain to your friend what 3 things you must remember during your very first glide on the nursery slope.', s: 'Starter: On my first glide, I need to bend my knees, shift my weight, and...' },
+    { q: 'You are sliding a bit too fast and feel nervous. Talk aloud to yourself to stay calm and come to a stop.', s: 'Starter: Okay, relax your shoulders! Don\'t lean back! Look ahead and...' },
+    { q: 'Ask your instructor 3 quick posture questions before you try gliding down the beginner slope.', s: 'Starter: Am I bending my knees enough? Should I shift my weight to...? How do I...?' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for a Slope Coaching Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 45 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 45; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Awesome balance! 🏂👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  const W = ['bend your knees', 'back straight', 'shift your weight', 'front foot', 'don\'t lean back', 'look where', 'slow down', 'come to a stop'];
+  const ta = h('textarea');
+  ta.placeholder = 'My Day-1 Slope Checklist:\n1. Bend your knees and keep your back straight.\n2. Shift your weight to your front foot...';
+  registerSyncField(ta, 'final_slope_checklist');
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target commands used`;
+    if(n >= 4 && wc >= 18) ok('write14');
+  };
+  ta.addEventListener('input', upd2);
+  b.append(ta, wd, cnt);
+  upd2();
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher\'s Final Feedback & Top 3 Wins Today', 'Write 3 commands she reacted to fastest today + 1–2 quick notes for Lesson 4 (Edges, Turns & Beginner Techniques)...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('snow_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('snow_fb_room_l3');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+</body>
+</html>
+'''
+
+output_path = "Lesson_3_A2_Instructor_Commands_Body_Position.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
