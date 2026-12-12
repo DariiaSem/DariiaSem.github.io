@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B2+ Conditionals Mastery — Hard Practice Worksheet</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            paper: '#F8F7F4',
+            ink: '#1C1917',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8F7F4;
+      color: #1C1917;
+    }
+    /* Smooth drawer transition */
+    .drawer-backdrop {
+      transition: opacity 0.25s ease;
+    }
+    .drawer-panel {
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* Inline input styling */
+    .gap-input {
+      min-width: 170px;
+      transition: all 0.15s ease;
+    }
+    @media (max-width: 640px) {
+      .gap-input {
+        min-width: 140px;
+        width: 100%;
+        margin-top: 0.25rem;
+        margin-bottom: 0.25rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold text-sm tracking-tight shadow-sm shrink-0">
+          B2+
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight tracking-tight">
+            Conditionals Mastery
+          </h1>
+          <p class="text-xs text-stone-500 font-medium">
+            0, 1st, 2nd, 3rd &amp; Mixed • Hard Academic Practice
+          </p>
+        </div>
+      </div>
+
+      <!-- Controls & Live Score -->
+      <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+        <!-- Score Pill -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-stone-100 border border-stone-200/80">
+          <span class="text-xs font-semibold uppercase tracking-wider text-stone-500 hidden sm:inline">Score</span>
+          <span id="global-score" class="text-sm font-bold text-slate-900 tabular-nums">0 / 26</span>
+        </div>
+
+        <!-- Grammar Cheat Sheet Button -->
+        <button
+          id="open-cheatsheet-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/70 transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Cheat Sheet</span>
+        </button>
+
+        <!-- Reset All Button -->
+        <button
+          id="reset-all-btn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-600 bg-white hover:bg-stone-100 border border-stone-200 transition-colors cursor-pointer"
+          title="Reset all exercises"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span class="hidden sm:inline">Reset All</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Exercise Navigation Tabs -->
+    <nav aria-label="Exercise sections" class="mb-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5" id="tab-container">
+        <button data-tab="ex1" class="tab-btn text-left p-3.5 rounded-2xl border transition-all cursor-pointer bg-slate-900 text-white border-slate-900 shadow-sm">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider opacity-75">Exercise 1</span>
+            <span id="badge-ex1" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/15 tabular-nums">0/8</span>
+          </div>
+          <div class="text-sm font-semibold leading-snug">Context Gap-Fill</div>
+        </button>
+
+        <button data-tab="ex2" class="tab-btn text-left p-3.5 rounded-2xl border transition-all cursor-pointer bg-white text-slate-700 border-stone-200 hover:border-stone-300">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Exercise 2</span>
+            <span id="badge-ex2" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 tabular-nums">0/6</span>
+          </div>
+          <div class="text-sm font-semibold leading-snug">Alternatives to "If"</div>
+        </button>
+
+        <button data-tab="ex3" class="tab-btn text-left p-3.5 rounded-2xl border transition-all cursor-pointer bg-white text-slate-700 border-stone-200 hover:border-stone-300">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Exercise 3</span>
+            <span id="badge-ex3" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 tabular-nums">0/6</span>
+          </div>
+          <div class="text-sm font-semibold leading-snug">Key Word Transformations</div>
+        </button>
+
+        <button data-tab="ex4" class="tab-btn text-left p-3.5 rounded-2xl border transition-all cursor-pointer bg-white text-slate-700 border-stone-200 hover:border-stone-300">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Exercise 4</span>
+            <span id="badge-ex4" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 tabular-nums">0/6</span>
+          </div>
+          <div class="text-sm font-semibold leading-snug">Spot &amp; Fix the Error</div>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- EXERCISE 1: CONTEXT-DRIVEN GAP-FILL                                 -->
+    <!-- =================================================================== -->
+    <section id="panel-ex1" class="exercise-panel bg-white rounded-3xl border border-stone-200/90 shadow-sm p-5 sm:p-8">
+      <div class="border-b border-stone-100 pb-5 mb-6">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold uppercase tracking-wider">Exercise 1 • Hard</span>
+          <span class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600 text-xs font-semibold">8 Questions</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Context-Driven Gap-Fill</h2>
+        <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+          Complete each sentence using the correct form of the verb(s) in brackets. Watch closely for <strong>mixed time references</strong>, <strong>continuous aspects</strong>, <strong>passive voice</strong>, and <strong>modal nuances</strong>. Both contractions and full forms are accepted.
+        </p>
+      </div>
+
+      <div id="ex1-questions" class="space-y-5"></div>
+
+      <!-- Section Action Bar -->
+      <div class="mt-8 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="checkExercise('ex1')" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+            Check Answers
+          </button>
+          <button type="button" onclick="showAnswers('ex1')" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition-colors cursor-pointer">
+            Show Answers
+          </button>
+          <button type="button" onclick="resetExercise('ex1')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold transition-colors cursor-pointer">
+            Reset
+          </button>
+        </div>
+        <button type="button" onclick="switchTab('ex2')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-900 cursor-pointer">
+          <span>Next: Alternatives to "If"</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- EXERCISE 2: ALTERNATIVES TO "IF" & TRICKY CONNECTORS                -->
+    <!-- =================================================================== -->
+    <section id="panel-ex2" class="exercise-panel hidden bg-white rounded-3xl border border-stone-200/90 shadow-sm p-5 sm:p-8">
+      <div class="border-b border-stone-100 pb-5 mb-6">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-xs font-bold uppercase tracking-wider">Exercise 2 • Hard</span>
+          <span class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600 text-xs font-semibold">6 Questions</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Alternatives to "If" &amp; Tricky Connectors</h2>
+        <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+          Choose the connector that fits both the <strong>meaning</strong> and the <strong>grammatical structure</strong> of each sentence. Pay attention to precautions vs. conditions, noun phrases, and negative logic.
+        </p>
+      </div>
+
+      <div id="ex2-questions" class="space-y-5"></div>
+
+      <!-- Section Action Bar -->
+      <div class="mt-8 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="checkExercise('ex2')" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+            Check Answers
+          </button>
+          <button type="button" onclick="showAnswers('ex2')" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition-colors cursor-pointer">
+            Show Answers
+          </button>
+          <button type="button" onclick="resetExercise('ex2')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold transition-colors cursor-pointer">
+            Reset
+          </button>
+        </div>
+        <button type="button" onclick="switchTab('ex3')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-900 cursor-pointer">
+          <span>Next: Key Word Transformations</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- EXERCISE 3: B2 FIRST (FCE) KEY WORD TRANSFORMATIONS                 -->
+    <!-- =================================================================== -->
+    <section id="panel-ex3" class="exercise-panel hidden bg-white rounded-3xl border border-stone-200/90 shadow-sm p-5 sm:p-8">
+      <div class="border-b border-stone-100 pb-5 mb-6">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-xs font-bold uppercase tracking-wider">Exercise 3 • B2 First (FCE)</span>
+          <span class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600 text-xs font-semibold">6 Questions</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Key Word Transformations</h2>
+        <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+          Complete the second sentence so that it has a similar meaning to the first sentence, using the <strong>bolded key word</strong>. Do not change the word given. You must use between <strong>two and five words</strong>, including the word given.
+        </p>
+      </div>
+
+      <div id="ex3-questions" class="space-y-6"></div>
+
+      <!-- Section Action Bar -->
+      <div class="mt-8 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="checkExercise('ex3')" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+            Check Answers
+          </button>
+          <button type="button" onclick="showAnswers('ex3')" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition-colors cursor-pointer">
+            Show Answers
+          </button>
+          <button type="button" onclick="resetExercise('ex3')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold transition-colors cursor-pointer">
+            Reset
+          </button>
+        </div>
+        <button type="button" onclick="switchTab('ex4')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-900 cursor-pointer">
+          <span>Next: Spot &amp; Fix the Error</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- EXERCISE 4: SPOT & FIX THE SUBTLE ERROR                             -->
+    <!-- =================================================================== -->
+    <section id="panel-ex4" class="exercise-panel hidden bg-white rounded-3xl border border-stone-200/90 shadow-sm p-5 sm:p-8">
+      <div class="border-b border-stone-100 pb-5 mb-6">
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold uppercase tracking-wider">Exercise 4 • Error Analysis</span>
+          <span class="px-2.5 py-1 rounded-lg bg-stone-100 text-stone-600 text-xs font-semibold">6 Questions</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">Spot &amp; Fix the Subtle Error</h2>
+        <p class="text-sm text-stone-600 mt-1.5 leading-relaxed">
+          Each sentence contains one classic B2+ conditional error. Read carefully and select the <strong>only grammatically accurate correction</strong> from the four options below.
+        </p>
+      </div>
+
+      <div id="ex4-questions" class="space-y-6"></div>
+
+      <!-- Section Action Bar -->
+      <div class="mt-8 pt-5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button type="button" onclick="checkExercise('ex4')" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer">
+            Check Answers
+          </button>
+          <button type="button" onclick="showAnswers('ex4')" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-sm font-semibold transition-colors cursor-pointer">
+            Show Answers
+          </button>
+          <button type="button" onclick="resetExercise('ex4')" class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-semibold transition-colors cursor-pointer">
+            Reset
+          </button>
+        </div>
+        <button type="button" onclick="switchTab('ex1')" class="inline-flex items-center gap-1.5 text-sm font-semibold text-stone-600 hover:text-slate-900 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          <span>Back to Exercise 1</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification (replaces alert/confirm) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2.5">
+      <span id="toast-message">All exercises have been reset.</span>
+    </div>
+  </div>
+
+  <!-- Collapsible Grammar Cheat Sheet Drawer -->
+  <div id="cheatsheet-drawer" class="fixed inset-0 z-50 hidden" aria-modal="true" role="dialog">
+    <!-- Backdrop -->
+    <div id="cheatsheet-backdrop" class="drawer-backdrop fixed inset-0 bg-slate-900/40 backdrop-blur-xs opacity-0"></div>
+
+    <!-- Drawer Panel -->
+    <div id="cheatsheet-panel" class="drawer-panel fixed inset-y-0 right-0 w-full max-w-lg bg-white shadow-2xl border-l border-stone-200 transform translate-x-full flex flex-col">
+      <!-- Drawer Header -->
+      <div class="px-6 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/80">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">B2+ Conditionals Cheat Sheet</h2>
+          <p class="text-xs text-stone-500">Quick reference for forms, mixed time, &amp; inversion</p>
+        </div>
+        <button id="close-cheatsheet-btn" type="button" class="p-2 rounded-xl text-stone-500 hover:text-slate-900 hover:bg-stone-200/70 transition-colors cursor-pointer" aria-label="Close cheat sheet">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
+        <!-- Core Conditionals -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">Core Conditionals (0 – 3)</h3>
+
+          <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-slate-900">Zero Conditional</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-stone-200/80 text-stone-700">Facts &amp; Habits</span>
+            </div>
+            <p class="text-xs font-mono text-indigo-700 mb-1">If + Present Simple, Present Simple</p>
+            <p class="text-xs text-stone-600"><em>"If metal is heated, it expands."</em></p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-slate-900">1st Conditional</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">Real Future</span>
+            </div>
+            <p class="text-xs font-mono text-indigo-700 mb-1">If + Present, will / may / might / can + Inf.</p>
+            <p class="text-xs text-stone-600"><em>"If talks stall, they will be calling a strike."</em></p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-slate-900">2nd Conditional</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">Unreal Present/Future</span>
+            </div>
+            <p class="text-xs font-mono text-indigo-700 mb-1">If + Past Simple/Cont., would / could / might + Inf.</p>
+            <p class="text-xs text-stone-600"><em>"If I weren't working tonight, I'd join you."</em></p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200/80">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-slate-900">3rd Conditional</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800">Unreal Past</span>
+            </div>
+            <p class="text-xs font-mono text-indigo-700 mb-1">If + Past Perfect, would / might / could + have + V3</p>
+            <p class="text-xs text-stone-600"><em>"If they had locked it, it wouldn't have been stolen."</em></p>
+          </div>
+        </div>
+
+        <!-- Mixed Conditionals -->
+        <div class="space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">Mixed Conditionals</h3>
+
+          <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/70">
+            <div class="font-bold text-slate-900 mb-1">Past Cause → Present Result</div>
+            <p class="text-xs font-mono text-indigo-700 mb-1">If + Past Perfect (3rd), would + Inf. / be + -ing (2nd)</p>
+            <p class="text-xs text-stone-600"><em>"If he had taken the train, he wouldn't be sitting in traffic now."</em></p>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-indigo-50/60 border border-indigo-200/70">
+            <div class="font-bold text-slate-900 mb-1">Present State → Past Result</div>
+            <p class="text-xs font-mono text-indigo-700 mb-1">If + Past Simple (2nd), would have + V3 (3rd)</p>
+            <p class="text-xs text-stone-600"><em>"If she weren't afraid of flying, she would have gone to Tokyo."</em></p>
+          </div>
+        </div>
+
+        <!-- Alternatives to If -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">Alternatives to "If"</h3>
+          <ul class="space-y-2 text-xs text-stone-700 bg-stone-50 p-4 rounded-2xl border border-stone-200/80">
+            <li><strong class="text-slate-900">Unless:</strong> means "if not". Never add a second negative (<s>unless you don't</s>).</li>
+            <li><strong class="text-slate-900">In case:</strong> precaution for a possible future event (<em>"Take a coat in case it rains"</em>).</li>
+            <li><strong class="text-slate-900">Provided (that) / On condition that:</strong> strict requirement ("only if").</li>
+            <li><strong class="text-slate-900">But for + Noun Phrase:</strong> means "If it weren't for / If it hadn't been for".</li>
+            <li><strong class="text-slate-900">Supposing:</strong> introduces an imaginary scenario (often a question).</li>
+            <li><strong class="text-slate-900">Otherwise:</strong> means "if not" between two clauses (<em>"Hurry; otherwise, we'll miss it"</em>).</li>
+          </ul>
+        </div>
+
+        <!-- Inverted Conditionals -->
+        <div class="space-y-2.5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-stone-400">Inverted Conditionals (Formal / B2+)</h3>
+          <div class="space-y-2 text-xs bg-stone-50 p-4 rounded-2xl border border-stone-200/80">
+            <div>
+              <span class="font-bold text-slate-900">1st:</span>
+              <span class="font-mono text-indigo-700">Should + subject + base verb</span>
+              <div class="text-stone-500 mt-0.5"><em>"Should you need assistance, press zero."</em></div>
+            </div>
+            <div class="pt-1.5 border-t border-stone-200/70">
+              <span class="font-bold text-slate-900">2nd:</span>
+              <span class="font-mono text-indigo-700">Were + subject + to + base verb</span>
+              <div class="text-stone-500 mt-0.5"><em>"Were they to cancel, we'd lose the deposit."</em></div>
+            </div>
+            <div class="pt-1.5 border-t border-stone-200/70">
+              <span class="font-bold text-slate-900">3rd:</span>
+              <span class="font-mono text-indigo-700">Had + subject + past participle</span>
+              <div class="text-stone-500 mt-0.5"><em>"Had I known, I would have warned you."</em> (No contractions in negative: <em>Had I not known</em>)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic -->
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS
+    // =========================================================================
+
+    const EXERCISES = {
+      ex1: [
+        {
+          id: 'ex1-1',
+          before: 'If Marcus had caught the earlier ferry, he',
+          prompt: 'not / sit',
+          after: 'in this freezing terminal right now.',
+          accepted: ["wouldn't be sitting", "would not be sitting"],
+          displayAnswer: "wouldn't be sitting",
+          type: 'Mixed: Past Cause → Present Continuous Result',
+          explanation: 'The if-clause is a past unreal condition (Past Perfect), while "right now" signals an ongoing present result requiring "wouldn\'t be + -ing".'
+        },
+        {
+          id: 'ex1-2',
+          before: 'If the curator had secured the display case properly, the Ming vase',
+          prompt: 'not / damage',
+          after: 'during the tremor.',
+          accepted: ["wouldn't have been damaged", "would not have been damaged"],
+          displayAnswer: "wouldn't have been damaged",
+          type: '3rd Conditional (Passive)',
+          explanation: 'Both clauses refer to a past unreal event, and the vase is the receiver of the action—requiring the passive 3rd conditional: "wouldn\'t have been + past participle".'
+        },
+        {
+          id: 'ex1-3',
+          before: 'If Elena',
+          prompt: 'not / be',
+          after: 'so terrified of public speaking, she would have accepted the keynote invitation last month.',
+          accepted: ["weren't", "were not", "wasn't", "was not"],
+          displayAnswer: "weren't (or wasn't)",
+          type: 'Mixed: Present State → Past Result',
+          explanation: 'Her fear of public speaking is a permanent/present trait (2nd conditional: Past Simple), which caused an unreal past outcome ("would have accepted last month").'
+        },
+        {
+          id: 'ex1-4',
+          before: 'In our lab, if a biological sample',
+          prompt: 'expose',
+          after: 'to temperatures above 80°C, the enzymes automatically denature.',
+          accepted: ["is exposed"],
+          displayAnswer: "is exposed",
+          type: 'Zero Conditional (Passive)',
+          explanation: 'This describes a scientific fact/general truth ("automatically denature" = Present Simple). The sample receives the action, so we need Present Simple Passive: "is exposed".'
+        },
+        {
+          id: 'ex1-5',
+          before: 'If the negotiations',
+          prompt: 'drag',
+          after: 'on past midnight, the union representatives will be calling a strike by morning.',
+          accepted: ["drag", "should drag"],
+          displayAnswer: "drag",
+          type: '1st Conditional (Future Continuous Result)',
+          explanation: 'A real future possibility uses Present Simple in the if-clause ("drag"), even when the main clause uses Future Continuous ("will be calling").'
+        },
+        {
+          id: 'ex1-6',
+          before: 'I’d gladly lend you my car this weekend if I',
+          prompt: 'not / drive',
+          after: 'up to Edinburgh to visit my parents.',
+          accepted: ["weren't driving", "were not driving", "wasn't driving", "was not driving"],
+          displayAnswer: "weren't driving",
+          type: '2nd Conditional (Past Continuous)',
+          explanation: 'To describe a fixed arrangement or action in progress that prevents an unreal present/future scenario, use Past Continuous ("weren\'t driving") in the if-clause.'
+        },
+        {
+          id: 'ex1-7',
+          before: 'If she hadn’t been wearing her seatbelt when the truck swerved, she',
+          prompt: 'might / not / survive',
+          after: 'the collision.',
+          accepted: ["might not have survived"],
+          displayAnswer: "might not have survived",
+          type: '3rd Conditional (Modal + Past Perfect Continuous)',
+          explanation: 'We can use "might" instead of "would" in 3rd conditionals to express past possibility rather than certainty: "might not have + past participle".'
+        },
+        {
+          id: 'ex1-8',
+          before: 'We wouldn’t be facing such severe budget cuts today if the previous board',
+          prompt: 'not / ignore',
+          after: 'the auditors’ warnings.',
+          accepted: ["hadn't ignored", "had not ignored"],
+          displayAnswer: "hadn't ignored",
+          type: 'Mixed: Past Cause → Present Result',
+          explanation: 'The main clause describes a present consequence ("wouldn\'t be facing today"), while the if-clause refers to a past mistake by the previous board (Past Perfect).'
+        }
+      ],
+
+      ex2: [
+        {
+          id: 'ex2-1',
+          sentence: '__________ the paramedics’ rapid response, the cyclist would never have survived the crash.',
+          options: ['Unless', 'But for', 'Provided that', 'In case'],
+          correct: 'But for',
+          type: 'Alternative to 3rd Conditional ("But for")',
+          explanation: '"But for" is followed directly by a noun phrase ("the paramedics\' rapid response") and means "If it hadn\'t been for". The other connectors require a full clause.'
+        },
+        {
+          id: 'ex2-2',
+          sentence: 'I’ll transfer the backup files to an external drive __________ the server crashes during tonight’s update.',
+          options: ['unless', 'provided that', 'in case', 'otherwise'],
+          correct: 'in case',
+          type: 'Precaution ("In case")',
+          explanation: '"In case" expresses a precaution taken BEFORE a possible event happens. You transfer the files now as a safeguard, regardless of whether the server actually crashes.'
+        },
+        {
+          id: 'ex2-3',
+          sentence: 'The museum will not release the medieval manuscript __________ the university guarantees climate-controlled transport.',
+          options: ['unless', 'in case', 'supposing', 'but for'],
+          correct: 'unless',
+          type: 'Negative Condition ("Unless")',
+          explanation: '"Unless" means "except if / if not". The museum will refuse to release it if the university does NOT provide the guarantee.'
+        },
+        {
+          id: 'ex2-4',
+          sentence: 'You’d better submit the ethics clearance by Friday; __________, your research grant will be suspended.',
+          options: ['provided that', 'unless', 'otherwise', 'supposing'],
+          correct: 'otherwise',
+          type: 'Implied Conditional ("Otherwise")',
+          explanation: '"Otherwise" links two independent clauses (often after a semicolon) and means "if you don\'t do the thing just mentioned".'
+        },
+        {
+          id: 'ex2-5',
+          sentence: 'The landlord agreed to let us keep the dog __________ we paid an additional cleaning deposit.',
+          options: ['on condition that', 'but for', 'otherwise', 'in case'],
+          correct: 'on condition that',
+          type: 'Strict Stipulation ("On condition that")',
+          explanation: '"On condition that" introduces a strict requirement ("only if") that must be met for the agreement to stand.'
+        },
+        {
+          id: 'ex2-6',
+          sentence: '__________ the flights were cancelled due to volcanic ash, how would we get back in time for the wedding?',
+          options: ['Unless', 'Supposing', 'Otherwise', 'But for'],
+          correct: 'Supposing',
+          type: 'Hypothetical Scenario ("Supposing")',
+          explanation: '"Supposing" (or "Suppose") is commonly used to introduce an imaginary 2nd conditional scenario, especially when followed by a question.'
+        }
+      ],
+
+      ex3: [
+        {
+          id: 'ex3-1',
+          original: 'If I had realized how steep the trail was, I would have brought hiking poles.',
+          keyword: 'HAD',
+          before: '',
+          after: 'how steep the trail was, I would have brought hiking poles.',
+          accepted: ['had i realized', 'had i realised'],
+          displayAnswer: 'Had I realized',
+          type: '3rd Conditional + Inversion',
+          explanation: 'In formal 3rd conditional inversion, omit "if" and invert "had" and the subject: "Had I realized..." (3 words).'
+        },
+        {
+          id: 'ex3-2',
+          original: 'Without her mentor’s encouragement, Maya would have quit the academy.',
+          keyword: 'BEEN',
+          before: '',
+          after: 'her mentor’s encouragement, Maya would have quit the academy.',
+          accepted: [
+            "if it hadn't been for",
+            "had it not been for"
+          ],
+          displayAnswer: "If it hadn't been for / Had it not been for",
+          type: '3rd Conditional Fixed Phrase',
+          explanation: 'Both "If it hadn\'t been for" (5 words) and the inverted "Had it not been for" (5 words) replace "Without" in a past unreal context.'
+        },
+        {
+          id: 'ex3-3',
+          original: 'If you happen to see Daniel at the conference, please give him my regards.',
+          keyword: 'SHOULD',
+          before: '',
+          after: 'Daniel at the conference, please give him my regards.',
+          accepted: ['should you happen to see', 'should you see'],
+          displayAnswer: 'Should you (happen to) see',
+          type: '1st Conditional + Inversion',
+          explanation: 'Formal 1st conditional inversion replaces "If you..." with "Should you + base verb": "Should you happen to see" (5 words) or "Should you see" (3 words).'
+        },
+        {
+          id: 'ex3-4',
+          original: 'If the committee rejected the proposal, we would have to start from scratch.',
+          keyword: 'WERE',
+          before: '',
+          after: 'the proposal, we would have to start from scratch.',
+          accepted: ['were the committee to reject'],
+          displayAnswer: 'Were the committee to reject',
+          type: '2nd Conditional + Inversion',
+          explanation: 'To invert a 2nd conditional with an action verb, use "Were + subject + to + infinitive": "Were the committee to reject" (5 words).'
+        },
+        {
+          id: 'ex3-5',
+          original: 'We won’t be able to launch the app on time if the developers don’t fix the bug tonight.',
+          keyword: 'UNLESS',
+          before: 'We won’t be able to launch the app on time',
+          after: 'the bug tonight.',
+          accepted: ['unless the developers fix'],
+          displayAnswer: 'unless the developers fix',
+          type: '1st Conditional ("Unless" Trap)',
+          explanation: 'Because "unless" already carries a negative meaning ("if not"), remove "don\'t" and use the affirmative verb: "unless the developers fix" (4 words).'
+        },
+        {
+          id: 'ex3-6',
+          original: 'He didn’t renew his passport last month, so he can’t travel to Japan with us tomorrow.',
+          keyword: 'ABLE',
+          before: 'If he had renewed his passport last month, he',
+          after: 'to Japan with us tomorrow.',
+          accepted: ['would be able to travel'],
+          displayAnswer: 'would be able to travel',
+          type: 'Mixed: Past Cause → Present/Future Result',
+          explanation: 'A past action (renewing the passport) affects a future ability ("tomorrow"), requiring the mixed conditional result: "would be able to travel" (5 words).'
+        }
+      ],
+
+      ex4: [
+        {
+          id: 'ex4-1',
+          sentence: 'If the train <span class="underline decoration-rose-400 decoration-wavy underline-offset-4 font-medium">would arrive</span> on time, we wouldn’t have to rush to the theatre.',
+          options: [
+            'Change "would arrive" to "arrived"',
+            'Change "would arrive" to "had arrived"',
+            'Change "wouldn’t have to" to "won’t have to"',
+            'Change "would arrive" to "will arrive"'
+          ],
+          correct: 0,
+          type: '2nd Conditional (No "would" in If-Clause)',
+          explanation: 'Standard 2nd conditionals never use "would" in the if-clause. Use Past Simple ("arrived") to match the present unreal result ("wouldn\'t have to").'
+        },
+        {
+          id: 'ex4-2',
+          sentence: 'You won’t pass the driving test <span class="underline decoration-rose-400 decoration-wavy underline-offset-4 font-medium">unless you don’t practice</span> parallel parking.',
+          options: [
+            'Change "won’t pass" to "wouldn’t pass"',
+            'Change "unless you don’t practice" to "unless you practice"',
+            'Change "unless you don’t practice" to "if you practice"',
+            'Change "unless" to "in case"'
+          ],
+          correct: 1,
+          type: 'Double Negative with "Unless"',
+          explanation: '"Unless" already means "if not". Saying "unless you don\'t practice" creates a double negative meaning "if you DO practice". Use "unless you practice".'
+        },
+        {
+          id: 'ex4-3',
+          sentence: 'If I <span class="underline decoration-rose-400 decoration-wavy underline-offset-4 font-medium">would have studied</span> medicine instead of law, I would be a doctor now.',
+          options: [
+            'Change "would be" to "would have been"',
+            'Change "would have studied" to "studied"',
+            'Change "would have studied" to "had studied"',
+            'Change "If I would have" to "Were I to have"'
+          ],
+          correct: 2,
+          type: 'Mixed: Past Cause → Present Result',
+          explanation: 'Never use "would have" in the if-clause. For an unreal past cause with a present result ("now"), use Past Perfect: "If I had studied...".'
+        },
+        {
+          id: 'ex4-4',
+          sentence: 'The airline will issue a full refund <span class="underline decoration-rose-400 decoration-wavy underline-offset-4 font-medium">in case</span> your flight is delayed by more than four hours.',
+          options: [
+            'Change "in case" to "unless"',
+            'Change "will issue" to "would issue"',
+            'Change "in case" to "if"',
+            'Change "is delayed" to "will be delayed"'
+          ],
+          correct: 2,
+          type: '"In case" vs. "If" Confusion',
+          explanation: '"In case" is for precautions taken beforehand. Here, the refund only happens AFTER the delay occurs—which is a direct condition requiring "if".'
+        },
+        {
+          id: 'ex4-5',
+          sentence: 'Had she <span class="underline decoration-rose-400 decoration-wavy underline-offset-4 font-medium">know</span> about the roadworks, she would have taken the bypass.',
+          options: [
+            'Change "Had she know" to "Did she know"',
+            'Change "know" to "known"',
+            'Change "would have taken" to "would take"',
+            'Change "Had she know" to "Had she knew"'
+          ],
+          correct: 1,
+          type: '3rd Conditional Inversion (Past Participle)',
+          explanation: 'Inverted 3rd conditionals follow the pattern "Had + subject + past participle (V3)". The past participle of "know" is "known".'
+        },
+        {
+          id: 'ex4-6',
+          sentence: 'If it <span class="underline decoration-rose-400 decoration-wavy underline-offset-4 font-medium">wasn’t for</span> the goalkeeper’s brilliant save in the 89th minute, we would have lost the final.',
+          options: [
+            'Change "would have lost" to "would lose"',
+            'Change "wasn’t for" to "weren’t for"',
+            'Change "wasn’t for" to "hadn’t been for"',
+            'Change "If it wasn’t for" to "Unless it was for"'
+          ],
+          correct: 2,
+          type: '3rd Conditional ("If it hadn\'t been for")',
+          explanation: '"If it wasn\'t/weren\'t for" is for present situations. Because the save happened in a specific past match ("89th minute", "would have lost"), we must use "hadn\'t been for".'
+        }
+      ]
+    };
+
+    // Track per-section scores
+    const sectionScores = {
+      ex1: 0,
+      ex2: 0,
+      ex3: 0,
+      ex4: 0
+    };
+
+    const sectionTotals = {
+      ex1: EXERCISES.ex1.length,
+      ex2: EXERCISES.ex2.length,
+      ex3: EXERCISES.ex3.length,
+      ex4: EXERCISES.ex4.length
+    };
+
+    // =========================================================================
+    // NORMALIZATION HELPER
+    // =========================================================================
+    function normalizeText(str) {
+      return str
+        .replace(/[\u2018\u2019\u201A\u201B]/g, "'") // curly single quotes -> straight
+        .replace(/[\u201C\u201D]/g, '"')
+        .replace(/[.,!?;:]+$/g, '') // strip trailing punctuation
+        .trim()
+        .replace(/\s+/g, ' ') // collapse multiple spaces
+        .toLowerCase();
+    }
+
+    // =========================================================================
+    // RENDER EXERCISES
+    // =========================================================================
+    function renderAllExercises() {
+      renderEx1();
+      renderEx2();
+      renderEx3();
+      renderEx4();
+    }
+
+    function renderEx1() {
+      const container = document.getElementById('ex1-questions');
+      container.innerHTML = EXERCISES.ex1.map((q, idx) => `
+        <div id="card-${q.id}" class="p-4 sm:p-5 rounded-2xl border border-stone-200/80 bg-stone-50/40 transition-colors">
+          <div class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-stone-200/80 text-stone-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="flex-1 text-sm sm:text-base text-slate-800 leading-relaxed">
+              <span>${q.before}</span>
+              <input
+                type="text"
+                id="input-${q.id}"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="(${q.prompt})"
+                class="gap-input mx-1 px-3 py-1 rounded-xl border border-stone-300 bg-white text-slate-900 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+              />
+              <span>${q.after}</span>
+              <div id="fb-${q.id}" class="hidden mt-3 text-xs sm:text-sm rounded-xl p-3"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderEx2() {
+      const container = document.getElementById('ex2-questions');
+      container.innerHTML = EXERCISES.ex2.map((q, idx) => `
+        <div id="card-${q.id}" class="p-4 sm:p-5 rounded-2xl border border-stone-200/80 bg-stone-50/40 transition-colors">
+          <div class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-stone-200/80 text-stone-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="flex-1">
+              <p class="text-sm sm:text-base text-slate-800 leading-relaxed mb-3.5">${q.sentence}</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                ${q.options.map(opt => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="${q.id}" value="${opt}" class="peer sr-only" />
+                    <div class="px-3 py-2.5 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm font-medium text-slate-700 text-center transition-all peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-800 hover:border-stone-300">
+                      ${opt}
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+              <div id="fb-${q.id}" class="hidden mt-3.5 text-xs sm:text-sm rounded-xl p-3"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderEx3() {
+      const container = document.getElementById('ex3-questions');
+      container.innerHTML = EXERCISES.ex3.map((q, idx) => `
+        <div id="card-${q.id}" class="p-4 sm:p-5 rounded-2xl border border-stone-200/80 bg-stone-50/40 transition-colors">
+          <div class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-stone-200/80 text-stone-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="flex-1 space-y-2.5">
+              <p class="text-sm sm:text-base text-slate-800 font-medium">${q.original}</p>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Key Word:</span>
+                <span class="px-2.5 py-0.5 rounded-md bg-slate-900 text-white text-xs font-bold tracking-wider">${q.keyword}</span>
+              </div>
+              <div class="text-sm sm:text-base text-slate-800 leading-relaxed pt-1">
+                ${q.before ? `<span>${q.before}</span>` : ''}
+                <input
+                  type="text"
+                  id="input-${q.id}"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="2–5 words..."
+                  class="gap-input mx-1 px-3 py-1.5 rounded-xl border border-stone-300 bg-white text-slate-900 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
+                />
+                <span>${q.after}</span>
+              </div>
+              <div id="fb-${q.id}" class="hidden mt-2 text-xs sm:text-sm rounded-xl p-3"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderEx4() {
+      const container = document.getElementById('ex4-questions');
+      container.innerHTML = EXERCISES.ex4.map((q, idx) => `
+        <div id="card-${q.id}" class="p-4 sm:p-5 rounded-2xl border border-stone-200/80 bg-stone-50/40 transition-colors">
+          <div class="flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-stone-200/80 text-stone-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
+            <div class="flex-1">
+              <p class="text-sm sm:text-base text-slate-900 leading-relaxed mb-3.5">${q.sentence}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${q.options.map((opt, optIdx) => `
+                  <label class="cursor-pointer">
+                    <input type="radio" name="${q.id}" value="${optIdx}" class="peer sr-only" />
+                    <div class="px-3.5 py-2.5 rounded-xl border border-stone-200 bg-white text-xs sm:text-sm font-medium text-slate-700 transition-all peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-800 hover:border-stone-300 flex items-center gap-2.5">
+                      <span class="w-5 h-5 rounded-full border border-stone-300 text-[11px] font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + optIdx)}</span>
+                      <span>${opt}</span>
+                    </div>
+                  </label>
+                `).join('')}
+              </div>
+              <div id="fb-${q.id}" class="hidden mt-3.5 text-xs sm:text-sm rounded-xl p-3"></div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // CHECKING, SHOWING & RESETTING LOGIC
+    // =========================================================================
+    function renderFeedback(id, isCorrect, typeLabel, explanation, correctAnswerText = '') {
+      const fb = document.getElementById(`fb-${id}`);
+      const card = document.getElementById(`card-${id}`);
+
+      fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-200', 'bg-rose-50', 'text-rose-900', 'border-rose-200');
+      card.classList.remove('border-emerald-300', 'bg-emerald-50/20', 'border-rose-300', 'bg-rose-50/20', 'border-stone-200/80', 'bg-stone-50/40');
+
+      if (isCorrect) {
+        fb.classList.add('bg-emerald-50', 'text-emerald-900', 'border', 'border-emerald-200');
+        card.classList.add('border-emerald-300', 'bg-emerald-50/20');
+      } else {
+        fb.classList.add('bg-rose-50', 'text-rose-900', 'border', 'border-rose-200');
+        card.classList.add('border-rose-300', 'bg-rose-50/20');
+      }
+
+      fb.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2 mb-1">
+          <span class="font-bold ${isCorrect ? 'text-emerald-700' : 'text-rose-700'}">
+            ${isCorrect ? '✓ Correct' : '✕ Incorrect'}
+          </span>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+            ${typeLabel}
+          </span>
+        </div>
+        ${!isCorrect && correctAnswerText ? `<div class="mb-1 font-medium text-slate-900">Expected: <span class="font-bold text-emerald-700">${correctAnswerText}</span></div>` : ''}
+        <p class="text-stone-700 leading-relaxed">${explanation}</p>
+      `;
+    }
+
+    function checkExercise(exKey) {
+      let correctCount = 0;
+
+      if (exKey === 'ex1' || exKey === 'ex3') {
+        EXERCISES[exKey].forEach(q => {
+          const input = document.getElementById(`input-${q.id}`);
+          const userVal = normalizeText(input.value);
+          const isCorrect = q.accepted.some(ans => normalizeText(ans) === userVal);
+
+          input.classList.remove('border-stone-300', 'border-emerald-500', 'bg-emerald-50/50', 'border-rose-400', 'bg-rose-50/50');
+          if (isCorrect) {
+            correctCount++;
+            input.classList.add('border-emerald-500', 'bg-emerald-50/50');
+          } else {
+            input.classList.add('border-rose-400', 'bg-rose-50/50');
+          }
+
+          renderFeedback(q.id, isCorrect, q.type, q.explanation, q.displayAnswer);
+        });
+      } else if (exKey === 'ex2') {
+        EXERCISES.ex2.forEach(q => {
+          const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+          const isCorrect = selected && selected.value === q.correct;
+          if (isCorrect) correctCount++;
+          renderFeedback(q.id, Boolean(isCorrect), q.type, q.explanation, q.correct);
+        });
+      } else if (exKey === 'ex4') {
+        EXERCISES.ex4.forEach(q => {
+          const selected = document.querySelector(`input[name="${q.id}"]:checked`);
+          const isCorrect = selected && Number(selected.value) === q.correct;
+          if (isCorrect) correctCount++;
+          const correctText = `${String.fromCharCode(65 + q.correct)}) ${q.options[q.correct]}`;
+          renderFeedback(q.id, Boolean(isCorrect), q.type, q.explanation, correctText);
+        });
+      }
+
+      sectionScores[exKey] = correctCount;
+      updateScoresUI();
+    }
+
+    function showAnswers(exKey) {
+      if (exKey === 'ex1' || exKey === 'ex3') {
+        EXERCISES[exKey].forEach(q => {
+          const input = document.getElementById(`input-${q.id}`);
+          input.value = q.accepted[0];
+        });
+      } else if (exKey === 'ex2') {
+        EXERCISES.ex2.forEach(q => {
+          const radio = document.querySelector(`input[name="${q.id}"][value="${q.correct}"]`);
+          if (radio) radio.checked = true;
+        });
+      } else if (exKey === 'ex4') {
+        EXERCISES.ex4.forEach(q => {
+          const radio = document.querySelector(`input[name="${q.id}"][value="${q.correct}"]`);
+          if (radio) radio.checked = true;
+        });
+      }
+      checkExercise(exKey);
+    }
+
+    function resetExercise(exKey) {
+      EXERCISES[exKey].forEach(q => {
+        const fb = document.getElementById(`fb-${q.id}`);
+        const card = document.getElementById(`card-${q.id}`);
+
+        if (fb) {
+          fb.classList.add('hidden');
+          fb.innerHTML = '';
+        }
+        if (card) {
+          card.classList.remove('border-emerald-300', 'bg-emerald-50/20', 'border-rose-300', 'bg-rose-50/20');
+          card.classList.add('border-stone-200/80', 'bg-stone-50/40');
+        }
+
+        if (exKey === 'ex1' || exKey === 'ex3') {
+          const input = document.getElementById(`input-${q.id}`);
+          if (input) {
+            input.value = '';
+            input.classList.remove('border-emerald-500', 'bg-emerald-50/50', 'border-rose-400', 'bg-rose-50/50');
+            input.classList.add('border-stone-300');
+          }
+        } else {
+          document.querySelectorAll(`input[name="${q.id}"]`).forEach(r => {
+            r.checked = false;
+          });
+        }
+      });
+
+      sectionScores[exKey] = 0;
+      updateScoresUI();
+    }
+
+    function updateScoresUI() {
+      let totalCorrect = 0;
+      let totalQuestions = 0;
+
+      ['ex1', 'ex2', 'ex3', 'ex4'].forEach(key => {
+        totalCorrect += sectionScores[key];
+        totalQuestions += sectionTotals[key];
+        const badge = document.getElementById(`badge-${key}`);
+        if (badge) {
+          badge.textContent = `${sectionScores[key]}/${sectionTotals[key]}`;
+        }
+      });
+
+      document.getElementById('global-score').textContent = `${totalCorrect} / ${totalQuestions}`;
+    }
+
+    // =========================================================================
+    // TAB NAVIGATION
+    // =========================================================================
+    function switchTab(tabKey) {
+      // Update panels
+      document.querySelectorAll('.exercise-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      document.getElementById(`panel-${tabKey}`).classList.remove('hidden');
+
+      // Update tab buttons
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isTarget = btn.dataset.tab === tabKey;
+        const label = btn.querySelector('span:first-child');
+        const badge = btn.querySelector('span:last-child');
+
+        if (isTarget) {
+          btn.classList.remove('bg-white', 'text-slate-700', 'border-stone-200', 'hover:border-stone-300');
+          btn.classList.add('bg-slate-900', 'text-white', 'border-slate-900', 'shadow-sm');
+          label.classList.remove('text-stone-400');
+          label.classList.add('opacity-75');
+          badge.classList.remove('bg-stone-100', 'text-stone-600');
+          badge.classList.add('bg-white/15', 'text-white');
+        } else {
+          btn.classList.remove('bg-slate-900', 'text-white', 'border-slate-900', 'shadow-sm');
+          btn.classList.add('bg-white', 'text-slate-700', 'border-stone-200', 'hover:border-stone-300');
+          label.classList.remove('opacity-75');
+          label.classList.add('text-stone-400');
+          badge.classList.remove('bg-white/15', 'text-white');
+          badge.classList.add('bg-stone-100', 'text-stone-600');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // CHEAT SHEET DRAWER & TOAST
+    // =========================================================================
+    const drawer = document.getElementById('cheatsheet-drawer');
+    const backdrop = document.getElementById('cheatsheet-backdrop');
+    const panel = document.getElementById('cheatsheet-panel');
+
+    function openDrawer() {
+      drawer.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        backdrop.classList.remove('opacity-0');
+        panel.classList.remove('translate-x-full');
+      });
+    }
+
+    function closeDrawer() {
+      backdrop.classList.add('opacity-0');
+      panel.classList.add('translate-x-full');
+      setTimeout(() => {
+        drawer.classList.add('hidden');
+      }, 280);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderAllExercises();
+
+      // Tab click listeners
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Cheat sheet listeners
+      document.getElementById('open-cheatsheet-btn').addEventListener('click', openDrawer);
+      document.getElementById('close-cheatsheet-btn').addEventListener('click', closeDrawer);
+      backdrop.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !drawer.classList.contains('hidden')) {
+          closeDrawer();
+        }
+      });
+
+      // Reset all button
+      document.getElementById('reset-all-btn').addEventListener('click', () => {
+        ['ex1', 'ex2', 'ex3', 'ex4'].forEach(resetExercise);
+        showToast('All 4 exercises have been reset.');
+      });
+    });
+  </script>
+</body>
+</html>
