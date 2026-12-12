@@ -1,0 +1,800 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 34: C1 | Keys in Hand: Life After Closing</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); }
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; }
+
+.hero { max-width: 960px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.1rem; max-width: 720px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 60px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.05rem; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card-emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 16px; }
+.hub:hover rect { stroke-width: 3; fill: #fff; }
+.hub.done:hover rect { fill: var(--c); }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 15px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 20px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.7rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ua { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.05rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.25rem; min-width: 155px; }
+.pron .ipa { color: var(--mute); min-width: 145px; font-family: monospace; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL & TOOLKIT */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.03rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.05rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.03rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.1rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 1rem; font-weight: 600; position: relative; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.75rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--coral); }
+td.def { color: var(--mute); }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.98rem; }
+textarea { width: 100%; min-height: 120px; resize: vertical; margin-bottom: 8px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* UA HOVER */
+.ua-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ua-hover:hover { background: var(--tealsoft); }
+.ua-hover::after { content: attr(data-ua); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ua-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 600px) { .match { grid-template-columns: 1fr; } .node text { font-size: 17px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+<div class="bar"><b>L34 · C1</b><div id="nav"></div><div class="score">⭐ <span id="score">0 / 0</span></div></div>
+
+<div class="hero">
+  <span class="tag">REAL ESTATE &amp; LIFE · LESSON 34 · C1</span>
+  <h1>Keys in Hand: Life After Closing</h1>
+  <p>Buying the house is only half the story. Learn what every new homeowner must check, delegate, and budget for after moving in. Master <i>Advanced Causatives</i> and <i>Past Modals of Advice &amp; Deduction</i>.</p>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 34 · Keys in Hand: Life After Closing · C1 Practical English ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 WARM-UP ---------------- */
+(() => {
+  const b = task(1, '🔑', 'Warm-Up: The First 48 Hours', 'Discuss these opening prompts aloud. Use the starting phrases to anchor your response.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🚪</span>
+      <h4>Day-One Priorities</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You have just signed the deed and unlocked the front door of your new home. Before unpacking a single box, what are the top three practical things you should check or arrange?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• The very first thing I would have done is...</span>
+        <span class="starter-phrase">• Before moving furniture in, a new owner ought to...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🏚️</span>
+      <h4>Hidden Surprises</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Many first-time buyers are shocked by unexpected repairs in their first year. Why do people underestimate the true cost of owning a property?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• First-time buyers often assume the previous owners must have...</span>
+        <span class="starter-phrase">• Rather than rushing into cosmetic renovations, they should have...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+
+  mcq(b, [
+    { q: 'Financial advisors commonly recommend setting aside roughly 1% to 2% of a home\'s value every year for...', o: ['preventive maintenance and unexpected repairs', 'redecorating the living room', 'paying the real estate agent again'] },
+    { q: 'Finding the main water shut-off valve and electrical breaker box on day one is crucial because...', o: ['you must act fast to stop a burst pipe or electrical fault from causing major damage', 'the utility company fines you if you do not label them within 24 hours', 'it immediately lowers your mortgage interest rate'] }
+  ], 'q1_');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocab Skill Tree', 'Twelve C1 words, four branches. <b>Tap a node</b> to inspect it, listen, say the starter aloud, then <b>unlock</b> it. Dashed outline = locked. Unlock the whole tree to level up!');
+  const BR = [
+    { name: 'Legal & Finance', icon: '📜', color: '#1f9d8f', ang: -135, words: [
+      { w: 'escrow', ipa: '/ˈeskrəʊ/', def: 'A neutral account held by a third party to manage closing funds, property taxes, or insurance.', ua: 'ескроу-рахунок (умовне депонування)', ex: 'Part of our monthly mortgage payment goes straight into escrow to cover annual property taxes.', st: 'When buying a home, having funds held in escrow protects you because...' },
+      { w: 'encumbrance', ipa: '/ɪnˈkʌmbrəns/', def: 'A legal claim, debt, or restriction attached to a property that can affect ownership or resale.', ua: 'обтяження (застава, права третіх осіб)', ex: 'The title search confirmed there was no unpaid tax encumbrance on the house.', st: 'Before closing, you ought to verify there is no hidden encumbrance such as...' },
+      { w: 'equity', ipa: '/ˈekwəti/', def: 'The portion of a property\'s market value that the owner actually owns outright, minus any mortgage.', ua: 'власний капітал у нерухомості', ex: 'Over five years of steady repayments and smart upgrades, they built substantial equity.', st: 'One practical way to build home equity faster is to...' }
+    ]},
+    { name: 'Systems & Safety', icon: '🔧', color: '#ef6f5e', ang: -45, words: [
+      { w: 'remediation', ipa: '/rɪˌmiːdiˈeɪʃən/', def: 'The professional process of fixing or removing an environmental hazard like mould, radon, or damp.', ua: 'ліквідація дефектів / санація (плісняви тощо)', ex: 'After spotting black mould behind the drywall, they had to schedule professional remediation.', st: 'If you discover dampness in the basement, delaying remediation could...' },
+      { w: 'substandard', ipa: '/ˌsʌbˈstændəd/', def: 'Below the legally required quality or safety code; poorly executed.', ua: 'неякісний, нижчий за стандарти', ex: 'The inspector warned that the previous owner\'s DIY plumbing was clearly substandard.', st: 'You can usually spot substandard renovation work when...' },
+      { w: 'rewiring', ipa: '/ˌriːˈwaɪərɪŋ/', def: 'Replacing an old or unsafe electrical cable system throughout a building.', ua: 'заміна електропроводки', ex: 'A 1960s house almost always needs partial or complete rewiring before adding modern appliances.', st: 'If an older property needs rewiring, I would get an electrician to...' }
+    ]},
+    { name: 'Upkeep & Costs', icon: '💸', color: '#c98a10', ang: 45, words: [
+      { w: 'amortize', ipa: '/ˈæmətaɪz/', def: 'To gradually pay off a mortgage or spread a large capital cost over regular instalments.', ua: 'поступово погашати (амортизувати)', ex: 'Their 25-year loan is structured to amortize both interest and principal every month.', st: 'Understanding how a mortgage amortizes helps a homeowner...' },
+      { w: 'wear and tear', ipa: '/ˌweər ənd ˈteə/', def: 'Normal, unavoidable deterioration caused by everyday use and age rather than sudden accidents.', ua: 'природний знос', ex: 'Standard home insurance covers storm damage, not routine wear and tear on an ageing roof.', st: 'Homeowners often forget that insurance excludes wear and tear, so...' },
+      { w: 'contingency', ipa: '/kənˈtɪndʒənsi/', def: 'A reserve fund or backup plan set aside specifically for unforeseen emergencies.', ua: 'резерв на непередбачені витрати', ex: 'Without a contingency fund, a broken boiler in January can push a family into credit-card debt.', st: 'In my first year of owning a home, my contingency budget would cover...' }
+    ]},
+    { name: 'Rules & Checks', icon: '🏡', color: '#7a4fa3', ang: 135, words: [
+      { w: 'covenant', ipa: '/ˈkʌvənənt/', def: 'A formal, binding rule in a deed or HOA agreement restricting how you can alter or use your property.', ua: 'договірне обмеження / правила забудови', ex: 'A restrictive covenant prevented them from painting the exterior bright yellow or adding a shed.', st: 'Before extending a house or building a fence, you should check any covenant because...' },
+      { w: 'easement', ipa: '/ˈiːzmənt/', def: 'A legal right allowing another party (like a utility company or neighbour) to access part of your land.', ua: 'сервітут (право доступу чи комунікацій)', ex: 'There is a utility easement along the back fence, so we cannot build a permanent garage over it.', st: 'Not knowing about a utility easement on your plot could lead to...' },
+      { w: 'snagging', ipa: '/ˈsnæɡɪŋ/', def: 'Inspecting a newly built or renovated home to list minor defects for the developer to fix.', ua: 'перевірка та фіксація будівельних недоліків', ex: 'They hired an independent surveyor for snagging before the developer\'s warranty expired.', st: 'During a snagging walk-through of a new build, I would closely check...' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 900 620', class: 'tree-svg', role: 'group', 'aria-label': 'Vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to inspect the word.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 450, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 20).toFixed(1)} ${(my + dx / l * 20).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'KEYS IN HAND';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'HOME PRO!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen" aria-label="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-ua">🇺🇦 ${w.ua}</p>
+      <p class="tp-ex">💬 <i>${w.ex}</i></p>
+      <div class="starter-box"><span class="starter-label">Say it aloud</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const done = unlocked.has(k);
+    const btn = h('button', 'btn', done ? 'Unlocked ✔' : '🔓 Unlock this skill');
+    btn.style.marginTop = '12px'; btn.disabled = done;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 92, y: hy - 25, width: 184, height: 50, rx: 25 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(385, 250, br.ang + [-26, 0, 26][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button', 'aria-label': w.w }, nodes);
+      const wd = Math.max(104, w.w.length * 10.5 + 40);
+      el('rect', { x: lx - wd / 2, y: ly - 20, width: wd, height: 40, rx: 20 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      const act = () => show(bi, wi);
+      g.addEventListener('click', act);
+      g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right', 'Press 🔊, listen, then click the <b>stressed syllable</b> of these C1 homeownership words.');
+  const P = [
+    ['encumbrance', '/ɪnˈkʌmbrəns/', ['en', 'cum', 'brance'], 1, 'Stress on CUM.'],
+    ['remediation', '/rɪˌmiːdiˈeɪʃən/', ['re', 'me', 'di', 'a', 'tion'], 3, 'Main stress on A.'],
+    ['contingency', '/kənˈtɪndʒənsi/', ['con', 'tin', 'gen', 'cy'], 1, 'Stress on TIN.'],
+    ['covenant', '/ˈkʌvənənt/', ['cov', 'e', 'nant'], 0, 'Stress on COV.'],
+    ['amortize', '/ˈæmətaɪz/', ['am', 'or', 'tize'], 0, 'Stress on AM.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 MATCH THE CONCEPT ---------------- */
+(() => {
+  const b = task(4, '🧩', 'Match the Concept', 'Click the C1 term on the left, then match it to the post-purchase situation on the right.');
+  const pairs = [
+    ['Snagging', 'Walking through a newly built flat with blue tape to mark uneven tiles and sticky doors for the builder.'],
+    ['Easement', 'The water utility has the legal right to dig along the edge of your garden to service a main pipe.'],
+    ['Contingency', 'Keeping three months of mortgage payments and repair cash untouched in a high-yield account.'],
+    ['Remediation', 'Hiring certified specialists to seal a damp cellar and safely eliminate hidden toxic mould.'],
+    ['Covenant', 'A neighborhood rule stating that front fences cannot exceed 1.2 metres or be painted neon colours.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR 1: ADVANCED CAUSATIVES ---------------- */
+(() => {
+  const b = task(5, '🔧', 'Grammar 1: Advanced Causatives', 'Homeownership means managing contractors, inspections, and repairs. Causatives show clearly that you arranged for a specialist to do the work—or suffered an unpleasant surprise.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Pattern</th><th>Meaning &amp; Register</th><th>Homeowner Example</th></tr>
+    <tr>
+      <td class="en">have / get + object + V3</td>
+      <td><b>Arranging a professional service</b> (<i>have</i> is slightly more formal; <i>get</i> is everyday/conversational).</td>
+      <td>On day one, you should <b>have the locks rekeyed</b>.<br>We <b>got the boiler serviced</b> before winter hit.</td>
+    </tr>
+    <tr>
+      <td class="en">have + person + V (bare)</td>
+      <td><b>Instructing / hiring a specific professional</b> to perform a task.</td>
+      <td>We <b>had a licensed electrician inspect</b> the fuse box before moving in.</td>
+    </tr>
+    <tr>
+      <td class="en">get + person + to + V</td>
+      <td><b>Persuading or arranging for someone</b> to do something (note the <i>to</i>!).</td>
+      <td>They finally <b>got the developer to fix</b> every item on the snagging list.</td>
+    </tr>
+    <tr>
+      <td class="en">have + object + V3 (unpleasant)</td>
+      <td><b>Passive misfortune</b> — something bad happens to your property without your control.</td>
+      <td>Our neighbours <b>had their basement flooded</b> after a pipe burst.<br>He <b>had his parcel stolen</b> from the porch.</td>
+    </tr>
+    <tr>
+      <td class="en">need + V-ing</td>
+      <td><b>Passive necessity</b> — a concise C1 way to say something needs to be done.</td>
+      <td>The 1970s kitchen urgently <b>needs rewiring</b>.<br>The gutters <b>need clearing</b> every autumn.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note');
+  nb.innerHTML = `<b>Critical C1 Traps:</b><br>
+  ❌ <i>We had a plumber <b>to check</b> the pipes.</i> → ✅ <i>We had a plumber <b>check</b> the pipes.</i> (<i>have</i> + person = bare infinitive)<br>
+  ❌ <i>We got the contractor <b>replace</b> the roof.</i> → ✅ <i>We got the contractor <b>to replace</b> the roof.</i> (<i>get</i> + person = <b>to</b> + verb)<br>
+  ❌ <i>We had rekeyed the locks.</i> (That means YOU rekeyed them!) → ✅ <i>We had <b>the locks rekeyed</b>.</i>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 CAUSATIVE PRACTICE ---------------- */
+(() => {
+  const b = task(6, '📝', 'Causative Precision', 'Choose the exact verb form to complete each homeowner scenario, then finish the speaking prompts aloud.');
+  const bank = ['rekeyed', 'inspect', 'to honour', 'servicing', 'flooded'];
+  const G = [
+    ['You never know how many spare keys exist, so you should have every exterior lock ___ immediately.', 'rekeyed'],
+    ['Before signing off on a new build, have an independent surveyor ___ the roof and insulation.', 'inspect'],
+    ['After three polite emails, we finally got the builder ___ the two-year structural warranty.', 'to honour'],
+    ['That ancient heating unit is making a rattling noise—it definitely needs ___ before December.', 'servicing'],
+    ['Because they never located the main shut-off valve, they had their entire ground floor ___ during a frost.', 'flooded']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('cl'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+
+  const sp = h('div', 'starter-box');
+  sp.innerHTML = `
+    <span class="starter-label">Speaking Follow-Up (Complete Aloud)</span>
+    <span class="starter-phrase">• Right after buying an older house, I would immediately have...</span>
+    <span class="starter-phrase">• If a builder left substandard work behind, how would you get them to...</span>
+    <span class="starter-phrase">• In the home I live in now, the one thing that really needs ...-ing is...</span>
+  `;
+  b.appendChild(sp);
+})();
+
+/* ---------------- 7 GRAMMAR 2: PAST MODALS OF ADVICE, NECESSITY & DEDUCTION ---------------- */
+(() => {
+  const b = task(7, '⏳', 'Grammar 2: Past Modals of Regret, Necessity &amp; Deduction', 'Essential for diagnosing what previous owners did wrong, reviewing missed inspections, and distinguishing wasted effort from smart savings.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Form</th><th>Meaning &amp; Nuance</th><th>Homeowner Example</th></tr>
+    <tr>
+      <td class="en">ought to have / should have + V3</td>
+      <td><b>Unfulfilled advice or past regret</b> — it was the right move, but it didn't happen.</td>
+      <td>We <b>ought to have checked</b> the attic for dampness before making an offer.<br>They <b>should have set aside</b> a larger contingency fund.</td>
+    </tr>
+    <tr>
+      <td class="en">needn't have + V3</td>
+      <td><b>Wasted action</b> — you DID it, and later discovered it was unnecessary.</td>
+      <td>We <b>needn't have paid</b> for a separate title check; our solicitor had already done it.</td>
+    </tr>
+    <tr>
+      <td class="en">didn't need to + V</td>
+      <td><b>Unnecessary action (usually skipped)</b> — you knew it wasn't required, so you didn't bother.</td>
+      <td>The seller left all the manuals neatly labelled, so we <b>didn't need to guess</b> how the alarm worked.</td>
+    </tr>
+    <tr>
+      <td class="en">must have + V3</td>
+      <td><b>Strong logical deduction about the past</b> — based on clear physical evidence.</td>
+      <td>Look at these scorched sockets—the previous owner <b>must have done</b> the wiring himself!</td>
+    </tr>
+    <tr>
+      <td class="en">can't have / couldn't have + V3</td>
+      <td><b>Near-certainty that something did NOT happen</b> in the past.</td>
+      <td>The gutters are packed with moss; they <b>can't have been cleaned</b> in at least five years.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note plum');
+  nb.innerHTML = `<b>The Classic C1 Distinction:</b><br>
+  • <i>I <b>needn't have hired</b> a van</i> = I hired and paid for the van, then realized my friend had a lorry (wasted money).<br>
+  • <i>I <b>didn't need to hire</b> a van</i> = My friend offered his lorry beforehand, so I never hired one (saved money).`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 8 PAST MODALS PRACTICE ---------------- */
+(() => {
+  const b = task(8, '🎯', 'Past Modals: Choose the Exact Nuance', 'Only one option in each set fits the logic and C1 grammar.');
+  mcq(b, [
+    { q: 'We bought a brand-new dehumidifier, only to discover the previous owner had left a commercial one in the cellar. We ___ it.', o: ['needn\'t have bought', 'didn\'t need to buy', 'mustn\'t have bought'] },
+    { q: 'Fresh white paint was peeling off a damp wall two weeks after closing. The seller ___ the leak before viewings.', o: ['must have painted over', 'should have painted over', 'can\'t have painted over'] },
+    { q: 'The electrical panel still had cloth-insulated cables from 1955. The house ___ inspected by a licensed electrician for decades.', o: ['can\'t have been', 'needn\'t have been', 'must have been'] },
+    { q: 'Because the developer fixed every snag before handover, we ___ a single penny on touch-up paint.', o: ['didn\'t need to spend', 'needn\'t have spent', 'ought not to spend'] },
+    { q: 'Our roof sprang a leak in November, wiping out our holiday savings. We really ___ a contingency fund earlier.', o: ['ought to have built', 'must have built', 'needn\'t have built'] }
+  ], 'pm');
+})();
+
+/* ---------------- 9 READING ---------------- */
+(() => {
+  const b = task(9, '📖', 'Reading: Beyond the Welcome Mat', 'Hover over the dotted phrases for Ukrainian translations. Notice how <b>causatives</b> and <b>past modals</b> capture the reality of year one.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p>
+      The moment you collect the keys, the adrenaline fades and the practical checklist begins. On day one, seasoned owners advise you to <b>have all exterior locks rekeyed</b> and locate the main water shut-off valve.
+      Countless buyers have <b>had their hallways flooded</b> simply because they panicked during a minor pipe leak. Equally urgent is transferring utilities and confirming that your <span class="ua-hover" data-ua="ескроу-рахунок">escrow</span> account and home insurance accurately reflect the rebuild cost—not just the purchase price.
+    </p>
+    <p style="margin-top:12px;">
+      During the first month, resist the urge to buy luxury furniture and focus on invisible systems instead. <b>Have a qualified technician service</b> the heating and check whether older circuits <b>need</b> <span class="ua-hover" data-ua="заміна електропроводки">rewiring</span>.
+      If you bought a new build, do not skip <span class="ua-hover" data-ua="перевірка недоліків">snagging</span>: it is far easier to <b>get the developer to rectify</b> <span class="ua-hover" data-ua="неякісний">substandard</span> finishes before your warranty lapses.
+      Meanwhile, read your title deeds closely for any restrictive <span class="ua-hover" data-ua="договірне обмеження">covenant</span> or utility <span class="ua-hover" data-ua="сервітут">easement</span> before planning an extension.
+    </p>
+    <p style="margin-top:12px;">
+      Finally, remember that homeownership is a marathon of <span class="ua-hover" data-ua="природний знос">wear and tear</span>. When a hidden damp patch demands expensive <span class="ua-hover" data-ua="ліквідація дефектів / санація">remediation</span>, buyers often sigh that they <b>ought to have built</b> a <span class="ua-hover" data-ua="резервний фонд">contingency</span> fund from day one.
+      Some spend thousands on quick cosmetic fixes they <b>needn't have rushed</b>, only to realize later that the previous owner <b>must have neglected</b> the roof for years. Protect the structure first, and your <span class="ua-hover" data-ua="власний капітал у нерухомості">equity</span> will quietly do the rest.
+    </p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['The passage recommends insuring a home for its purchase price rather than its rebuild cost.', false, 'The opposite: insurance should reflect the rebuild cost, not just the purchase price.'],
+    ['According to the text, checking title deeds for covenants and easements matters before planning structural changes.', true, 'Correct — covenants or easements can restrict extensions or fences.'],
+    ['The author implies that prioritizing cosmetic decor over structural maintenance is a common first-year mistake.', true]
+  ], 'r9_');
+})();
+
+/* ---------------- 10 SPEAKING ARENA ---------------- */
+(() => {
+  const b = task(10, '💬', 'Speaking Arena: Homeowner Dilemmas', 'Spend 2 minutes on each scenario. Start your answer with one of the provided C1 starting phrases.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🛋️</span>
+      <h4>Aesthetics vs. Infrastructure</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You have €15,000 left after closing. Do you renovate the outdated kitchen you look at every day, or spend it on invisible roof and electrical upgrades?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Before touching the kitchen, I would have a specialist check...</span>
+        <span class="starter-phrase">• If the wiring clearly needs updating, I would later regret that I ought to have...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🔨</span>
+      <h4>DIY vs. Hiring Professionals</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Which home tasks are safe and rewarding to do yourself, and where does DIY cross the line into dangerous, substandard work?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• While I don't mind painting myself, I would always have a certified pro...</span>
+        <span class="starter-phrase">• You can immediately tell when a previous owner must have attempted DIY...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🧱</span>
+      <h4>New Build vs. Character Home</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Would you rather buy a brand-new home with snagging lists and HOA covenants, or a 60-year-old house with charm and unpredictable wear and tear?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• With a new build, at least you can get the developer to...</span>
+        <span class="starter-phrase">• In an older property, however, everything from the pipes to the roof needs...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">📈</span>
+      <h4>The Contingency Rule</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Many buyers stretch to their absolute maximum mortgage to win a bidding war, leaving €0 in reserve. Is it ever smart to be "house poor" for a few years?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If you have your heating system fail in winter with zero contingency, you...</span>
+        <span class="starter-phrase">• Looking back, stretched buyers often realize they needn't have...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+})();
+
+/* ---------------- 11 ERROR SPY ---------------- */
+(() => {
+  const b = task(11, '🔍', 'Error Spy: C1 Grammar Debug', 'Each sentence hides ONE mistake in a causative or past modal. Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['On day one, we [had] a locksmith [to change] every exterior [cylinder].', 1, ['change']],
+    ['They finally [got] the developer [repair] the [substandard] balcony tiles.', 1, ['to repair']],
+    ['Look at the water stains—the roof [must] [be leaking] for months before we [moved in].', 1, ['have been leaking']],
+    ['We paid for a deep clean, then saw the flat was spotless; we [didn\'t need to] [pay] for [it].', 0, ['needn\'t have', 'neednt have']],
+    ['The attic insulation is crumbling and urgently [needs] [to replace] before [winter].', 1, ['replacing', 'to be replaced']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 12 ROLE-PLAY CHAT ---------------- */
+(() => {
+  const b = task(12, '📱', 'Role-Play: The New Homeowner vs. The Builder', 'Read the exchange aloud with your teacher, then continue the negotiation for 3 more turns using the starting phrases below.');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg sent">
+        <div class="chat-name">New Homeowner (You)</div>
+        <div>We just <b>had an independent surveyor inspect</b> the flat for <b>snagging</b>. The bathroom grouting is <b>substandard</b>, and the extractor fan clearly <b>needs rewiring</b>.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Site Manager</div>
+        <div>You really <b>needn't have hired</b> an outside surveyor! Most of those minor marks are just normal settling and <b>wear and tear</b>.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">New Homeowner (You)</div>
+        <div>We haven't even moved in yet, so it <b>can't have been</b> wear and tear. Your team <b>must have rushed</b> the final handover.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Site Manager</div>
+        <div>Alright, send me the report. I'll <b>have our electrician check</b> the fan on Thursday, and we'll see what falls under warranty.</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:16px;">
+      <span class="starter-label">Continue the Negotiation Aloud</span>
+      <span class="starter-phrase">• I expect to get the grouting redone before...</span>
+      <span class="starter-phrase">• Your crew ought to have tested the ventilation before...</span>
+      <span class="starter-phrase">• If we end up having the ceiling damaged by damp, we will...</span>
+    </div>
+  `;
+})();
+
+/* ---------------- 13 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(13, '🏗️', 'C1 Sentence Builder', 'Arrange the chunks to form a crisp C1 homeowner lesson combining a past modal of regret and a causative.');
+  const seq = [
+    'We ought to have',
+    'had a licensed',
+    'electrician inspect',
+    'the substandard wiring',
+    'before signing',
+    'the final',
+    'closing papers.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check syntax'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Perfect C1 syntax!' : ' Green = right place.';
+    if(all) ok('ord13');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 14 SPEAKING ROULETTE & WRITING LOG ---------------- */
+(() => {
+  const b = task(14, '🎤', 'Homeowner Roulette &amp; Reflection Log', 'Spin to get a C1 speaking prompt and a mandatory starting phrase. Speak for 60 seconds, then summarize your advice below.');
+  const CH = [
+    {
+      q: 'What are the three most urgent tasks a new homeowner should complete in their very first week?',
+      s: 'Starting phrase: Within the first week, every buyer should have...'
+    },
+    {
+      q: 'Explain why a healthy contingency fund matters more than designer furniture in year one.',
+      s: 'Starting phrase: Without a contingency fund, a homeowner who has their boiler...'
+    },
+    {
+      q: 'Describe a renovation or housing mistake you (or someone you know) made, and what should have been done differently.',
+      s: 'Starting phrase: Looking back, they really ought to have...'
+    },
+    {
+      q: 'How would you handle discovering hidden mould or substandard wiring two months after moving in?',
+      s: 'Starting phrase: The previous owner must have known, so I would immediately get...'
+    },
+    {
+      q: 'What legal details (covenants, easements, escrow, or insurance) do first-time buyers most commonly overlook?',
+      s: 'Starting phrase: Many buyers realize too late that they should have checked...'
+    }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for your C1 Speaking Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  b.appendChild(h('h3', null, '✍️ Quick Synthesis Log')); b.lastChild.style.margin = '20px 0 8px';
+  b.appendChild(h('p', 'instr', 'Write a 4–6 sentence "New Homeowner Survival Guide" for a friend who just bought a house. Try to activate at least <b>3</b> target words or grammar markers below.'));
+
+  const W = ['escrow', 'equity', 'remediation', 'substandard', 'contingency', 'wear and tear', 'covenant', 'snagging', 'have', 'ought to have', 'needn\'t have', 'must have'];
+  const ta = h('textarea'); ta.placeholder = 'First, have all the exterior locks rekeyed and build a contingency fund. You ought to have...';
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target items used`;
+    if(n >= 3 && wc >= 30) ok('write');
+  };
+  ta.oninput = upd2; b.append(ta, wd, cnt); upd2();
+})();
+</script>
+</body>
+</html>
+'''
+
+filename = "Lesson_34_C1_After_Buying_a_Home.html"
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {filename} ({len(html_content)} bytes)")
