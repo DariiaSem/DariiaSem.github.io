@@ -1,0 +1,1235 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 4: A2 | Mountain Cafe &amp; Restaurant: Polite Requests &amp; Blind Listening</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* HIDDEN-BY-DEFAULT RUSSIAN TRANSLATIONS */
+.ru-text {
+    display: none;
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 4px;
+    background: var(--tealsoft);
+    border-left: 3px solid var(--teal);
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+body.show-ru .ru-text,
+.task.show-ru-local .ru-text,
+.hero.show-ru-local .ru-text {
+    display: block;
+}
+
+/* CONCEALED TEACHER-ONLY TEXT (BLIND LISTENING) */
+.conceal-wrap {
+    margin: 8px 0;
+    background: var(--plumsoft);
+    border: 1.5px dashed var(--plum);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+.conceal-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.conceal-btn {
+    background: #fff;
+    border: 1.5px solid var(--plum);
+    color: var(--plum);
+    border-radius: 14px;
+    padding: 4px 12px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+}
+.conceal-btn:hover { background: var(--plum); color: #fff; }
+.conceal-body {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    border-radius: 8px;
+    font-weight: 700;
+    color: var(--ink);
+    display: none;
+}
+.conceal-wrap.open .conceal-body { display: block; }
+body.teacher-reveal .conceal-body { display: block; }
+
+/* AUDIO-ONLY VIDEO CURTAIN */
+.video-box {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    margin: 12px auto;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    background: #18181f;
+    aspect-ratio: 16 / 9;
+}
+.video-box iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+.video-curtain {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #2b2a33, #4a3a5e);
+    color: #fff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    z-index: 4;
+    pointer-events: none;
+}
+.video-box.audio-only .video-curtain { display: flex; }
+.video-curtain span { font-size: 2.5rem; margin-bottom: 8px; }
+.video-curtain b { font-family: 'Fraunces', serif; font-size: 1.25rem; }
+.video-curtain small { color: #e2d9f3; margin-top: 6px; font-size: 0.9rem; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; flex-wrap: wrap; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.pill-btn.ru-on { border-color: var(--teal); background: var(--teal); color: #fff; }
+.pill-btn.script-on { border-color: var(--plum); background: var(--plum); color: #fff; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.42rem; flex: 1; }
+.task-ru-btn { background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px; padding: 3px 10px; font-size: 0.78rem; font-weight: 800; color: var(--mute); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.task-ru-btn:hover, .task.show-ru-local .task-ru-btn { border-color: var(--teal); background: var(--tealsoft); color: var(--teal); }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.card-emoji { font-size: 1.85rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+.rev-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 9px; border-radius: 12px; background: var(--plumsoft); color: var(--plum); margin-bottom: 6px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14.5px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 14px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; min-width: 155px; }
+.pron .ipa { color: var(--mute); min-width: 125px; font-family: monospace; font-size: 0.92rem; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, NOTES, TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.03rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.02rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.05rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* ORDER BUILDER CHIPS */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+.chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.preview-box { background: #fff; border: 2px solid var(--plum); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.42rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+textarea { width: 100%; min-height: 100px; resize: vertical; margin-bottom: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>L04 · A2</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="teacherScriptBtn" title="Reveal or conceal all teacher-only audio scripts">🔒 Scripts: HIDDEN</button>
+    <button class="pill-btn" id="globalRuBtn" title="Show/hide all Russian translations">🇷🇺 RU: OFF</button>
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 0</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in Lesson 4 saves automatically and syncs live between teacher and student when connected to Firebase.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ New Cafe &amp; Restaurant Phrases</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type live food/drink words or polite phrases during speaking..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Gentle Fixes (Polite Requests &amp; Word Order)</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: Give me coffee -> Could I have a coffee, please?..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Practice Notes</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Re-listen to the YouTube cafe dialogue once without looking at the screen..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything typed in Lesson 4 appears instantly on your student's screen (and vice versa).</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="snowboard-lesson-4">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">WINTER SPORTS PREP · LESSON 04 · A2 LISTENING &amp; SPEAKING</span>
+  <h1>Mountain Cafe &amp; Restaurant: Polite Requests &amp; Listening</h1>
+  <p>Order warm drinks and food at a ski-resort cafe or restaurant using natural polite requests, clean English word order, and real ear-only listening practice (no reading!).</p>
+  <div class="ru-text" style="max-width:740px; margin:8px auto 0; text-align:left;">🇷🇺 Кафе на склоне и ресторан: вежливые просьбы, правильный порядок слов в английском предложении и практика восприятия речи на слух без опоры на текст.</div>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🎧 Listening Goal</small>Hear real waiters &amp; baristas without seeing the text — catch food, drinks, changes, and prices by ear.</div>
+    <div class="goal-chip"><small>🔧 Grammar Focus</small>Polite Requests &amp; Proper Sentence Structure (Could I have / I'd like / Can I get + item + detail + please)</div>
+    <div class="goal-chip"><small>☕ Speaking Goal</small>Order confidently at a mountain hut or restaurant, customize your dish, and ask for the bill smoothly.</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 04 · Mountain Cafe &amp; Restaurant: Polite Requests &amp; Blind Listening · A2 Prep ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s']/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-US', rate=0.88) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = l;
+    u.rate = rate;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+
+/* ---------------- GLOBAL TOGGLES (RU & TEACHER SCRIPTS HIDDEN BY DEFAULT) ---------------- */
+const globalRuBtn = $('#globalRuBtn');
+globalRuBtn.onclick = () => {
+  const on = document.body.classList.toggle('show-ru');
+  globalRuBtn.classList.toggle('ru-on', on);
+  globalRuBtn.textContent = on ? '🇷🇺 RU: ON' : '🇷🇺 RU: OFF';
+};
+
+const teacherScriptBtn = $('#teacherScriptBtn');
+teacherScriptBtn.onclick = () => {
+  const on = document.body.classList.toggle('teacher-reveal');
+  teacherScriptBtn.classList.toggle('script-on', on);
+  teacherScriptBtn.textContent = on ? '🔓 Scripts: SHOWN' : '🔒 Scripts: HIDDEN';
+};
+
+/* ---------------- HELPER: CONCEALED AUDIO + TEACHER SCRIPT BLOCK ---------------- */
+function makeConcealedAudio(text, label='🔊 Play Audio (No Text)', rate=0.86) {
+  const wrap = h('div', 'conceal-wrap');
+  const bar = h('div', 'conceal-bar');
+  const playBtn = h('button', 'btn', label);
+  playBtn.style.padding = '5px 12px';
+  playBtn.style.fontSize = '0.86rem';
+  playBtn.onclick = () => say(text, 'en-GB', rate);
+
+  const slowBtn = h('button', 'btn alt', '🐢 Slower');
+  slowBtn.style.padding = '5px 10px';
+  slowBtn.style.fontSize = '0.82rem';
+  slowBtn.onclick = () => say(text, 'en-GB', 0.72);
+
+  const peekBtn = h('button', 'conceal-btn', '🔒 Teacher Script (Hidden)');
+  peekBtn.onclick = () => {
+    const open = wrap.classList.toggle('open');
+    peekBtn.textContent = open ? '👁️ Hide Script' : '🔒 Teacher Script (Hidden)';
+  };
+
+  bar.append(playBtn, slowBtn, peekBtn);
+  const body = h('div', 'conceal-body', `🗣️ "${text}"`);
+  wrap.append(bar, body);
+  return wrap;
+}
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'snow_l4_';
+let fbRef = null;
+const syncElements = new Map();
+
+function saveLocal(key, val) { try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {} }
+function loadLocal(key) { try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; } }
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'snowL4_' + Date.now());
+    fbRef = app.database().ref('lessons/' + cleanRoom);
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+    localStorage.setItem('snow_fb_url', cleanUrl);
+    localStorage.setItem('snow_fb_room_l4', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('snow_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('snow_fb_room_l4') || 'snowboard-lesson-4';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'snowboard-lesson-4';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr, ruInstr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  const head = h('div', 'thead');
+  head.innerHTML = `<span class="num">${icon}</span><h2>${title}</h2>`;
+  const ruBtn = h('button', 'task-ru-btn', '🇷🇺 Перевод');
+  ruBtn.title = 'Show/hide Russian for this task';
+  ruBtn.onclick = () => {
+    const on = s.classList.toggle('show-ru-local');
+    ruBtn.textContent = on ? '🇷🇺 Скрыть' : '🇷🇺 Перевод';
+  };
+  head.appendChild(ruBtn);
+  s.appendChild(head);
+  const p = h('p', 'instr', instr);
+  s.appendChild(p);
+  if(ruInstr) s.appendChild(h('div', 'ru-text', '🇷🇺 ' + ruInstr));
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q');
+    q.innerHTML = `<div class="qt">${it.q}${it.ru ? `<div class="ru-text">🇷🇺 ${it.ru}</div>` : ''}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], ru: x[3], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 MEMORY CHECK: LESSON 3 REVIEW ---------------- */
+(() => {
+  const b = task(
+    1, '🧠', 'Memory Check: Lesson 3 Slope Commands (Quick Ear Check!)',
+    'Before we walk into the warm mountain cafe, let\'s check Lesson 3! Answer 4 quick questions, then listen to 2 concealed commands from your instructor without reading.',
+    'Перед тем как зайти в уютное кафе на склоне, быстро проверим Урок 3: 4 вопроса + 2 команды на слух.'
+  );
+
+  mcq(b, [
+    { q: 'L3 · Choose the correct negative command from an instructor:', ru: 'Выберите правильную запрещающую команду:', o: ['Don\'t lean back!', 'Not lean back!', 'Don\'t to lean back!'], w: 'Yes! Always "Don\'t + base verb".' },
+    { q: 'L3 · Which word has a silent "k" (/niːz/)?', ru: 'В каком слове немая буква "k"?', o: ['knees', 'keep', 'back'], w: 'Bend your knees (/niːz/)!' },
+    { q: 'L3 · To start gliding forward, your instructor says: "___ your weight to your front foot!"', ru: 'Перенеси вес на переднюю ногу:', o: ['Shift', 'Stop', 'Look'], w: 'Shift your weight!' },
+    { q: 'L3 · You are going too fast and want to brake gently. What phrase means "притормозить"?', ru: 'Как сказать «притормозить»?', o: ['slow down', 'strap in', 'warm up'], w: 'Slow down & come to a stop!' }
+  ], 'mem4_');
+
+  const box2 = h('div', 'rich-card');
+  box2.style.marginTop = '12px';
+  box2.style.borderTop = '4px solid var(--coral)';
+  box2.innerHTML = `<span class="rev-badge">👂 Quick Blind-Ear Warm-Up</span><h4>Hear the Command &amp; Say What Your Body Does!</h4>`;
+  box2.appendChild(makeConcealedAudio('Bend your knees, keep your back straight, and don\'t look down at your board!', '🔊 Play Command #1'));
+  box2.appendChild(makeConcealedAudio('Shift your weight to your front foot, then press your heels to come to a stop!', '🔊 Play Command #2'));
+  b.appendChild(box2);
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE: CAFE & RESTAURANT ---------------- */
+(() => {
+  const b = task(
+    2, '🗺️', 'Vocab Skill Tree: Mountain Cafe & Restaurant (12 Chunks)',
+    'Twelve essential cafe & restaurant phrases. Tap each node to listen (🔊), say the polite starter aloud, and unlock it.',
+    '12 базовых фраз для кафе и ресторана. Нажмите на узел, послушайте (🔊), скажите вежливую фразу вслух и откройте его.'
+  );
+  const BR = [
+    { name: 'Arriving & Menu', icon: '📖', color: '#1f9d8f', ang: -135, words: [
+      { w: 'table for two', ipa: '/ˈteɪbəl fɔːr tuː/', def: 'Asking the host for a table for you and your friend/partner.', ru: 'столик на двоих', ex: 'Hello, could we have a table for two, please?', st: 'Hi! Do you have a table for two near the window?' },
+      { w: 'see the menu', ipa: '/siː ðə ˈmenjuː/', def: 'Asking politely to look at the list of food and drinks.', ru: 'посмотреть меню', ex: 'Could we see the menu in English, please?', st: 'Excuse me, could I see the menu, please?' },
+      { w: 'ready to order', ipa: '/ˈredi tuː ˈɔːrdər/', def: 'Ready to tell the waiter what food and drinks you want.', ru: 'готовы сделать заказ', ex: 'Are you ready to order, or do you need a few more minutes?', st: 'Yes, we are ready to order! / Could we have two more minutes?' }
+    ]},
+    { name: 'Drinks & Warm-Up', icon: '☕', color: '#ef6f5e', ang: -45, words: [
+      { w: 'hot chocolate', ipa: '/hɒt ˈtʃɒklət/', def: 'A classic warm sweet drink at a ski resort mountain hut.', ru: 'горячий шоколад', ex: 'I\'d like a large hot chocolate with whipped cream, please.', st: 'Could I have a hot chocolate, please?' },
+      { w: 'still or sparkling', ipa: '/stɪl ɔːr ˈspɑːrklɪŋ/', def: 'Water without bubbles (still) vs. water with gas/bubbles (sparkling).', ru: 'без газа или с газом', ex: 'Would you like still or sparkling water?', st: 'A bottle of still water, please.' },
+      { w: 'oat milk', ipa: '/əʊt mɪlk/', def: 'Plant-based milk option for coffee or cappuccino.', ru: 'овсяное молоко', ex: 'Can I get a cappuccino with oat milk, please?', st: 'Do you have oat milk or almond milk for coffee?' }
+    ]},
+    { name: 'Food & Customizing', icon: '🍲', color: '#c98a10', ang: 45, words: [
+      { w: 'soup of the day', ipa: '/suːp əv ðə deɪ/', def: 'The special hot soup the kitchen cooked today.', ru: 'суп дня', ex: 'Excuse me, what is the soup of the day?', st: 'What is the soup of the day? Is it spicy?' },
+      { w: 'main course', ipa: '/meɪn kɔːrs/', def: 'The biggest dish of your meal (after a starter/soup).', ru: 'основное блюдо', ex: 'For my main course, I\'ll have the grilled chicken and rice.', st: 'For my main course, I\'d like...' },
+      { w: 'without cheese', ipa: '/wɪˈðaʊt tʃiːz/', def: 'Asking the kitchen to remove an ingredient you don\'t eat.', ru: 'без сыра (или без лука/мяса)', ex: 'Could I have the burger without cheese, please?', st: 'Would it be possible to have this salad without...?' }
+    ]},
+    { name: 'Paying & Polite', icon: '💳', color: '#7a4fa3', ang: 135, words: [
+      { w: 'have the bill', ipa: '/hæv ðə bɪl/', def: 'Asking the waiter for the check so you can pay.', ru: 'попросить счёт', ex: 'Excuse me, could we have the bill, please?', st: 'Everything was delicious — could we have the bill, please?' },
+      { w: 'pay by card', ipa: '/peɪ baɪ kɑːrd/', def: 'Paying with a credit/debit card or phone instead of cash.', ru: 'оплатить картой', ex: 'Can I pay by card, or is it cash only?', st: 'Is it okay to pay by card here?' },
+      { w: 'split the bill', ipa: '/splɪt ðə bɪl/', def: 'Dividing the total check so each person pays separately.', ru: 'разделить счёт', ex: 'Would it be possible to split the bill, please?', st: 'Could we pay separately / split the bill?' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Cafe and restaurant vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to listen, check what it means, and say the polite starter aloud.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'CAFE';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'READY!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <div class="ru-text">🇷🇺 ${w.ru}</div>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Say It Aloud Politely</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this phrase');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 94, y: hy - 24, width: 188, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(375, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(205, Math.max(115, w.w.length * 9.2 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 VIDEO LISTENING: ORDERING AT A RESTAURANT (BLIND MODE!) ---------------- */
+(() => {
+  const b = task(
+    3, '🎧', 'Real Listening: Ordering at a Restaurant (Eyes Closed / Audio-Only!)',
+    'Press play on the video (1 min 29 sec), then click <b>🙈 Hide Video</b> so you train your ears WITHOUT seeing! Listen once or twice, then answer the 6 True/False questions.',
+    'Запустите видео (1 мин 29 сек) и нажмите «🙈 Hide Video», чтобы тренировать слух без подсказок на экране. Затем ответьте на 6 вопросов True/False.'
+  );
+
+  const ctrl = h('div', null);
+  ctrl.style.display = 'flex';
+  ctrl.style.flexWrap = 'wrap';
+  ctrl.style.gap = '8px';
+  ctrl.style.justifyContent = 'center';
+  ctrl.style.marginBottom = '10px';
+
+  const curtainBtn = h('button', 'btn', '🙈 Hide Video (Audio-Only Focus)');
+  const ytLink = h('a', 'btn alt', '↗ Open on YouTube');
+  ytLink.href = 'https://www.youtube.com/watch?v=uRNG9dWgXj8';
+  ytLink.target = '_blank';
+  ytLink.rel = 'noopener';
+  ytLink.style.textDecoration = 'none';
+
+  const bonusLink = h('a', 'btn alt', '🎬 Bonus Dialogue (Ellii)');
+  bonusLink.href = 'https://www.youtube.com/watch?v=ki2m6Sr3UAU';
+  bonusLink.target = '_blank';
+  bonusLink.rel = 'noopener';
+  bonusLink.style.textDecoration = 'none';
+
+  ctrl.append(curtainBtn, ytLink, bonusLink);
+  b.appendChild(ctrl);
+
+  const vbox = h('div', 'video-box');
+  vbox.innerHTML = `
+    <iframe src="https://www.youtube.com/embed/uRNG9dWgXj8?rel=0" title="Ordering at the restaurant – English Listening" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <div class="video-curtain">
+      <span>🎧</span>
+      <b>Audio-Only Mode Active</b>
+      <small>Focus 100% on listening! Click "Show Video" above when you want to pause or replay.</small>
+    </div>
+  `;
+  b.appendChild(vbox);
+
+  curtainBtn.onclick = () => {
+    const hidden = vbox.classList.toggle('audio-only');
+    curtainBtn.textContent = hidden ? '👀 Show Video Controls' : '🙈 Hide Video (Audio-Only Focus)';
+  };
+
+  tf(b, [
+    ['1. The woman orders the Soup of the Day for her starter.', false, 'No! It is spicy carrot soup, so she chooses the mushrooms instead.', 'Женщина заказывает суп дня на закуску.'],
+    ['2. The woman orders chicken and rice for her main course.', true, 'Yes! She says potatoes and chips are too heavy, so she has rice.', 'На основное блюдо женщина берёт курицу с рисом.'],
+    ['3. The man orders a bacon burger WITH cheese.', false, 'Careful! He asks: "Can I have it without cheese?"', 'Мужчина заказывает бекон-бургер с сыром.'],
+    ['4. The woman orders wine and the man orders beer.', false, 'Surprise! She usually has wine, but today they BOTH order beer (and water).', 'Женщина заказывает вино, а мужчина — пиво.'],
+    ['5. The man chooses apple pie and cream for dessert.', false, 'Close! He chooses apple pie with ICE CREAM, not cream.', 'Мужчина выбирает яблочный пирог со сливками.'],
+    ['6. The woman chooses white chocolate cake for dessert.', true, 'Yes! She had orange cheesecake last time, so she picks white chocolate cake.', 'Женщина выбирает торт с белым шоколадом на десерт.']
+  ], 'vid3_');
+})();
+
+/* ---------------- 4 BLIND LISTENING DRILL #1: HEAR THE WAITER (NO TEXT!) ---------------- */
+(() => {
+  const b = task(
+    4, '👂', 'Blind Listening Drill #1: What Is the Waiter Asking You?',
+    '<b>Do NOT read!</b> Press 🔊 (or let your teacher peek at the concealed script and say it aloud). Listen carefully, choose the best polite reply, and say your reply out loud!',
+    'Не подглядывайте в текст! Нажмите 🔊 (или слушайте преподавателя), выберите лучший вежливый ответ и произнесите его вслух.'
+  );
+
+  const BLIND1 = [
+    {
+      audio: 'Good afternoon! Are you ready to order, or do you need a few more minutes?',
+      q: 'Listen to Waiter #1 — what is the best reply?',
+      o: ['Could we have two more minutes, please?', 'Yes, table for two.', 'By card, please.'],
+      w: 'The waiter asked if you are ready to order or need more time!'
+    },
+    {
+      audio: 'Would you like still or sparkling water with your meal?',
+      q: 'Listen to Waiter #2 — what is the best reply?',
+      o: ['Still water, please — no ice.', 'The soup of the day, please.', 'Yes, I am ready to pay.'],
+      w: 'Still (no bubbles) vs. sparkling (with bubbles)!'
+    },
+    {
+      audio: 'Would you like your cappuccino with regular milk or oat milk?',
+      q: 'Listen to Barista #3 — what is the best reply?',
+      o: ['Could I have it with oat milk, please?', 'Without cheese, please.', 'Yes, it was delicious!'],
+      w: 'Regular milk vs. oat milk!'
+    },
+    {
+      audio: 'How was everything? Would you like to see the dessert menu, or just the bill?',
+      q: 'Listen to Waiter #4 — what is the best reply?',
+      o: ['Everything was delicious! Just the bill, please.', 'I would like a table for two.', 'What is the soup of the day?'],
+      w: 'The waiter asked if you want dessert or just the bill!'
+    }
+  ];
+
+  BLIND1.forEach((it, i) => {
+    reg();
+    const wrap = h('div', 'q');
+    wrap.appendChild(makeConcealedAudio(it.audio, `🔊 Play Waiter #${i + 1}`));
+    const qt = h('div', 'qt', it.q);
+    qt.style.marginTop = '8px';
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = shuffle(it.o.map((t, j) => ({ t, c: j === 0 })));
+    ops.forEach(op => {
+      const btn = h('button', 'opt', op.t);
+      btn.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; btn.classList.add('good'); if(!wrong) ok('bl4_' + i); fb.textContent = it.w; }
+        else { wrong = true; btn.classList.add('bad'); btn.disabled = true; }
+      };
+      o.appendChild(btn);
+    });
+    wrap.append(qt, o, fb);
+    b.appendChild(wrap);
+  });
+})();
+
+/* ---------------- 5 GRAMMAR FOCUS: POLITE REQUESTS & PROPER SENTENCE STRUCTURE ---------------- */
+(() => {
+  const b = task(
+    5, '🔧', 'Grammar Focus: Polite Requests & Proper Sentence Structure',
+    'In English, direct commands ("Give me coffee") sound rude. Use a <b>Polite Opener</b> + <b>Clean Word Order</b>: <code>Opener + Item + Detail + please</code>.',
+    'В английском прямые приказы («Give me coffee») звучат грубо. Используйте вежливую формулу и правильный порядок слов: Вежливое начало + блюдо/напиток + детали + please.'
+  );
+
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Polite Opener</th><th>Formula</th><th>Natural Cafe &amp; Restaurant Examples</th></tr>
+    <tr>
+      <td class="en">Could I have ...?</td>
+      <td><b>Could I have</b> + [item] + [detail], please?</td>
+      <td><b>Could I have</b> a large cappuccino <b>with oat milk</b>, please?<br><b>Could we have</b> the bill, please?</td>
+    </tr>
+    <tr>
+      <td class="en">I'd like ...</td>
+      <td><b>I'd like</b> + [item] + [detail], please.</td>
+      <td><b>I'd like</b> the soup of the day, please.<br><b>I'd like</b> a burger <b>without cheese</b>, please.</td>
+    </tr>
+    <tr>
+      <td class="en">Can I get ...?</td>
+      <td><b>Can I get</b> + [item], please? (friendly cafe style)</td>
+      <td><b>Can I get</b> a hot chocolate to go, please?<br><b>Can I get</b> a glass of still water, please?</td>
+    </tr>
+    <tr>
+      <td class="en">Would it be possible to...?</td>
+      <td><b>Would it be possible to</b> + [base verb]? (extra polite!)</td>
+      <td><b>Would it be possible to</b> split the bill?<br><b>Would it be possible to</b> sit near the window?</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>Proper Word Order Traps (Watch Out!):</b><br>
+  ❌ <b>Give me</b> a coffee. → ✅ <b>Could I have</b> a coffee, please?<br>
+  ❌ I'd like a <b>without sugar tea</b>. → ✅ I'd like a <b>tea without sugar</b>, please. (Details like <i>with / without</i> go <b>AFTER</b> the noun!)<br>
+  ❌ Can I <b>to pay</b> by card? → ✅ Can I <b>pay</b> by card? (NO "to" after <i>can / could</i>!)<br>
+  <div class="ru-text">🇷🇺 Запомните 3 правила: 1) не говорим «Give me», 2) «with / without» ставим ПОСЛЕ блюда (burger without cheese), 3) после can/could частица «to» не ставится.</div>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAP FILL: POLITE REQUESTS & WORD ORDER ---------------- */
+(() => {
+  const b = task(
+    6, '📝', 'Polite Order Check: Choose the Cleanest Sentence',
+    'Complete each cafe request with the right polite structure, then say all 5 sentences aloud with friendly intonation!',
+    'Дополните каждую вежливую просьбу и прочитайте все 5 предложений вслух с мягкой интонацией.'
+  );
+  const G = [
+    ['Excuse me, ___ a table for two, please?', ['could we have', 'give us', 'we want have'], 'could we have'],
+    ['For my main course, I\'d like ___ please.', ['the chicken burger without cheese,', 'the without cheese chicken burger,', 'without cheese the chicken burger,'], 'the chicken burger without cheese,'],
+    ['___ a large hot chocolate with oat milk, please?', ['Can I get', 'Can I to get', 'Give me'], 'Can I get'],
+    ['Everything was lovely! ___ to split the bill?', ['Would it be possible', 'Is possible', 'Could possible'], 'Would it be possible'],
+    ['Excuse me, can I ___ by card?', ['pay', 'to pay', 'paying'], 'pay']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(g[1]).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[2]) { s.className = 'good'; ok('gf'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 7 PRONUNCIATION: TRICKY CAFE & RESTAURANT WORDS ---------------- */
+(() => {
+  const b = task(
+    7, '🗣️', 'Say It Right: Tricky Cafe & Restaurant Words',
+    'Press 🔊, listen carefully, and click the right stress or sound. Repeat each word twice aloud!',
+    'Нажмите 🔊, послушайте и выберите правильное ударение или звук. Повторите каждое слово вслух дважды.'
+  );
+  const P = [
+    ['dessert', '/dɪˈzɜːrt/', ['des-SERT (sweet food)', 'DES-sert (sandy desert)'], 0, 'Sweet food = stress on the 2nd syllable: des-SERT!'],
+    ['receipt', '/rɪˈsiːt/', ['silent "p" (/rɪˈsiːt/)', 'pronounced "p"'], 0, 'The "p" is completely silent: re-CEET!'],
+    ['menu', '/ˈmenjuː/', ['MEN-yu', 'me-NU'], 0, 'Stress on the 1st syllable: MEN-yu.'],
+    ['sparkling', '/ˈspɑːrklɪŋ/', ['SPARK-ling', 'spark-LING'], 0, 'Stress on the 1st syllable: SPARK-ling.'],
+    ['cappuccino', '/ˌkæpʊˈtʃiːnəʊ/', ['cap-pu-CHEE-no', 'CAP-pu-chi-no'], 0, 'Main stress on CHEE: cap-pu-CHEE-no!'],
+    ['vegetarian', '/ˌvedʒəˈteəriən/', ['ve-ge-TA-ri-an', 'VE-ge-ta-ri-an'], 0, 'Main stress on TA: ve-ge-TA-ri-an.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 8 ERROR SPY: POLITE REQUESTS & WORD ORDER ---------------- */
+(() => {
+  const b = task(
+    8, '🔍', 'Error Spy: Fix the Rude or Broken-Order Requests',
+    'Each sentence has ONE mistake in politeness or English sentence structure. Click the wrong bracketed part and type the fix!',
+    'В каждом предложении есть ОДНА ошибка в вежливости или порядке слов. Нажмите на ошибку и введите верный вариант.'
+  );
+  const E = [
+    ['[Give me] a large [hot chocolate], [please].', 0, ['Could I have', 'Can I have', 'I would like', 'I\'d like']],
+    ['Could I [to see] the [English] [menu], please?', 0, ['see']],
+    ['I\'d like a [without onions] [salad], [please].', 0, ['salad without onions']],
+    ['Can we [paying] by [card] [here]?', 0, ['pay']],
+    ['Would it [possible] to [split] the [bill]?', 0, ['be possible']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type polite fix...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Smooth & polite!</span>'; ok('e8_'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 9 SENTENCE STRUCTURE BUILDER ---------------- */
+(() => {
+  const b = task(
+    9, '🏗️', 'Sentence Structure Builder: Perfect Polite Order',
+    'Put the 6 pieces in clean English word order: <b>Excuse me -> Polite Opener -> Item 1 -> Item 2 -> Detail -> Please</b>.',
+    'Соберите вежливый заказ в правильном английском порядке слов.'
+  );
+  const seq = [
+    'Excuse me,',
+    'could I have',
+    'the soup of the day',
+    'and a large cappuccino',
+    'with oat milk,',
+    'please?'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Textbook-clean English! Say it aloud once!' : ' Green = right spot.';
+    if(all) ok('ord9');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 10 BLIND LISTENING DRILL #2: MOUNTAIN HUT DETAILS (CONCEALED!) ---------------- */
+(() => {
+  const b = task(
+    10, '🎧', 'Blind Listening Drill #2: Catch the Exact Detail (No Seeing!)',
+    'Listen to 4 short announcements from a busy mountain-hut waiter (scripts are <b>hidden</b>!). Catch the exact detail by ear, then repeat what you heard.',
+    'Послушайте 4 коротких сообщения официанта на горнолыжном курорте (текст скрыт!) и поймайте точную деталь на слух.'
+  );
+
+  const BLIND2 = [
+    {
+      audio: 'Hi! Today our soup of the day is hot mushroom soup, and it comes with fresh bread. Sorry, we are sold out of tomato soup.',
+      q: '1. Which soup can you order today?',
+      o: ['Mushroom soup with bread', 'Tomato soup with bread', 'Chicken soup with rice'],
+      w: 'Correct! Tomato soup is sold out; today\'s soup is mushroom soup with fresh bread.'
+    },
+    {
+      audio: 'Welcome! All indoor tables are full right now, so there is a ten-minute wait inside — or you can sit outside on the sunny terrace right away.',
+      q: '2. What is the situation with tables?',
+      o: ['10-minute wait inside, or free tables outside right now', 'No tables inside or outside for one hour', 'Free tables inside, but the terrace is closed'],
+      w: 'Spot on! 10 minutes inside, or right away on the sunny terrace.'
+    },
+    {
+      audio: 'Just a quick heads-up: our card machine is not working today because of the snowstorm, so we can only take cash. There is an ATM next to the ski lift.',
+      q: '3. How can you pay today?',
+      o: ['Cash only (ATM is next to the lift)', 'Card only, no cash', 'Card or cash — both work fine'],
+      w: 'Great catch! Cash only today; ATM is next to the ski lift.'
+    },
+    {
+      audio: 'That will be fourteen euros fifty in total — four fifty for the cappuccino and ten euros for the pasta. Would you like a receipt?',
+      q: '4. What is the total price?',
+      o: ['€14.50', '€40.50', '€10.50'],
+      w: 'Nice ear for numbers! Fourteen fifty (€14.50)!'
+    }
+  ];
+
+  BLIND2.forEach((it, i) => {
+    reg();
+    const wrap = h('div', 'q');
+    wrap.appendChild(makeConcealedAudio(it.audio, `🔊 Play Mountain Hut #${i + 1}`, 0.85));
+    const qt = h('div', 'qt', it.q);
+    qt.style.marginTop = '8px';
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = shuffle(it.o.map((t, j) => ({ t, c: j === 0 })));
+    ops.forEach(op => {
+      const btn = h('button', 'opt', op.t);
+      btn.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; btn.classList.add('good'); if(!wrong) ok('bl10_' + i); fb.textContent = it.w; }
+        else { wrong = true; btn.classList.add('bad'); btn.disabled = true; }
+      };
+      o.appendChild(btn);
+    });
+    wrap.append(qt, o, fb);
+    b.appendChild(wrap);
+  });
+})();
+
+/* ---------------- 11 INTERACTIVE MOUNTAIN HUT ORDER BUILDER ---------------- */
+(() => {
+  const b = task(
+    11, '☕', 'Order Builder: Practice Your Real Mountain-Hut Order',
+    'Click the chips to build what YOU would actually order after a morning on the snowboard! Read the full polite sentence aloud twice.',
+    'Соберите свой реальный заказ в кафе после катания и произнесите его вслух дважды.'
+  );
+  reg(1);
+  const GROUPS = [
+    { label: 'Polite Opener', opts: ['Could I have', 'I\'d like', 'Can I get'] },
+    { label: 'Warm Drink', opts: ['a cappuccino with oat milk', 'a large hot chocolate', 'a hot tea with lemon', 'a glass of still water'] },
+    { label: 'Food', opts: ['the soup of the day', 'a grilled chicken salad', 'a plate of pasta', 'a fresh croissant'] },
+    { label: 'Custom Detail', opts: ['without onions', 'without cheese', 'with bread on the side', 'with no sugar'] }
+  ];
+  const chosen = ['Could I have', 'a cappuccino with oat milk', 'the soup of the day', 'with bread on the side'];
+  const preview = h('div', 'preview-box');
+
+  function updatePreview() {
+    const endQ = chosen[0] === 'I\'d like' ? '.' : '?';
+    preview.innerHTML = `🗣️ "Excuse me, <b>${chosen[0]}</b> <b>${chosen[1]}</b> and <b>${chosen[2]}</b> <b>${chosen[3]}</b>, please${endQ}"`;
+  }
+
+  GROUPS.forEach((gr, gi) => {
+    const lbl = h('div', null, `<b>${gr.label}:</b>`);
+    lbl.style.fontSize = '0.9rem'; lbl.style.color = 'var(--plum)';
+    const row = h('div', 'chip-row');
+    gr.opts.forEach(opt => {
+      const ch = h('button', 'chip' + (chosen[gi] === opt ? ' on' : ''), opt);
+      ch.onclick = () => {
+        row.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        chosen[gi] = opt;
+        updatePreview();
+        ok('ord11_chip');
+      };
+      row.appendChild(ch);
+    });
+    b.append(lbl, row);
+  });
+
+  updatePreview();
+  b.appendChild(preview);
+  liveNoteBox(b, 'note_t11', 'Your Real Favorite Cafe Order & Allergies / Preferences', 'Write any foods she loves or avoids so we can practice ordering them cleanly...');
+})();
+
+/* ---------------- 12 LIVE ROLE-PLAY CHAT: MOUNTAIN HUT LUNCH BREAK ---------------- */
+(() => {
+  const b = task(
+    12, '📱', 'Role-Play: Lunch Break at the Ski Resort Cafe',
+    'Act out this short dialogue with your teacher, then continue live for 4 more turns (customize your order, ask for water, and ask to pay by card)!',
+    'Разыграйте диалог с преподавателем, а затем продолжите его на 4 живые реплики (изменить ингредиент, попросить воду и оплатить картой).'
+  );
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Mountain Hut Waiter (Teacher)</div>
+        <div>Welcome in from the snow! Table for two? Here are the menus — can I get you something warm to drink first?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>Yes, please! Could I have a cappuccino with oat milk and a glass of still water?</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Mountain Hut Waiter (Teacher)</div>
+        <div>Of course! Are you ready to order food too, or would you like a few more minutes?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>I'm ready! What is the soup of the day, please?</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 4 More Turns</span>
+      <span class="starter-phrase">• That sounds delicious! I'd like ... without ..., please.</span>
+      <span class="starter-phrase">• Excuse me, could we have the bill when you have a moment?</span>
+      <span class="starter-phrase">• Would it be possible to split the bill and pay by card?</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t12', 'Live Role-Play Scratchpad', 'Type new food words or polite upgrades during the role-play...');
+})();
+
+/* ---------------- 13 BLIND FAST-PACED ROLE-PLAY: 4 CONCEALED STAFF STATIONS ---------------- */
+(() => {
+  const b = task(
+    13, '🏃‍♀️', 'Blind Role-Play: 4 Cafe & Restaurant Stations (Concealed Prompts!)',
+    '<b>Listen only!</b> Your teacher clicks 🔊 (or peeks at the concealed line and speaks). Answer in 15–25 seconds using a polite request and clean word order, then tick it off!',
+    'Только на слух! Преподаватель нажимает 🔊 или читает скрытую реплику. Ответьте вежливо за 15–25 секунд.'
+  );
+  const STATIONS = [
+    { icon: '🚪', name: '1. Restaurant Host', line: 'Good evening! Welcome to Alpine Bistro. Do you have a reservation, or would you like a table for two?', starter: 'Hi! We don\'t have a reservation — could we have a table for two, please?' },
+    { icon: '☕', name: '2. Busy Barista', line: 'Next please! What can I get for you today — for here or to go? Regular milk or oat milk?', starter: 'Hi! Can I get a ... with ... milk to go / for here, please?' },
+    { icon: '🍲', name: '3. Mountain-Hut Waiter', line: 'Ready to order? Our burger comes with cheese and onions, and you can choose fries or a side salad.', starter: 'I\'d like the burger without ..., and could I have a side salad instead of fries?' },
+    { icon: '💳', name: '4. Paying & Small Mistake', line: 'Here is your bill! Wait — did you order two hot chocolates or just one? And are you paying together or separately?', starter: 'Excuse me, we only ordered one hot chocolate! And would it be possible to split the bill and pay by card?' }
+  ];
+
+  reg(STATIONS.length);
+  const g = h('div', 'card-grid');
+  STATIONS.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--coral)';
+    c.innerHTML = `<span class="card-emoji">${p.icon}</span><h4>${p.name}</h4>`;
+    c.appendChild(makeConcealedAudio(p.line, '🔊 Hear Staff Line'));
+    const st = h('div', 'starter-box');
+    st.innerHTML = `<span class="starter-label">Your Polite Starter</span><span class="starter-phrase">• ${p.starter}</span>`;
+    c.appendChild(st);
+    const btn = h('button', 'btn alt', 'Station Cleared ✔');
+    btn.style.marginTop = '10px';
+    btn.onclick = () => { btn.classList.add('good'); btn.textContent = 'Cleared ✔'; ok('st_' + idx); };
+    c.appendChild(btn);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 14 CAFE ROULETTE (45s) & POLITE MESSAGE ---------------- */
+(() => {
+  const b = task(
+    14, '🎤', 'Cafe Roulette (45s) & Quick Restaurant Note',
+    'Spin for a surprise 45-second speaking scenario. Then write a short 3-sentence message to a ski-resort restaurant to book a table and ask a polite question (use at least <b>4</b> target chunks)!',
+    'Крутите рулетку для 45-секундного монолога. Затем напишите короткое сообщение в ресторан, чтобы забронировать столик и задать вежливый вопрос (минимум 4 фразы).'
+  );
+  const CH = [
+    { q: 'You just finished a cold 2-hour snowboard lesson! Order a warm drink, a hot lunch, and ask for one change (without something).', s: 'Starter: Hi! Could I have a large ... and ... without ..., please?' },
+    { q: 'The waiter brings you sparkling water, but you ordered still water. Explain politely and ask to swap it.', s: 'Starter: Excuse me, I think there is a small mistake — I ordered still water, could I...?' },
+    { q: 'You are not ready to order yet and don\'t understand one dish on the menu. Ask for 2 more minutes and ask what is in the dish.', s: 'Starter: Could we have two more minutes, please? Also, could you tell me what is in...?' },
+    { q: 'You finished dinner with a friend. Compliment the food, ask for the bill, and ask to split it and pay by card.', s: 'Starter: Everything was delicious! Could we have the bill, please? Would it be possible to...?' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for a Cafe &amp; Restaurant Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 45 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 45; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Bon appétit! ☕👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  const W = ['table for', 'could we', 'would it be possible', 'without', 'menu', 'pay by card', 'please', 'soup'];
+  const ta = h('textarea');
+  ta.placeholder = 'Hello! Could we book a table for two at 7 PM tonight, please? Also, would it be possible to see your menu or pay by card?';
+  registerSyncField(ta, 'final_cafe_msg');
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target chunks used`;
+    if(n >= 4 && wc >= 18) ok('write14');
+  };
+  ta.addEventListener('input', upd2);
+  b.append(ta, wd, cnt);
+  upd2();
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher\'s Final Feedback & Top 3 Wins Today', 'Write 3 things she caught by ear or said super politely today + 1 quick note for Lesson 5...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('snow_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('snow_fb_room_l4');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+</body>
+</html>
+'''
+
+output_path = "Lesson_4_A2_Cafe_Restaurant_Polite_Requests_Listening.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
