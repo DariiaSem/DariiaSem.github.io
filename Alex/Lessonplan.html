@@ -1,0 +1,914 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>15-Lesson Plan &amp; 50-Word Mind Map: C1 | Project Manager Communication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --ocean: #3a7ca5;
+    --oceansoft: #e4f0f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 8px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); padding: 4px 14px; border-radius: 20px; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; white-space: nowrap; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; font-size: 0.88rem; white-space: nowrap; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -450px; width: min(430px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.12); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); margin-top: 4px; }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.95rem; background: var(--bg); resize: vertical; color: var(--ink); }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 520px; width: 100%; padding: 24px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); font-size: 1.35rem; }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; font-family: inherit; font-size: 0.96rem; border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; outline: none; }
+.modal input:focus { border-color: var(--teal); }
+.sync-tip { background: var(--tealsoft); border-left: 4px solid var(--teal); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; color: var(--ink); margin-top: 12px; }
+
+/* HERO & MAIN */
+.hero { max-width: 1040px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 5.2vw, 3.1rem); line-height: 1.08; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.05rem; max-width: 780px; }
+.pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+.pill { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 4px 14px; font-size: 0.88rem; font-weight: 700; color: var(--ink); }
+
+main { max-width: 1040px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(2) .num { background: var(--coral); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 16px; font-size: 1.01rem; }
+
+/* PHASE TABS FOR 15-LESSON ROADMAP */
+.phase-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ptab { background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 16px; font-weight: 800; font-size: 0.92rem; cursor: pointer; color: var(--ink); transition: all 0.2s; font-family: inherit; }
+.ptab:hover { border-color: var(--teal); }
+.ptab.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+.ptab.active[data-p="2"] { background: var(--coral); border-color: var(--coral); }
+.ptab.active[data-p="3"] { background: var(--plum); border-color: var(--plum); }
+
+.lesson-list { display: flex; flex-direction: column; gap: 12px; }
+.lcard { background: var(--bg); border: 1px solid var(--line); border-left: 6px solid var(--teal); border-radius: 14px; padding: 14px 16px; transition: all 0.2s; }
+.lcard.p2 { border-left-color: var(--coral); }
+.lcard.p3 { border-left-color: var(--plum); }
+.lcard.completed { background: var(--oksoft); border-color: var(--ok); border-left-color: var(--ok); }
+.lhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
+.lbadge { background: var(--ink); color: #fff; border-radius: 10px; padding: 2px 10px; font-size: 0.8rem; font-weight: 800; }
+.ltitle { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 800; color: var(--ink); flex: 1; }
+.lcheck { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 800; color: var(--mute); cursor: pointer; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 3px 12px; }
+.lcheck input { accent-color: var(--ok); width: 16px; height: 16px; cursor: pointer; }
+.lmeta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; font-size: 0.92rem; }
+.lmeta-item { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.lmeta-item b { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mute); margin-bottom: 2px; }
+
+/* PER-LESSON LIVE NOTES */
+.lnote-wrap { margin-top: 10px; }
+.lnote-ta { width: 100%; min-height: 46px; border: 1.5px dashed var(--teal); border-radius: 10px; padding: 7px 10px; font-family: inherit; font-size: 0.9rem; background: rgba(255,255,255,0.88); color: var(--ink); resize: vertical; transition: border-color 0.2s, background 0.2s; }
+.lnote-ta:focus { border-style: solid; border-color: var(--plum); background: #fff; outline: none; }
+.lnote-ta::placeholder { color: #8c8894; }
+
+/* ZOOMABLE 50-WORD MIND MAP */
+.map-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.zoom-group, .jump-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.zbtn { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 6px 12px; font-family: inherit; font-weight: 800; font-size: 0.86rem; cursor: pointer; color: var(--ink); transition: all 0.15s; }
+.zbtn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.zbtn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.zlevel { font-weight: 800; font-size: 0.9rem; color: var(--plum); min-width: 52px; text-align: center; }
+
+.tree-wrap { position: relative; background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 24px 24px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; overflow: hidden; height: 640px; cursor: grab; user-select: none; touch-action: none; }
+.tree-wrap.dragging { cursor: grabbing; }
+.tree-hint { position: absolute; bottom: 12px; right: 14px; background: rgba(255,255,255,0.92); border: 1px solid var(--line); border-radius: 20px; padding: 4px 12px; font-size: 0.8rem; font-weight: 700; color: var(--mute); pointer-events: none; z-index: 5; }
+.tree-svg { width: 100%; height: 100%; display: block; }
+
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .28; transition: opacity .3s; }
+.tline.hubline { stroke-width: 5.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3.5; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 16px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 8 5; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 6; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 7.5; }
+.hub { cursor: pointer; }
+.hub text { font-family: 'Fraunces', serif; font-size: 18px; }
+.hub:hover rect { stroke-width: 5.5; fill: var(--goldsoft); }
+.hub.done rect { fill: var(--c); }
+.hub.done text { fill: #fff; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 20px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 26px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 16px 20px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; font-size: 0.96rem; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 3px 12px; font-weight: 800; font-size: .82rem; }
+.tp-def { margin: 8px 0 4px; font-weight: 700; }
+.tp-nuance { margin: 4px 0; color: var(--teal); font-weight: 700; font-size: 0.94rem; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+.accent-btns { display: inline-flex; gap: 4px; align-items: center; }
+.say-btn { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; font-size: 0.82rem; font-weight: 800; padding: 3px 8px; color: var(--ink); font-family: inherit; transition: all 0.15s; }
+.say-btn:hover { background: var(--goldsoft); border-color: var(--gold); }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: var(--bg); border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.94rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+.btn { background: var(--teal); color: #fff; border: 2px solid var(--teal); border-radius: 12px; padding: 8px 16px; cursor: pointer; font-weight: 800; font-size: .95rem; font-family: inherit; transition: opacity 0.2s; }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn.done-btn { background: var(--ok); border-color: var(--ok); }
+.btn:hover { opacity: 0.9; }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .tree-wrap { height: 480px; } .tp-tag { margin-left: 0; } .bar { flex-wrap: wrap; } }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>C1 · PM Executive</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync so student sees all clicks and notes">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 65</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local Auto-Save (Connect Sync to share live)</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Everything you click (lessons, mind-map words) or type here and in lesson note boxes saves automatically and syncs live to your student's screen once connected.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ New C1 Vocabulary &amp; Idioms</label>
+      <textarea id="board_vocab" class="board-ta sync-note" data-note-key="board_vocab" placeholder="Add new C1 phrases, negotiation expressions, or filler words from class..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_grammar">🔧 Grammar Upgrades (Conditionals, Hedging, Sequences)</label>
+      <textarea id="board_grammar" class="board-ta sync-note" data-note-key="board_grammar" placeholder="Write upgraded sentences, hedging alternatives, or time-sequence fixes..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_accents">🎧 Native Speaker &amp; Accent Notes (UK / US / CA)</label>
+      <textarea id="board_accents" class="board-ta sync-note" data-note-key="board_accents" placeholder="Connected speech reductions, podcast clips, UK vs. US phrasing, homework..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so every lesson checkbox, unlocked Mind Map word, and typed note stays saved permanently and updates live on your student's screen.</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Student Room ID</label>
+    <input type="text" id="roomInput" placeholder="c1-pm-roadmap">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+    <div class="sync-tip">
+      <b>How it works:</b> Once connected, click <b>Copy Student Link</b> and send it to your student. Whenever either of you checks a lesson, marks a Mind Map word, or writes a note, it saves permanently in Firebase and appears live for both of you.
+    </div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">15-LESSON PLAN + 50-WORD MIND MAP · C1 EXECUTIVE COMMUNICATION</span>
+  <h1>Project Manager C1 Roadmap: Negotiations, Precision &amp; Native Nuance</h1>
+  <p>A 15-lesson communication roadmap and an interactive, zoomable 50-word C1 mind map designed for a Project Manager looking to sharpen advanced grammar, elevate negotiations, and decode British, American, and Canadian native speakers effortlessly.</p>
+  <div class="pill-row">
+    <span class="pill">📊 Project Management &amp; Negotiations</span>
+    <span class="pill">🔧 Conditionals, Hedging &amp; Time Sequences</span>
+    <span class="pill">🇬🇧🇺🇸🇨🇦 UK / US / CA Accents &amp; Fillers</span>
+    <span class="pill">🔗 Live Teacher ↔ Student Sync</span>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>15-Lesson Custom Course Plan &amp; 50-Word Mind Map · C1 Project Manager Edition ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+
+/* ---------------- PERSISTENT + LIVE SYNC STATE ENGINE ---------------- */
+const STORAGE_KEY = 'c1_pm_plan_state_v1';
+let fbRef = null;
+let isApplyingRemote = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        lessons: parsed.lessons || {},
+        words: parsed.words || {},
+        notes: parsed.notes || {}
+      };
+    }
+  } catch(e) {}
+  return { lessons: {}, words: {}, notes: {} };
+}
+
+let appState = loadState();
+const noteElements = new Map();
+let refreshLessonsUI = () => {};
+let refreshMapUI = () => {};
+
+function saveLocalState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch(e) {}
+}
+
+function updateScore() {
+  const lCount = Object.values(appState.lessons).filter(Boolean).length;
+  const wCount = Object.values(appState.words).filter(Boolean).length;
+  $('#score').textContent = (lCount + wCount) + ' / 65';
+}
+
+function setLessonDone(lessonNum, isDone) {
+  const k = String(lessonNum);
+  if(isDone) appState.lessons[k] = true;
+  else delete appState.lessons[k];
+  saveLocalState();
+  updateScore();
+  if(fbRef && !isApplyingRemote) {
+    fbRef.child('lessons/' + k).set(isDone ? true : null);
+  }
+}
+
+function setWordDone(wordIdx, isDone) {
+  const k = String(wordIdx);
+  if(isDone) appState.words[k] = true;
+  else delete appState.words[k];
+  saveLocalState();
+  updateScore();
+  if(fbRef && !isApplyingRemote) {
+    fbRef.child('words/' + k).set(isDone ? true : null);
+  }
+}
+
+const noteTimers = new Map();
+function setNoteValue(noteKey, val) {
+  appState.notes[noteKey] = val;
+  saveLocalState();
+  if(fbRef && !isApplyingRemote) {
+    clearTimeout(noteTimers.get(noteKey));
+    noteTimers.set(noteKey, setTimeout(() => {
+      fbRef.child('notes/' + noteKey).set(val);
+    }, 200));
+  }
+}
+
+function bindNoteField(el, noteKey) {
+  noteElements.set(noteKey, el);
+  el.value = appState.notes[noteKey] || '';
+  el.addEventListener('input', () => setNoteValue(noteKey, el.value));
+}
+
+// Same-browser tab sync fallback
+window.addEventListener('storage', e => {
+  if(e.key !== STORAGE_KEY || !e.newValue) return;
+  try {
+    appState = JSON.parse(e.newValue);
+    applyFullStateToUI();
+  } catch(err) {}
+});
+
+function applyFullStateToUI() {
+  isApplyingRemote = true;
+  noteElements.forEach((el, k) => {
+    const val = (appState.notes && appState.notes[k]) || '';
+    if(document.activeElement !== el && el.value !== val) {
+      el.value = val;
+    }
+  });
+  refreshLessonsUI();
+  refreshMapUI();
+  updateScore();
+  isApplyingRemote = false;
+}
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) {
+      $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Changes still save locally.';
+      return;
+    }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'c1PmPlan_' + Date.now());
+    fbRef = app.database().ref('roadmaps/' + cleanRoom);
+
+    let firstLoad = true;
+    fbRef.on('value', snap => {
+      const remote = snap.val();
+      if(firstLoad) {
+        firstLoad = false;
+        const hasLocal = Object.keys(appState.lessons).length || Object.keys(appState.words).length || Object.values(appState.notes).some(v => v && v.trim());
+        if(!remote && hasLocal) {
+          fbRef.set(appState);
+          return;
+        }
+      }
+      if(remote) {
+        appState = {
+          lessons: remote.lessons || {},
+          words: remote.words || {},
+          notes: remote.notes || {}
+        };
+        saveLocalState();
+        applyFullStateToUI();
+      }
+    });
+
+    localStorage.setItem('c1_pm_fb_url', cleanUrl);
+    localStorage.setItem('c1_pm_fb_room', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! All clicks, unlocked words, and typed notes now save & sync live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+/* Drawer & Modal Controls */
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('c1_pm_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('c1_pm_fb_room') || 'c1-pm-roadmap';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'c1-pm-roadmap';
+  if(!url) { $('#syncMsg').textContent = 'Please enter your Firebase Realtime Database URL first.'; return; }
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Student link copied! Send it to him so he opens the exact same live synced plan.';
+};
+
+document.querySelectorAll('.sync-note').forEach(el => bindNoteField(el, el.dataset.noteKey));
+
+function say(t, lang = 'en-GB') {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = lang;
+    u.rate = 0.92;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+
+const main = $('#tasks');
+function task(n, icon, navLabel, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, navLabel); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+/* ---------------- 1. THE 15-LESSON C1 ROADMAP ---------------- */
+(() => {
+  const b = task(1, '🗓️', '1. 15-Lesson Plan', 'The 15-Lesson C1 Communication Roadmap',
+    'Filter by phase or view all 15 lessons. Check off completed lessons and type shared notes directly inside any lesson card — everything saves automatically and syncs live.');
+
+  const LESSONS = [
+    { n: 1, p: 1, title: 'Executive Presence & Project Storytelling',
+      scenario: 'Briefing C-level stakeholders or new international partners on a complex project history without losing clarity.',
+      speak: '2-minute executive project brief using layered timelines + live Q&A.',
+      gram: 'Time Sequences I: Past Simple vs. Past Perfect vs. Past Perfect Continuous (By the time Q3 closed, we had been sourcing...)',
+      vocab: 'Project Mgmt & Timelines branch' },
+    { n: 2, p: 1, title: 'Managing Dependencies, Deadlines & Forecasts',
+      scenario: 'Explaining shifting milestones, lead-time bottlenecks, and projected delivery dates to international teams.',
+      speak: 'Status-call simulation: walking a nervous client through a revised critical path.',
+      gram: 'Time Sequences II: Future Perfect & Future Continuous + linkers (prior to, in the interim, by the time we sign off)',
+      vocab: 'Project Mgmt & Timelines branch' },
+    { n: 3, p: 1, title: 'Diplomatic Pushback & Advanced Hedging',
+      scenario: 'Saying "no" to unrealistic deadlines, price cuts, or scope additions while keeping partner rapport intact.',
+      speak: 'Softening blunt statements into C1 executive pushback across 6 live scenarios.',
+      gram: 'Advanced Hedging: tentative modals, distancing phrases, & qualifiers (It might be worth revisiting / I\'m not entirely convinced)',
+      vocab: 'Advanced Hedging & Pushback branch' },
+    { n: 4, p: 1, title: 'High-Stakes Risk & Contingency Planning',
+      scenario: 'Debating what went wrong in a past rollout and pitching a proactive mitigation plan for the next phase.',
+      speak: 'Post-mortem & risk-matrix discussion defending budget for a contingency plan.',
+      gram: 'Mixed Conditionals & Formal Inversion (Had we flagged this earlier, we wouldn\'t be behind schedule now / Should delays occur...)',
+      vocab: 'Project Mgmt + Negotiations' },
+    { n: 5, p: 1, title: 'Controlling the Narrative: Emphasis & Scope Creep',
+      scenario: 'Shutting down scope creep during a tense steering-committee call with precision and authority.',
+      speak: 'Reframing stakeholder demands under time pressure (Phase 1 fluency checkpoint).',
+      gram: 'Cleft Sentences & Negative Inversion for emphasis (What matters most is... / Under no circumstances can we compromise...)',
+      vocab: 'Advanced Hedging + Project Mgmt' },
+
+    { n: 6, p: 2, title: 'Negotiation Foundations: Anchoring & Value Framing',
+      scenario: 'Opening a commercial or vendor negotiation and representing your company\'s strategic interests from minute one.',
+      speak: 'Role-play: opening a procurement/partnership call and setting a strong anchor.',
+      gram: 'Conditional Bargaining I (Provided that / As long as / On condition that)',
+      vocab: 'Negotiations & Trade-Offs branch' },
+    { n: 7, p: 2, title: 'Trade-Offs, Concessions & Breaking Deadlocks',
+      scenario: 'Handling a stubborn counterpart who demands lower costs or faster turnaround without offering anything in return.',
+      speak: 'Multi-variable negotiation: trading volume, lead time, and payment terms.',
+      gram: 'Hypothetical & Supposing Structures (Suppose we were to... / Assuming your team could guarantee...)',
+      vocab: 'Negotiations & Trade-Offs branch' },
+    { n: 8, p: 2, title: 'High-Impact Presentations & Company Pitches',
+      scenario: 'Representing your company to prospective foreign clients or senior leadership with clean executive structure.',
+      speak: '5-minute structured pitch + handling mid-presentation interruptions smoothly.',
+      gram: 'Advanced Signposting, Participle Clauses & Concise Framing (Having analyzed the data, we recommend...)',
+      vocab: 'Fillers & Discourse Markers + Negotiations' },
+    { n: 9, p: 2, title: 'Surviving Hostile Q&A & Unplanned Objections',
+      scenario: 'Fielding unexpected technical, budget, or legal questions on the spot without sounding defensive or flustered.',
+      speak: 'Rapid-fire Q&A drill: buying thinking time, reframing, and bridging back to key points.',
+      gram: 'Indirect & Embedded Questions + Polite Deflection (Could I ask what assumptions that figure is based on?)',
+      vocab: 'Advanced Hedging + Fillers' },
+    { n: 10, p: 2, title: 'Closing Deals, Alignment & Escalation Calls',
+      scenario: 'Locking in verbal commitments, clarifying gray areas, and escalating a vendor failure diplomatically.',
+      speak: 'End-of-negotiation recap + live escalation call with an underperforming partner.',
+      gram: 'Subjunctive & Reporting Nuance (We insist that the revised schedule be signed off / It is imperative that...)',
+      vocab: 'Negotiations + Project Mgmt' },
+
+    { n: 11, p: 3, title: 'Decoding American Fast Speech & Corporate Idioms',
+      scenario: 'Following rapid US conference calls packed with reductions, direct feedback, and sports/business metaphors.',
+      speak: 'Listening breakdown (US clips) + reacting spontaneously to fast American turns.',
+      gram: 'Connected Speech Mechanics: flapping, linking, & weak forms (sort of -> sorta, going to -> gonna, what did you -> whadja)',
+      vocab: 'UK / US / CA Native Nuance branch' },
+    { n: 12, p: 3, title: 'Decoding British Accents & Polite Understatement',
+      scenario: 'Understanding UK colleagues (RP, Estuary, regional rhythm) and reading between the lines of British politeness.',
+      speak: 'Translating "British polite" into real business meaning + UK stakeholder role-play.',
+      gram: 'UK vs. US Pragmatics: understatement, tag questions, & softeners ("quite interesting", "with respect", "a bit of a snag")',
+      vocab: 'UK / US / CA Native Nuance + Hedging' },
+    { n: 13, p: 3, title: 'Canadian English & Cross-Atlantic Calls',
+      scenario: 'Navigating mixed UK/US/Canadian project teams where communication styles and vocabulary subtly clash.',
+      speak: 'Mediating a 3-way transatlantic alignment call (UK directness vs. North American consensus).',
+      gram: 'Cross-dialect grammar & lexical traps (table an item, presently, gotten, collective nouns)',
+      vocab: 'UK / US / CA Native Nuance branch' },
+    { n: 14, p: 3, title: 'Effortless Fillers, Discourse Markers & Turn-Taking',
+      scenario: 'Sounding natural and unscripted in fast-moving group discussions—knowing how to jump in, hold the floor, and pivot.',
+      speak: 'Unscripted debate & roundtable: using C1 fillers instead of silent pauses or "um".',
+      gram: 'Discourse Architecture: concession & contrast markers (That being said, To be fair, As it stands, For what it\'s worth)',
+      vocab: 'Fillers & Discourse Markers branch' },
+    { n: 15, p: 3, title: 'Capstone Simulation: International Steering Committee',
+      scenario: 'Full 40-minute multi-accent negotiation, company presentation, and surprise crisis Q&A.',
+      speak: 'End-to-end executive simulation + personalized C1 mastery audit & next-step roadmap.',
+      gram: 'Full C1 Synthesis: Conditionals, Hedging, Time Sequences & Natural Discourse',
+      vocab: 'All 50 Mind Map Chunks' }
+  ];
+
+  const tabs = h('div', 'phase-tabs');
+  const tabData = [
+    { id: 'all', label: 'All 15 Lessons' },
+    { id: '1', label: 'Phase 1: Precision & Framing (L1–5)' },
+    { id: '2', label: 'Phase 2: Negotiations & Pitches (L6–10)' },
+    { id: '3', label: 'Phase 3: UK/US/CA Native Fluency (L11–15)' }
+  ];
+
+  const listWrap = h('div', 'lesson-list');
+  let activeFilter = 'all';
+
+  function renderLessons(filter) {
+    activeFilter = filter;
+    listWrap.innerHTML = '';
+    LESSONS.filter(l => filter === 'all' || String(l.p) === filter).forEach(l => {
+      const isDone = !!appState.lessons[String(l.n)];
+      const card = h('div', `lcard p${l.p}` + (isDone ? ' completed' : ''));
+      card.dataset.lesson = l.n;
+      card.innerHTML = `
+        <div class="lhead">
+          <span class="lbadge">Lesson ${l.n}</span>
+          <span class="ltitle">${l.title}</span>
+          <label class="lcheck"><input type="checkbox" ${isDone ? 'checked' : ''}> Done</label>
+        </div>
+        <div style="color:var(--mute); font-size:0.95rem; font-weight:600;">📍 Scenario: ${l.scenario}</div>
+        <div class="lmeta">
+          <div class="lmeta-item"><b>🗣️ Speaking Goal</b>${l.speak}</div>
+          <div class="lmeta-item"><b>🔧 Grammar / Listening Focus</b>${l.gram}</div>
+          <div class="lmeta-item"><b>🗺️ Mind Map Focus</b>${l.vocab}</div>
+        </div>
+        <div class="lnote-wrap">
+          <textarea class="lnote-ta" placeholder="📝 Shared lesson notes (date, homework, key takeaways — visible to both teacher & student)..."></textarea>
+        </div>
+      `;
+      const cb = card.querySelector('input');
+      cb.onchange = () => {
+        card.classList.toggle('completed', cb.checked);
+        setLessonDone(l.n, cb.checked);
+      };
+      const ta = card.querySelector('.lnote-ta');
+      bindNoteField(ta, 'lesson_' + l.n);
+      listWrap.appendChild(card);
+    });
+  }
+
+  refreshLessonsUI = () => {
+    listWrap.querySelectorAll('.lcard').forEach(card => {
+      const n = card.dataset.lesson;
+      const isDone = !!appState.lessons[String(n)];
+      card.classList.toggle('completed', isDone);
+      const cb = card.querySelector('input');
+      if(cb) cb.checked = isDone;
+    });
+  };
+
+  tabData.forEach((t, idx) => {
+    const btn = h('button', 'ptab' + (idx === 0 ? ' active' : ''), t.label);
+    btn.dataset.p = t.id;
+    btn.onclick = () => {
+      tabs.querySelectorAll('.ptab').forEach(x => x.classList.remove('active'));
+      btn.classList.add('active');
+      renderLessons(t.id);
+    };
+    tabs.appendChild(btn);
+  });
+
+  b.append(tabs, listWrap);
+  renderLessons('all');
+})();
+
+/* ---------------- 2. EXPANDED 50-WORD C1 ZOOMABLE MIND MAP ---------------- */
+(() => {
+  const b = task(2, '🗺️', '2. 50-Word Mind Map', '50 High-Value C1 Chunks & Nuances (Zoomable)',
+    'Use <b>Zoom In / Zoom Out</b>, scroll wheel, or click any branch to focus closely. Tap any node to listen in <b>🇬🇧 UK / 🇺🇸 US / 🇨🇦 CA</b> accents, study the nuance, and mark it as practiced (saves & syncs live).');
+
+  const BRANCHES = [
+    { name: 'Negotiations & Trade-Offs', short: '🤝 Negotiations', icon: '🤝', color: '#1f9d8f', ang: -90, words: [
+      { w: 'ballpark figure', ipa: '/ˈbɔːlpɑːk ˈfɪɡə/', def: 'A rough numerical estimate used early in negotiations before exact quotes are finalized.', nu: 'Great for anchoring expectations without locking yourself into a binding number.', ex: 'Could you give us a ballpark figure for the tooling costs before Friday?', st: 'Just to give you a ballpark figure, we are looking at roughly...' },
+      { w: 'leverage a position', ipa: '/ˈliːvərɪdʒ ə pəˈzɪʃən/', def: 'To use an advantage (such as order volume or timing) to get better terms.', nu: 'US pronunciation: /ˈlevərɪdʒ/; UK pronunciation: /ˈliːvərɪdʒ/.', ex: 'We can leverage our long-term volume forecast to secure a 5% rebate.', st: 'In this negotiation, we should leverage our...' },
+      { w: 'meet halfway', ipa: '/miːt ˌhɑːfˈweɪ/', def: 'To compromise so both sides concede something and reach an agreement.', nu: 'Signals fairness and partnership rather than weakness.', ex: 'If you can cover the expedited freight, we can meet you halfway on the unit price.', st: 'We are willing to meet you halfway on..., provided that...' },
+      { w: 'non-negotiable', ipa: '/ˌnɒn nɪˈɡəʊʃəbəl/', def: 'A core requirement (e.g., safety, certification, or compliance) that cannot be changed.', nu: 'State it calmly and early so you don\'t waste time debating fixed boundaries.', ex: 'Full traceability and ISO compliance are strictly non-negotiable on our end.', st: 'We have flexibility on the schedule, but ... is non-negotiable.' },
+      { w: 'room for maneuver', ipa: '/ruːm fə məˈnuːvə/', def: 'The amount of flexibility you have to adjust terms, budget, or scope.', nu: 'UK spelling: manoeuvre; US spelling: maneuver.', ex: 'Our Q4 budget is tight, so we have very little room for maneuver on pricing.', st: 'On payment terms, we actually have a bit of room for maneuver if...' },
+      { w: 'sweeten the deal', ipa: '/ˈswiːtən ðə diːl/', def: 'To add an extra benefit or perk to make an offer more attractive.', nu: 'Effective when you cannot lower the price but can offer value-adds.', ex: 'To sweeten the deal, we can include priority technical support for the first year.', st: 'We can\'t reduce the base rate, but we can sweeten the deal by...' },
+      { w: 'walk-away point', ipa: '/ˈwɔːk əˌweɪ pɔɪnt/', def: 'The worst acceptable terms beyond which you will decline the deal.', nu: 'Often paired with BATNA in executive negotiation strategy.', ex: 'Before we enter the call, let\'s align internally on our walk-away point.', st: 'If the vendor pushes past our walk-away point on lead times, we will...' },
+      { w: 'in good faith', ipa: '/ɪn ɡʊd feɪθ/', def: 'Acting honestly and with genuine intent to reach a fair agreement.', nu: 'Useful when de-escalating tension or reminding a partner of shared trust.', ex: 'We shared our internal forecast in good faith, hoping to speed up approval.', st: 'We are negotiating in good faith here, so we\'d appreciate transparency on...' },
+      { w: 'sticking point', ipa: '/ˈstɪkɪŋ pɔɪnt/', def: 'A specific issue or clause that blocks an agreement from moving forward.', nu: 'Helps isolate one problem instead of letting the whole deal stall.', ex: 'The liability cap remains the main sticking point between our legal teams.', st: 'It sounds like the only remaining sticking point is...' },
+      { w: 'iron out the kinks', ipa: '/ˈaɪən aʊt ðə kɪŋks/', def: 'To resolve small remaining problems or operational details before launch.', nu: 'Natural, idiomatic alternative to "fix minor issues".', ex: 'We need one more sprint to iron out the kinks in the onboarding workflow.', st: 'Before we sign off, let\'s take 10 minutes to iron out the kinks in...' }
+    ]},
+    { name: 'Advanced Hedging & Pushback', short: '🛡️ Hedging', icon: '🛡️', color: '#7a4fa3', ang: -18, words: [
+      { w: 'with the greatest respect', ipa: '/wɪð ðə ˈɡreɪtɪst rɪˈspekt/', def: 'A formal, diplomatic opener used right before firmly disagreeing.', nu: 'Common in British boardrooms—signals firm pushback without sounding rude.', ex: 'With the greatest respect, that timeline doesn\'t account for regulatory sign-off.', st: 'With the greatest respect, I think we may be overlooking...' },
+      { w: 'to a certain extent', ipa: '/tuː ə ˈsɜːtən ɪkˈstent/', def: 'Partially true or valid, while leaving room to introduce an exception.', nu: 'Prevents sounding overly black-and-white in C1 discussions.', ex: 'I agree with that assessment to a certain extent, though regional demand varies.', st: 'That makes sense to a certain extent; however, in our project...' },
+      { w: 'not entirely convinced', ipa: '/nɒt ɪnˈtaɪəli kənˈvɪnst/', def: 'A polished, understated way to express serious doubt about a proposal.', nu: 'Much smoother than saying "I don\'t think that will work."', ex: 'I\'m not entirely convinced that switching vendors mid-quarter is worth the risk.', st: 'I hear your point, though I\'m not entirely convinced that...' },
+      { w: 'might be worth revisiting', ipa: '/maɪt biː wɜːθ ˌriːˈvɪzɪtɪŋ/', def: 'A tactful way to suggest changing a previous decision or flawed assumption.', nu: 'Avoids blaming whoever made the original call.', ex: 'Given the new material costs, it might be worth revisiting our initial scope.', st: 'Before we lock this in, it might be worth revisiting...' },
+      { w: 'slightly hesitant to', ipa: '/ˈslaɪtli ˈhezɪtənt tuː/', def: 'A diplomatic hedge for saying you are reluctant to commit or approve.', nu: 'Pairs naturally with conditional clauses explaining what you need first.', ex: 'I\'m slightly hesitant to commit to that delivery date until QA finishes testing.', st: 'I\'m slightly hesitant to sign off on that unless we can...' },
+      { w: 'correct me if I\'m wrong', ipa: '/kəˈrekt miː ɪf aɪm rɒŋ/', def: 'A polite softener used when challenging someone\'s facts or numbers.', nu: 'Lowers the other person\'s defensiveness immediately.', ex: 'Correct me if I\'m wrong, but didn\'t we agree to cap Phase 1 at $40k?', st: 'Correct me if I\'m wrong, but my understanding was that...' },
+      { w: 'as far as I can gather', ipa: '/æz fɑːr æz aɪ kæn ˈɡæðə/', def: 'Based on the information I have seen or heard so far.', nu: 'Protects your credibility when summarizing incomplete updates.', ex: 'As far as I can gather, the UK team is still waiting on final sign-off.', st: 'As far as I can gather from the last update, the bottleneck is...' },
+      { w: 'it could be argued that', ipa: '/ɪt kʊd biː ˈɑːɡjuːd ðæt/', def: 'An objective way to introduce a counter-perspective without making it personal.', nu: 'Classic C1 distancing structure for steering-committee debates.', ex: 'It could be argued that rushing the pilot will cost us more in rework later.', st: 'On the flip side, it could be argued that...' },
+      { w: 'play devil\'s advocate', ipa: '/pleɪ ˈdevəlz ˈædvəkət/', def: 'To intentionally argue the opposite side to stress-test a plan.', nu: 'Great tool for PMs who need to surface hidden risks constructively.', ex: 'Just to play devil\'s advocate for a second—what happens if the supplier misses Q2?', st: 'Let me play devil\'s advocate here: if we go with Option A, ...' },
+      { w: 'if I may push back', ipa: '/ɪf aɪ meɪ pʊʃ bæk/', def: 'A confident, respectful way to challenge a demand or assumption live.', nu: 'Shows executive authority while maintaining collaborative tone.', ex: 'If I may push back slightly on that point, our team is already at 100% capacity.', st: 'If I may push back on the timeline for a moment, ...' }
+    ]},
+    { name: 'Project Mgmt & Timelines', short: '📊 PM & Time', icon: '📊', color: '#ef6f5e', ang: 54, words: [
+      { w: 'scope creep', ipa: '/skəʊp kriːp/', def: 'Uncontrolled expansion of project requirements without extra time or budget.', nu: 'Essential PM vocabulary for protecting team capacity.', ex: 'If we don\'t document change requests formally, scope creep will derail the launch.', st: 'To prevent scope creep on this deliverable, I suggest we...' },
+      { w: 'critical path', ipa: '/ˈkrɪtɪkəl pɑːθ/', def: 'The sequence of essential tasks that directly determines the final finish date.', nu: 'Any delay on the critical path delays the entire project.', ex: 'Customs clearance is now on our critical path, so we\'re tracking it daily.', st: 'Right now, the biggest risk on our critical path is...' },
+      { w: 'bottleneck', ipa: '/ˈbɒtəlnek/', def: 'A point of congestion that slows down the entire workflow or supply chain.', nu: 'Used both for manufacturing/procurement and approval processes.', ex: 'Legal review has become our primary bottleneck this quarter.', st: 'We\'ve identified a bottleneck in..., and here is how we\'re clearing it:' },
+      { w: 'in the interim', ipa: '/ɪn ði ˈɪntərɪm/', def: 'During the temporary period between now and a future event or decision.', nu: 'High-register time-sequence linker for executive updates.', ex: 'The new contract starts in June; in the interim, we\'ll operate under the existing SLA.', st: 'While we wait for final approval, in the interim we will...' },
+      { w: 'prior to rollout', ipa: '/ˈpraɪə tuː ˈrəʊlaʊt/', def: 'Before the official launch or deployment of a product or system.', nu: 'Crisper, more executive phrasing than "before we start".', ex: 'All regional leads must complete compliance training prior to rollout.', st: 'Prior to rollout, there are two final checks we need to complete:' },
+      { w: 'by the time we sign off', ipa: '/baɪ ðə taɪm wiː saɪn ɒf/', def: 'Time-sequence clause naturally triggering Future Perfect or Past Perfect.', nu: 'Grammar anchor: "By the time we sign off, the team will have tested..."', ex: 'By the time we sign off on Phase 2, we will have cut lead times by 20%.', st: 'By the time we sign off next month, we will have...' },
+      { w: 'contingency plan', ipa: '/kənˈtɪndʒənsi plæn/', def: 'A backup strategy prepared in case a primary plan or supplier fails.', nu: 'Pairs naturally with inverted conditionals ("Should X fail...").', ex: 'Should the primary carrier face strikes, our contingency plan kicks in immediately.', st: 'Just in case we run into delays, our contingency plan is to...' },
+      { w: 'hit a snag', ipa: '/hɪt ə snæɡ/', def: 'To encounter an unexpected minor or moderate obstacle.', nu: 'Very natural in US, UK, and Canadian status calls—sounds calm, not panicked.', ex: 'We hit a small snag with the CAD files, but engineering expects a fix by noon.', st: 'Quick heads-up: we hit a bit of a snag with..., so...' },
+      { w: 'behind schedule', ipa: '/bɪˈhaɪnd ˈʃedjuːl/', def: 'Progressing more slowly than originally planned.', nu: 'UK pronunciation: /ˈʃedjuːl/; US/CA pronunciation: /ˈskedʒuːl/.', ex: 'Had we received the specs on time, we wouldn\'t be two weeks behind schedule.', st: 'We are currently slightly behind schedule due to..., but we can recover by...' },
+      { w: 'mitigate the risk', ipa: '/ˈmɪtɪɡeɪt ðə rɪsk/', def: 'To take concrete steps to reduce the likelihood or impact of a problem.', nu: 'Strong C1 verb-noun collocation for executive briefings.', ex: 'Dual-sourcing key components is the fastest way to mitigate the risk.', st: 'To mitigate the risk of supply disruption, I recommend...' }
+    ]},
+    { name: 'Fillers & Discourse Markers', short: '🎙️ Fillers', icon: '🎙️', color: '#c98a10', ang: 126, words: [
+      { w: 'that being said', ipa: '/ðæt ˈbiːɪŋ sed/', def: 'A smooth pivot used to acknowledge a point before introducing a contrast.', nu: 'One of the most versatile C1 connectors in spoken business English.', ex: 'Their unit price is very competitive; that being said, their lead times are risky.', st: 'The proposal looks solid on paper; that being said, ...' },
+      { w: 'off the top of my head', ipa: '/ɒf ðə tɒp əv maɪ hed/', def: 'From memory, without checking notes or exact documents first.', nu: 'Perfect for answering unexpected Q&A honestly while protecting accuracy.', ex: 'Off the top of my head, I believe our MOQ is 500 units, but I\'ll confirm by email.', st: 'Off the top of my head, I\'d say..., though let me double-check the exact figure.' },
+      { w: 'as it stands', ipa: '/æz ɪt stændz/', def: 'Under the current circumstances or based on the present version of a plan.', nu: 'Helps frame a status update clearly before proposing a change.', ex: 'As it stands, we don\'t have the headcount to take on a third workstream.', st: 'As it stands right now, the main issue is...' },
+      { w: 'to be fair', ipa: '/tuː biː feə/', def: 'A conversational marker used to give balanced credit or soften criticism.', nu: 'Extremely common in UK, US, and Canadian workplace banter and calls.', ex: 'They missed the deadline, though to be fair, we sent the revised brief late.', st: 'To be fair to their team, they did flag that risk back in...' },
+      { w: 'for what it\'s worth', ipa: '/fə wɒt ɪts wɜːθ/', def: 'A humble, natural way to offer advice or an insight without sounding bossy.', nu: 'Works brilliantly when speaking to senior stakeholders or clients.', ex: 'For what it\'s worth, I\'ve worked with that vendor before and their QA is top-notch.', st: 'For what it\'s worth, in my last project we solved this by...' },
+      { w: 'long story short', ipa: '/lɒŋ ˈstɔːri ʃɔːt/', def: 'Used to skip unnecessary background and jump straight to the outcome.', nu: 'Keeps executive updates crisp and saves listeners\' time.', ex: 'Long story short, customs cleared the shipment this morning.', st: 'Long story short, we managed to resolve the issue by...' },
+      { w: 'bear with me', ipa: '/beə wɪð miː/', def: 'A polite filler asking listeners for a few seconds of patience.', nu: 'Ideal when sharing your screen, pulling up a file, or gathering a thought.', ex: 'Bear with me one second while I pull up the updated Gantt chart.', st: 'Bear with me for a moment—I\'m just locating the exact clause.' },
+      { w: 'on that note', ipa: '/ɒn ðæt nəʊt/', def: 'A clean transition linking what was just said to your next agenda item.', nu: 'Makes meetings and presentations flow seamlessly.', ex: 'On that note, let\'s move on to Q3 budget allocation.', st: 'On that note, I\'d like to bring up one quick question about...' },
+      { w: 'it goes without saying', ipa: '/ɪt ɡəʊz wɪˈðaʊt ˈseɪɪŋ/', def: 'Used to emphasize an obvious, shared principle before adding your main point.', nu: 'Adds executive weight when stating core standards like quality or safety.', ex: 'It goes without saying that safety certification comes before speed.', st: 'It goes without saying that we value this partnership, which is why...' },
+      { w: 'at the end of the day', ipa: '/æt ði end əv ðə deɪ/', def: 'Ultimately; when all minor details are stripped away.', nu: 'Classic native closer to bring a long debate back to the bottom line.', ex: 'At the end of the day, the client cares about on-time delivery.', st: 'At the end of the day, our priority has to be...' }
+    ]},
+    { name: 'UK / US / CA Native Nuance', short: '🌍 Accents & Idioms', icon: '🌍', color: '#3a7ca5', ang: 198, words: [
+      { w: 'quite good (UK vs US)', ipa: '/kwaɪt ɡʊd/', def: 'In the UK, "quite" often means "fairly / just okay"; in the US/CA, it usually means "very".', nu: 'Watch British intonation! A flat "quite good" from a Brit may mean "needs work".', ex: 'UK colleague: "That draft is quite interesting" (= let\'s rethink it).', st: 'When a British partner says something is "quite good", I should check if...' },
+      { w: 'table an item (UK vs US)', ipa: '/ˈteɪbəl ən ˈaɪtəm/', def: 'Opposite meanings! UK: put on the table to discuss NOW. US/CA: postpone it for LATER.', nu: 'One of the most famous transatlantic meeting traps—always confirm!', ex: 'Just to clarify—are we tabling this for today\'s agenda or pushing it to next week?', st: 'To avoid any UK/US confusion, should we discuss this now or park it for later?' },
+      { w: 'touch base (US/CA)', ipa: '/tʌtʃ beɪs/', def: 'To reconnect briefly with someone for a quick status check.', nu: 'Ubiquitous in American and Canadian project management.', ex: 'Let\'s touch base on Thursday morning once you\'ve reviewed the quote.', st: 'I\'ll touch base with you next week as soon as we have...' },
+      { w: 'spot on (UK)', ipa: '/spɒt ɒn/', def: 'Exactly right, completely accurate.', nu: 'Warm, natural British affirmation during calls and presentations.', ex: 'Your forecast for Q2 logistics costs was absolutely spot on.', st: 'That summary is spot on—the only detail I\'d add is...' },
+      { w: 'ball is in your court', ipa: '/bɔːl ɪz ɪn jɔː kɔːt/', def: 'It is now the other person\'s turn to take action or make a decision.', nu: 'Polite way to clarify ownership without sounding pushy.', ex: 'We\'ve sent over the revised SLA, so the ball is in their court now.', st: 'We\'ve completed our side of the review, so the ball is in your court on...' },
+      { w: 'raise a red flag', ipa: '/reɪz ə red flæɡ/', def: 'To signal a warning sign or potential problem early.', nu: 'Widely used across US, Canadian, and UK corporate teams.', ex: 'The sudden 20% jump in raw material costs immediately raised a red flag.', st: 'One thing that raised a red flag for our team was...' },
+      { w: 'keep in the loop', ipa: '/kiːp ɪn ðə luːp/', def: 'To keep someone regularly informed about updates and decisions.', nu: 'Opposite: "out of the loop". Essential for stakeholder management.', ex: 'Please keep me in the loop if the supplier changes the dispatch window.', st: 'Thanks for flagging that—please keep me in the loop as it develops.' },
+      { w: 'not my cup of tea (UK)', ipa: '/nɒt maɪ kʌp əv tiː/', def: 'A polite, understated British idiom meaning you don\'t really like or prefer something.', nu: 'Great for small talk and light cultural rapport with UK colleagues.', ex: 'Networking mixers aren\'t really my cup of tea, I prefer 1-on-1 coffee chats.', st: 'Honestly, ... isn\'t really my cup of tea; I much prefer...' },
+      { w: 'take a rain check (US/CA)', ipa: '/teɪk ə reɪn tʃek/', def: 'To politely decline an invitation now while suggesting doing it another time.', nu: 'Very common in American and Canadian business hospitality.', ex: 'I\'m swamped before the deadline—mind if I take a rain check on lunch?', st: 'I\'d love to join, but could I take a rain check until next week?' },
+      { w: 'fair enough', ipa: '/feər ɪˈnʌf/', def: 'A relaxed, native way to accept someone\'s explanation or reason gracefully.', nu: 'Huge across UK, US, and Canada for acknowledging a point and moving on.', ex: 'Fair enough—if legal needs another 48 hours, we\'ll adjust the schedule.', st: 'Fair enough, that makes total sense. Let\'s aim for...' }
+    ]}
+  ];
+
+  // Controls toolbar
+  const controls = h('div', 'map-controls');
+  const zGroup = h('div', 'zoom-group');
+  const btnOut = h('button', 'zbtn', '➖ Zoom Out');
+  const zLabel = h('span', 'zlevel', '100%');
+  const btnIn = h('button', 'zbtn', '➕ Zoom In');
+  const btnReset = h('button', 'zbtn', '🔄 Reset View');
+  zGroup.append(btnOut, zLabel, btnIn, btnReset);
+
+  const jGroup = h('div', 'jump-group');
+  const btnAll = h('button', 'zbtn active', '🌐 Full Map');
+  jGroup.appendChild(btnAll);
+
+  controls.append(zGroup, jGroup);
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+
+  const BASE_W = 2600, BASE_H = 2240;
+  const cx = 1300, cy = 1120;
+
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: `0 0 ${BASE_W} ${BASE_H}`, class: 'tree-svg', role: 'group', 'aria-label': '50-word C1 vocabulary mind map' });
+  const hint = h('div', 'tree-hint', 'Drag to pan · Scroll or use buttons to zoom');
+  wrap.append(svg, hint);
+
+  const panel = h('div', 'tpanel', '<b>👆 Tap any of the 50 C1 nodes on the mind map to hear 🇬🇧 UK / 🇺🇸 US / 🇨🇦 CA pronunciation, read the nuance, and mark it as practiced.</b>');
+  b.append(controls, wrap, panel);
+
+  // ViewBox pan & zoom state
+  let vb = { x: 0, y: 0, w: BASE_W, h: BASE_H };
+  const MIN_ZOOM = 0.75, MAX_ZOOM = 3.2;
+
+  function applyVB() {
+    svg.setAttribute('viewBox', `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`);
+    const pct = Math.round((BASE_W / vb.w) * 100);
+    zLabel.textContent = pct + '%';
+  }
+
+  function zoomAround(factor, clientX, clientY) {
+    const curZoom = BASE_W / vb.w;
+    const nextZoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, curZoom * factor));
+    const newW = BASE_W / nextZoom;
+    const newH = BASE_H / nextZoom;
+
+    let rx = 0.5, ry = 0.5;
+    if(clientX != null && clientY != null) {
+      const rect = svg.getBoundingClientRect();
+      rx = (clientX - rect.left) / rect.width;
+      ry = (clientY - rect.top) / rect.height;
+    }
+    vb.x = vb.x + (vb.w - newW) * rx;
+    vb.y = vb.y + (vb.h - newH) * ry;
+    vb.w = newW;
+    vb.h = newH;
+    applyVB();
+  }
+
+  function focusRegion(targetX, targetY, zoomLevel) {
+    const newW = BASE_W / zoomLevel;
+    const newH = BASE_H / zoomLevel;
+    vb = { x: targetX - newW / 2, y: targetY - newH / 2, w: newW, h: newH };
+    applyVB();
+  }
+
+  function setJumpActive(activeBtn) {
+    jGroup.querySelectorAll('.zbtn').forEach(x => x.classList.remove('active'));
+    if(activeBtn) activeBtn.classList.add('active');
+  }
+
+  btnIn.onclick = () => { setJumpActive(null); zoomAround(1.28); };
+  btnOut.onclick = () => { setJumpActive(null); zoomAround(1 / 1.28); };
+  btnReset.onclick = () => { setJumpActive(btnAll); vb = { x: 0, y: 0, w: BASE_W, h: BASE_H }; applyVB(); };
+  btnAll.onclick = btnReset.onclick;
+
+  wrap.addEventListener('wheel', e => {
+    e.preventDefault();
+    setJumpActive(null);
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    zoomAround(factor, e.clientX, e.clientY);
+  }, { passive: false });
+
+  let dragging = false, moved = false, startX = 0, startY = 0, startVB = null;
+  wrap.addEventListener('pointerdown', e => {
+    if(e.button !== 0 && e.pointerType === 'mouse') return;
+    dragging = true; moved = false;
+    startX = e.clientX; startY = e.clientY;
+    startVB = { ...vb };
+    wrap.classList.add('dragging');
+  });
+  window.addEventListener('pointermove', e => {
+    if(!dragging) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if(Math.hypot(dx, dy) > 5) moved = true;
+    const rect = svg.getBoundingClientRect();
+    const scaleX = startVB.w / rect.width;
+    const scaleY = startVB.h / rect.height;
+    vb.x = startVB.x - dx * scaleX;
+    vb.y = startVB.y - dy * scaleY;
+    applyVB();
+  });
+  window.addEventListener('pointerup', () => {
+    if(dragging) { dragging = false; wrap.classList.remove('dragging'); }
+  });
+
+  // Render SVG graph
+  let curSel = null; // { bi, wi }
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 22).toFixed(1)} ${(my + dx / l * 22).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 84, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 10, class: 'ctext' }, center); ct1.textContent = 'C1 EXEC 50';
+  const ct2 = el('text', { x: cx, y: cy + 24, class: 'csub' }, center); ct2.textContent = '0 / 50';
+
+  function syncMapVisuals() {
+    let count = 0;
+    BRANCHES.forEach((br, bi) => {
+      let branchDone = true;
+      br.words.forEach((w, wi) => {
+        const k = String(bi * 10 + wi);
+        const isDone = !!appState.words[k];
+        if(isDone) count++;
+        else branchDone = false;
+        w.g.classList.toggle('done', isDone);
+        w.g.classList.toggle('locked', !isDone);
+        w.path.classList.toggle('on', isDone);
+        w.t.textContent = (isDone ? '✓ ' : '') + w.w;
+      });
+      br.hub.classList.toggle('done', branchDone);
+    });
+    ct2.textContent = count + ' / 50';
+    if(count === 50) { ct1.textContent = 'ALL 50 DONE!'; circ.classList.add('win'); }
+    else { ct1.textContent = 'C1 EXEC 50'; circ.classList.remove('win'); }
+
+    if(curSel) show(curSel.bi, curSel.wi, true);
+  }
+
+  refreshMapUI = syncMapVisuals;
+
+  function show(bi, wi, skipFocusReset = false) {
+    const br = BRANCHES[bi], w = br.words[wi], k = bi * 10 + wi;
+    if(curSel && !skipFocusReset) {
+      BRANCHES[curSel.bi].words[curSel.wi].g.classList.remove('sel');
+    }
+    curSel = { bi, wi };
+    w.g.classList.add('sel');
+    const cleanSpeech = w.w.replace(/\s*\([^)]*\)/g, '');
+    const isDone = !!appState.words[String(k)];
+
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head">
+        <span class="tp-word">${w.w}</span>
+        <span class="accent-btns">
+          <button class="say-btn" data-lang="en-GB" title="Listen in British English">🇬🇧 UK</button>
+          <button class="say-btn" data-lang="en-US" title="Listen in American English">🇺🇸 US</button>
+          <button class="say-btn" data-lang="en-CA" title="Listen in Canadian English">🇨🇦 CA</button>
+        </span>
+        <span class="tp-ipa">${w.ipa}</span>
+        <span class="tp-tag">${br.icon} ${br.name}</span>
+      </div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-nuance">💡 Nuance: ${w.nu}</p>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box">
+        <span class="starter-label">Executive Speaking Starter</span>
+        <span class="starter-phrase">• ${w.st}</span>
+      </div>`;
+
+    panel.querySelectorAll('.say-btn').forEach(sb => {
+      sb.onclick = () => say(cleanSpeech, sb.dataset.lang);
+    });
+
+    const btn = h('button', 'btn' + (isDone ? ' done-btn' : ''), isDone ? 'Practiced ✔ (Click to undo)' : '🔓 Mark as Practiced');
+    btn.style.marginTop = '12px';
+    btn.onclick = () => {
+      setWordDone(k, !isDone);
+      syncMapVisuals();
+    };
+    panel.appendChild(btn);
+  }
+
+  // 3 collision-free tiers per branch: 3 + 4 + 3 = 10 words
+  const TIERS = [
+    { rx: 550, ry: 485, offs: [-21, 0, 21] },
+    { rx: 825, ry: 725, offs: [-27, -9, 9, 27] },
+    { rx: 1085, ry: 955, offs: [-20, 0, 20] }
+  ];
+
+  BRANCHES.forEach((br, bi) => {
+    const [hx, hy] = pos(270, 240, br.ang);
+    const [fx, fy] = pos(700, 610, br.ang);
+
+    const jbtn = h('button', 'zbtn', br.short);
+    jbtn.onclick = () => { setJumpActive(jbtn); focusRegion(fx, fy, 1.95); };
+    jGroup.appendChild(jbtn);
+
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}`, tabindex: 0, role: 'button', 'aria-label': 'Zoom to ' + br.name }, nodes);
+    el('rect', { x: hx - 125, y: hy - 26, width: 250, height: 52, rx: 26 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    hub.addEventListener('click', () => { if(!moved) { setJumpActive(jbtn); focusRegion(fx, fy, 1.95); } });
+    br.hub = hub;
+
+    let wi = 0;
+    TIERS.forEach(tier => {
+      tier.offs.forEach(off => {
+        const w = br.words[wi];
+        const thisWi = wi;
+        const [lx, ly] = pos(tier.rx, tier.ry, br.ang + off);
+        w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+        const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button', 'aria-label': w.w }, nodes);
+        const wd = Math.max(144, w.w.length * 9.3 + 42);
+        el('rect', { x: lx - wd / 2, y: ly - 21, width: wd, height: 42, rx: 21 }, g);
+        w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+        w.g = g;
+        const act = () => { if(!moved) show(bi, thisWi); };
+        g.addEventListener('click', act);
+        g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); show(bi, thisWi); } });
+        wi++;
+      });
+    });
+  });
+
+  applyVB();
+  syncMapVisuals();
+  updateScore();
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('c1_pm_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('c1_pm_fb_room');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+</body>
+</html>
+'''
+
+output_path = "C1_Project_Manager_15_Lesson_Plan_and_50_Word_Map.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
