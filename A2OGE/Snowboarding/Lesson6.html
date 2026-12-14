@@ -1,0 +1,1294 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 6: A2 | Trail Maps, Slopes &amp; Mountain Weather</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* HIDDEN-BY-DEFAULT RUSSIAN TRANSLATIONS */
+.ru-text {
+    display: none;
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 4px;
+    background: var(--tealsoft);
+    border-left: 3px solid var(--teal);
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+body.show-ru .ru-text,
+.task.show-ru-local .ru-text,
+.hero.show-ru-local .ru-text {
+    display: block;
+}
+
+/* CONCEALED TEACHER-ONLY TEXT (BLIND LISTENING) */
+.conceal-wrap {
+    margin: 8px 0;
+    background: var(--plumsoft);
+    border: 1.5px dashed var(--plum);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+.conceal-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.conceal-btn {
+    background: #fff;
+    border: 1.5px solid var(--plum);
+    color: var(--plum);
+    border-radius: 14px;
+    padding: 4px 12px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+}
+.conceal-btn:hover { background: var(--plum); color: #fff; }
+.conceal-body {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    border-radius: 8px;
+    font-weight: 700;
+    color: var(--ink);
+    display: none;
+}
+.conceal-wrap.open .conceal-body { display: block; }
+body.teacher-reveal .conceal-body { display: block; }
+
+/* VIDEO BOX WITH OPTIONAL AUDIO-ONLY CURTAIN */
+.video-box {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    margin: 12px auto;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 2px solid var(--line);
+    background: #18181f;
+    aspect-ratio: 16 / 9;
+}
+.video-box iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+.video-curtain {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #2b2a33, #4a3a5e);
+    color: #fff;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    z-index: 4;
+    pointer-events: none;
+}
+.video-box.audio-only .video-curtain { display: flex; }
+.video-curtain span { font-size: 2.5rem; margin-bottom: 8px; }
+.video-curtain b { font-family: 'Fraunces', serif; font-size: 1.25rem; }
+.video-curtain small { color: #e2d9f3; margin-top: 6px; font-size: 0.9rem; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; flex-wrap: wrap; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.pill-btn.ru-on { border-color: var(--teal); background: var(--teal); color: #fff; }
+.pill-btn.script-on { border-color: var(--plum); background: var(--plum); color: #fff; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.42rem; flex: 1; }
+.task-ru-btn { background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px; padding: 3px 10px; font-size: 0.78rem; font-weight: 800; color: var(--mute); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.task-ru-btn:hover, .task.show-ru-local .task-ru-btn { border-color: var(--teal); background: var(--tealsoft); color: var(--teal); }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.card-emoji { font-size: 1.85rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+.rev-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 9px; border-radius: 12px; background: var(--plumsoft); color: var(--plum); margin-bottom: 6px; }
+
+/* INTERACTIVE TRAIL MAP SVG */
+.trail-map-box { background: linear-gradient(180deg, #dff1fb 0%, #f4f9fc 55%, #ffffff 100%); border: 2px solid var(--line); border-radius: 20px; padding: 12px; overflow: hidden; }
+.trail-svg { width: 100%; height: auto; display: block; }
+.run-btn { cursor: pointer; transition: opacity 0.2s; }
+.run-btn:hover { opacity: 0.85; }
+.run-pill { cursor: pointer; }
+.run-pill rect { transition: all 0.2s; }
+.run-pill:hover rect { stroke-width: 4; }
+.run-info { margin-top: 12px; background: #fff; border: 2px solid var(--line); border-left: 8px solid var(--teal); border-radius: 16px; padding: 16px 18px; }
+.run-badge { display: inline-block; padding: 2px 12px; border-radius: 16px; color: #fff; font-weight: 800; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14.5px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 14px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; min-width: 155px; }
+.pron .ipa { color: var(--mute); min-width: 125px; font-family: monospace; font-size: 0.92rem; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, NOTES, TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.03rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.02rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.05rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* BUILDER CHIPS */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+.chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.preview-box { background: #fff; border: 2px solid var(--plum); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.42rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+textarea { width: 100%; min-height: 100px; resize: vertical; margin-bottom: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>L06 · A2</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="teacherScriptBtn" title="Reveal or conceal all teacher-only audio scripts">🔒 Scripts: HIDDEN</button>
+    <button class="pill-btn" id="globalRuBtn" title="Show/hide all Russian translations">🇷🇺 RU: OFF</button>
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 0</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in Lesson 6 saves automatically and syncs live between teacher and student when connected to Firebase.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ New Slope, Snow &amp; Weather Words</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type live trail-map words or weather phrases during speaking..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Gentle Fixes (There is/are &amp; Comparatives)</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: more wide -> wider / There is icy spots -> There are icy spots..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Practice Notes</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Look up your real resort's trail map online and pick 2 green/blue runs to describe..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything typed in Lesson 6 appears instantly on your student's screen (and vice versa).</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="snowboard-lesson-6">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">WINTER SPORTS PREP · LESSON 06 · A2 SPEAKING &amp; LISTENING</span>
+  <h1>Trail Maps, Slopes &amp; Mountain Weather</h1>
+  <p>Read a ski resort trail map like a local, compare green vs. blue runs, talk about fresh powder, icy spots, wind, and fog — and tell your instructor which slope you feel ready for!</p>
+  <div class="ru-text" style="max-width:740px; margin:8px auto 0; text-align:left;">🇷🇺 Карта трасс и погода в горах: зелёные и синие спуски, лёд, пухляк, ветер, туман и видимость.</div>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🗣️ Speaking Goal</small>Trail-map discussion: telling your instructor which slope you feel ready for and which one looks too steep.</div>
+    <div class="goal-chip"><small>🔧 Grammar Bit</small>There is / There are + Comparatives (This blue run is wider and less icy than that one)</div>
+    <div class="goal-chip"><small>🗺️ Mind Map Focus</small>Resort &amp; Lifts branch (Trail map, green/blue/red runs, powder, icy snow, fog &amp; wind)</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 06 · Trail Maps, Slopes &amp; Mountain Weather · A2 Winter Sports Prep ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s']/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-US', rate=0.88) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = l;
+    u.rate = rate;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+
+/* ---------------- GLOBAL TOGGLES (RU & TEACHER SCRIPTS HIDDEN BY DEFAULT) ---------------- */
+const globalRuBtn = $('#globalRuBtn');
+globalRuBtn.onclick = () => {
+  const on = document.body.classList.toggle('show-ru');
+  globalRuBtn.classList.toggle('ru-on', on);
+  globalRuBtn.textContent = on ? '🇷🇺 RU: ON' : '🇷🇺 RU: OFF';
+};
+
+const teacherScriptBtn = $('#teacherScriptBtn');
+teacherScriptBtn.onclick = () => {
+  const on = document.body.classList.toggle('teacher-reveal');
+  teacherScriptBtn.classList.toggle('script-on', on);
+  teacherScriptBtn.textContent = on ? '🔓 Scripts: SHOWN' : '🔒 Scripts: HIDDEN';
+};
+
+/* ---------------- HELPER: CONCEALED AUDIO + TEACHER SCRIPT BLOCK ---------------- */
+function makeConcealedAudio(text, label='🔊 Play Audio (No Text)', rate=0.86) {
+  const wrap = h('div', 'conceal-wrap');
+  const bar = h('div', 'conceal-bar');
+  const playBtn = h('button', 'btn', label);
+  playBtn.style.padding = '5px 12px';
+  playBtn.style.fontSize = '0.86rem';
+  playBtn.onclick = () => say(text, 'en-GB', rate);
+
+  const slowBtn = h('button', 'btn alt', '🐢 Slower');
+  slowBtn.style.padding = '5px 10px';
+  slowBtn.style.fontSize = '0.82rem';
+  slowBtn.onclick = () => say(text, 'en-GB', 0.72);
+
+  const peekBtn = h('button', 'conceal-btn', '🔒 Teacher Script (Hidden)');
+  peekBtn.onclick = () => {
+    const open = wrap.classList.toggle('open');
+    peekBtn.textContent = open ? '👁️ Hide Script' : '🔒 Teacher Script (Hidden)';
+  };
+
+  bar.append(playBtn, slowBtn, peekBtn);
+  const body = h('div', 'conceal-body', `🗣️ "${text}"`);
+  wrap.append(bar, body);
+  return wrap;
+}
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'snow_l6_';
+let fbRef = null;
+const syncElements = new Map();
+
+function saveLocal(key, val) { try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {} }
+function loadLocal(key) { try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; } }
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'snowL6_' + Date.now());
+    fbRef = app.database().ref('lessons/' + cleanRoom);
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+    localStorage.setItem('snow_fb_url', cleanUrl);
+    localStorage.setItem('snow_fb_room_l6', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('snow_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('snow_fb_room_l6') || 'snowboard-lesson-6';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'snowboard-lesson-6';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr, ruInstr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  const head = h('div', 'thead');
+  head.innerHTML = `<span class="num">${icon}</span><h2>${title}</h2>`;
+  const ruBtn = h('button', 'task-ru-btn', '🇷🇺 Перевод');
+  ruBtn.title = 'Show/hide Russian for this task';
+  ruBtn.onclick = () => {
+    const on = s.classList.toggle('show-ru-local');
+    ruBtn.textContent = on ? '🇷🇺 Скрыть' : '🇷🇺 Перевод';
+  };
+  head.appendChild(ruBtn);
+  s.appendChild(head);
+  const p = h('p', 'instr', instr);
+  s.appendChild(p);
+  if(ruInstr) s.appendChild(h('div', 'ru-text', '🇷🇺 ' + ruInstr));
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q');
+    q.innerHTML = `<div class="qt">${it.q}${it.ru ? `<div class="ru-text">🇷🇺 ${it.ru}</div>` : ''}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], ru: x[3], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 MEMORY CHECK: LESSON 5 REVIEW ---------------- */
+(() => {
+  const b = task(
+    1, '🧠', 'Memory Check: Lesson 5 (Edges, Turns & Ski Lifts)',
+    'Quick 2-minute flashback before we open the trail map! Answer 4 checks from Lesson 5, then react by ear to 2 concealed prompts.',
+    'Быстрая проверка Урока 5 (канты, повороты и подъёмники): 4 вопроса + 2 фразы на слух.'
+  );
+
+  mcq(b, [
+    { q: 'L5 · Choose the grammatically correct question at the chairlift:', ru: 'Выберите правильный вопрос на кресельном подъёмнике:', o: ['How do I get off safely?', 'How I get off safely?', 'How do I to get off safely?'], w: 'Always "How do I + base verb?"!' },
+    { q: 'L5 · On which edge do you face UP the mountain?', ru: 'На каком канте вы стоите лицом вверх по склону?', o: ['toe edge', 'heel edge', 'flat base'], w: 'Toe edge = facing up; heel edge = facing down!' },
+    { q: 'L5 · What do you pull down across your lap after sitting on the chairlift?', ru: 'Что вы опускаете после посадки на креселку?', o: ['the safety bar', 'the magic carpet', 'the T-bar'], w: 'Always warn your neighbors before pulling the safety bar down!' },
+    { q: 'L5 · You want to ask the operator to reduce the chairlift speed. You say: "Could you ___?"', ru: 'Попросить замедлить подъёмник:', o: ['slow the chairlift down, please', 'slowing the chairlift down', 'to slow the chairlift down'], w: 'Could you slow the chairlift down, please?' }
+  ], 'mem6_');
+
+  const box2 = h('div', 'rich-card');
+  box2.style.marginTop = '12px';
+  box2.style.borderTop = '4px solid var(--coral)';
+  box2.innerHTML = `<span class="rev-badge">👂 Quick Blind-Ear Flashback</span><h4>Listen &amp; Reply Aloud!</h4>`;
+  box2.appendChild(makeConcealedAudio('Before we ride the chairlift, should you strap out your back foot or keep both feet strapped in?', '🔊 Play Flashback #1 (Chairlift)'));
+  box2.appendChild(makeConcealedAudio('Great job on your heel edge! Are you ready to try falling leaf on your toe edge next?', '🔊 Play Flashback #2 (Edges)'));
+  b.appendChild(box2);
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE: TRAIL MAPS, SLOPES & WEATHER ---------------- */
+(() => {
+  const b = task(
+    2, '🗺️', 'Vocab Skill Tree: Slopes, Snow & Mountain Weather (12 Chunks)',
+    'Twelve essential words for reading trail maps and talking about snow & weather. Tap each node to listen (🔊), say the starter aloud, and unlock it.',
+    '12 важных фраз про трассы, состояние снега и погоду в горах. Нажмите на узел, послушайте (🔊), скажите фразу вслух и откройте его.'
+  );
+  const BR = [
+    { name: 'Trail Map & Colors', icon: '🗺️', color: '#1f9d8f', ang: -135, words: [
+      { w: 'trail map', ipa: '/treɪl mæp/', def: 'A resort map showing all lifts, colored runs, and mountain cafes.', ru: 'карта трасс курорта', ex: 'Let\'s check the trail map to find an easy green run.', st: 'Could you show me on the trail map where we are?' },
+      { w: 'green / blue run', ipa: '/ɡriːn bluː rʌn/', def: 'Beginner (green) and easy-intermediate (blue) slopes on a European map.', ru: 'зелёная / синяя трасса', ex: 'This blue run is wider and easier than the red one.', st: 'I feel ready for an easy blue run today!' },
+      { w: 'steep run', ipa: '/stiːp rʌn/', def: 'A slope that drops sharply and makes you pick up speed quickly.', ru: 'крутой спуск', ex: 'That red trail looks like a very steep run.', st: 'Is there a gentler way around this steep run?' }
+    ]},
+    { name: 'Snow Conditions', icon: '❄️', color: '#ef6f5e', ang: -45, words: [
+      { w: 'fresh powder', ipa: '/freʃ ˈpaʊdər/', def: 'Soft, deep, newly fallen snow that feels smooth and forgiving.', ru: 'свежий пухляк', ex: 'It snowed all night, so there is fresh powder everywhere!', st: 'Falling on fresh powder is much softer than on ice!' },
+      { w: 'icy snow', ipa: '/ˈaɪsi snəʊ/', def: 'Hard, slippery snow where your board edge can slide easily.', ru: 'лёд / обледенелый снег', ex: 'Be careful in the shade — there are some icy patches there.', st: 'This slope is less icy in the morning than in the afternoon.' },
+      { w: 'groomed slope', ipa: '/ɡruːmd sləʊp/', def: 'A smooth, flat piste prepared overnight by snow machines.', ru: 'подготовленная / ратраченная трасса', ex: 'A freshly groomed slope is the best place to practice turns.', st: 'I prefer a wide, groomed slope while I am still learning.' }
+    ]},
+    { name: 'Mountain Weather', icon: '🌫️', color: '#c98a10', ang: 45, words: [
+      { w: 'low visibility', ipa: '/ləʊ ˌvɪzəˈbɪləti/', def: 'When fog, clouds, or heavy snow make it hard to see far ahead.', ru: 'плохая видимость', ex: 'There is low visibility at the summit because of the clouds.', st: 'Because of the low visibility, let\'s stay lower down.' },
+      { w: 'foggy / windy', ipa: '/ˈfɒɡi ˈwɪndi/', def: 'Covered in thick mist/fog, or with strong cold mountain wind.', ru: 'туманно / ветрено', ex: 'It is much windier at the top than in the village.', st: 'Is the gondola still open if it gets too windy?' },
+      { w: 'sunny terrace', ipa: '/ˈsʌni ˈterəs/', def: 'A warm outdoor deck at a mountain hut for resting in the sun.', ru: 'солнечная терраса', ex: 'There is a sunny terrace right at the bottom of the blue run!', st: 'Let\'s take a break on the sunny terrace after this run.' }
+    ]},
+    { name: 'Choosing Your Run', icon: '🧭', color: '#7a4fa3', ang: 135, words: [
+      { w: 'wide slope', ipa: '/waɪd sləʊp/', def: 'A broad trail with lots of space to make big, slow turns.', ru: 'широкий склон', ex: 'This green run is much wider than the narrow path.', st: 'I feel safer on a wide slope with plenty of room.' },
+      { w: 'crowded', ipa: '/ˈkraʊdɪd/', def: 'Full of many skiers and snowboarders on the same run.', ru: 'людный / многолюдный', ex: 'The beginner slope is less crowded at 9 AM than at noon.', st: 'That run looks too crowded — is there a quieter one?' },
+      { w: 'feel ready for', ipa: '/fiːl ˈredi fɔːr/', def: 'Feeling confident and prepared to try a slightly harder slope.', ru: 'чувствовать себя готовой к', ex: 'I feel ready for a blue run, but not a red run yet!', st: 'Honestly, I don\'t feel ready for a steep run today.' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Trail maps and mountain weather vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to listen, check what it means, and say the starter aloud.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'TRAIL MAP';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'READY!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <div class="ru-text">🇷🇺 ${w.ru}</div>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Say It Aloud Right Now</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this chunk');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 94, y: hy - 24, width: 188, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(375, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(205, Math.max(115, w.w.length * 9.2 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 VIDEO LISTENING: EUROPEAN SKI RUN COLORS (90 SECONDS) ---------------- */
+(() => {
+  const b = task(
+    3, '🎬', 'Video Listening: European Ski Resort Run Colors (1 min 22 sec)',
+    'Watch this fast 90-second guide to European trail maps (or click <b>🙈 Hide Video</b> for a blind-ear challenge!). Listen for green, blue, red, black, and yellow runs — then answer 5 True/False questions.',
+    'Посмотрите короткое 90-секундное видео о цветах трасс в Европе (можно скрыть видео для тренировки на слух!), затем ответьте на 5 вопросов True/False.'
+  );
+
+  const ctrl = h('div', null);
+  ctrl.style.display = 'flex';
+  ctrl.style.flexWrap = 'wrap';
+  ctrl.style.gap = '8px';
+  ctrl.style.justifyContent = 'center';
+  ctrl.style.marginBottom = '10px';
+
+  const curtainBtn = h('button', 'btn', '🙈 Hide Video (Audio-Only Mode)');
+  const ytLink = h('a', 'btn alt', '↗ Open on YouTube');
+  ytLink.href = 'https://www.youtube.com/watch?v=O3ROYMNcOuo';
+  ytLink.target = '_blank';
+  ytLink.rel = 'noopener';
+  ytLink.style.textDecoration = 'none';
+
+  const fullLink = h('a', 'btn alt', '🎬 Full 6-Min Guide (Optional)');
+  fullLink.href = 'https://www.youtube.com/watch?v=APe6ktFbl-w';
+  fullLink.target = '_blank';
+  fullLink.rel = 'noopener';
+  fullLink.style.textDecoration = 'none';
+
+  ctrl.append(curtainBtn, ytLink, fullLink);
+  b.appendChild(ctrl);
+
+  const vbox = h('div', 'video-box');
+  vbox.innerHTML = `
+    <iframe src="https://www.youtube.com/embed/O3ROYMNcOuo?rel=0" title="European Ski Resort Terrain Levels Explained in 90 seconds" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <div class="video-curtain">
+      <span>🎧</span>
+      <b>Audio-Only Mode Active</b>
+      <small>Listen for: France vs. Austria, green/blue/red/black, and yellow ski routes!</small>
+    </div>
+  `;
+  b.appendChild(vbox);
+
+  curtainBtn.onclick = () => {
+    const hidden = vbox.classList.toggle('audio-only');
+    curtainBtn.textContent = hidden ? '👀 Show Video' : '🙈 Hide Video (Audio-Only Mode)';
+  };
+
+  tf(b, [
+    ['1. Green runs are designed for new riders who are learning basic skills.', true, 'Yes! Green runs are gentle (up to around 16% gradient) for beginners.', 'Зелёные трассы созданы для новичков, осваивающих базовые навыки.'],
+    ['2. Every European country uses green runs on its trail maps.', false, 'Good catch! Greens are common in France, but countries like Austria often start at blue.', 'В каждой европейской стране на картах есть зелёные трассы.'],
+    ['3. In Europe, red runs are an intermediate level between blue and black.', true, 'Yes! Red runs sit between moderate blue slopes and expert black runs.', 'В Европе красные трассы — промежуточный уровень между синими и чёрными.'],
+    ['4. Black runs are the easiest marked slopes at European resorts.', false, 'The opposite! Black runs are the most demanding marked runs (over 40% gradient) for experts.', 'Чёрные трассы — самые лёгкие маркированные склоны в Европе.'],
+    ['5. Yellow dashed lines or orange diamonds mark ungroomed ski routes.', true, 'Yes — common in Switzerland, Austria, and parts of Germany; controlled for avalanches, but ungroomed!', 'Жёлтые пунктирные линии обозначают неподготовленные (нератраченные) маршруты.']
+  ], 'vid6_');
+})();
+
+/* ---------------- 4 PRONUNCIATION: WEATHER & SLOPE WORDS ---------------- */
+(() => {
+  const b = task(
+    4, '🗣️', 'Say It Right: Snow & Mountain Weather Words',
+    'Press 🔊, listen carefully, and click the right stress or sound. Repeat each word aloud twice!',
+    'Нажмите 🔊, послушайте и выберите правильное ударение или звук. Повторите каждое слово вслух дважды.'
+  );
+  const P = [
+    ['visibility', '/ˌvɪzəˈbɪləti/', ['vi-si-BI-li-ty', 'VI-si-bi-li-ty'], 0, 'Main stress on BI: vi-si-BI-li-ty!'],
+    ['powder', '/ˈpaʊdər/', ['POW-der (/aʊ/)', 'PO-der (/əʊ/)'], 0, 'Rhymes with "louder": POW-der!'],
+    ['mountain', '/ˈmaʊntən/', ['MOUN-tin (2 syllables)', 'moun-TAIN'], 0, 'Stress on the 1st syllable: MOUN-tin.'],
+    ['crowded', '/ˈkraʊdɪd/', ['CROW-ded (/aʊ/)', 'CRO-ded (/əʊ/)'], 0, 'Rhymes with "cloud": CROW-ded!'],
+    ['icy', '/ˈaɪsi/', ['EYE-see (/aɪ/)', 'EE-see (/iː/)'], 0, 'Starts like "ice": EYE-see!'],
+    ['groomed', '/ɡruːmd/', ['1 syllable (/ɡruːmd/)', '2 syllables (groom-ed)'], 0, 'Just 1 smooth syllable: groomed (/ɡruːmd/)!']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 5 GRAMMAR BIT: THERE IS / THERE ARE + COMPARATIVES ---------------- */
+(() => {
+  const b = task(
+    5, '🔧', 'Grammar Bit: "There is / There are" + Comparatives',
+    'Use <b>There is / There are</b> to describe snow & weather on the mountain, and <b>Comparatives</b> to compare two slopes on the trail map.',
+    'Используйте <b>There is / There are</b> для описания погоды и снега на склоне, а <b>сравнительную степень</b> — чтобы сравнивать две трассы на карте.'
+  );
+
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Pattern</th><th>Rule</th><th>Trail Map &amp; Weather Examples</th></tr>
+    <tr>
+      <td class="en">There is / There are</td>
+      <td><b>There is</b> + singular / uncountable (fog, wind, powder)<br><b>There are</b> + plural (icy spots, trees, many riders)</td>
+      <td><b>There is</b> fresh powder at the top.<br><b>There is</b> thick fog near the lift.<br><b>There are</b> some icy spots on the red run.</td>
+    </tr>
+    <tr>
+      <td class="en">Short adj + -er + than</td>
+      <td>1 syllable (wide, steep, soft) or -y (icy, easy, windy -> <b>-ier</b>)</td>
+      <td>This blue run is <b>wider than</b> that one.<br>The green slope is <b>easier than</b> the blue run.<br>It is <b>windier</b> at the top!</td>
+    </tr>
+    <tr>
+      <td class="en">more / less + adj + than</td>
+      <td>Long adjectives (crowded, comfortable, difficult) OR <b>less + ANY adj</b></td>
+      <td>Run 4 is <b>more crowded than</b> Run 2.<br>This blue run is <b>less icy than</b> the red one.<br>The green slope is <b>less steep</b>!</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>Quick Speech Check:</b><br>
+  ❌ This run is <b>more wide</b> than that one. → ✅ This run is <b>wider</b> than that one.<br>
+  ❌ <b>There is</b> many icy spots today. → ✅ <b>There are</b> many icy spots today.<br>
+  ❌ <b>There are</b> a lot of fog. → ✅ <b>There is</b> a lot of fog. (Fog, snow, wind, powder = uncountable -> <b>There is</b>!)<br>
+  <div class="ru-text">🇷🇺 Запомните: <b>fog, wind, snow, powder</b> — неисчисляемые (всегда <b>There is</b>). А для мягкого сравнения можно легко ставить <b>less + любое прилагательное</b> (less icy, less steep, less crowded)!</div>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAP FILL: THERE IS/ARE + COMPARATIVES ---------------- */
+(() => {
+  const b = task(
+    6, '📝', 'Mountain Report Check: Complete the 5 Sentences',
+    'Choose the right form, then read all 5 sentences aloud smoothly!',
+    'Выберите правильный вариант и прочитайте все 5 предложений вслух.'
+  );
+  const G = [
+    ['___ a lot of fresh powder on the beginner slope this morning!', ['There is', 'There are', 'It are'], 'There is'],
+    ['Be careful — ___ some icy spots near the trees.', ['there are', 'there is', 'they is'], 'there are'],
+    ['This blue run is ___ than the narrow trail on the left.', ['wider', 'more wide', 'widest'], 'wider'],
+    ['Let\'s ride Run 2 — it is ___ than the main slope at noon.', ['less crowded', 'crowdeder', 'less more crowded'], 'less crowded'],
+    ['The red run is much ___ than the blue run, so I am not ready for it yet.', ['steeper', 'more steep', 'steep'], 'steeper']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(g[1]).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[2]) { s.className = 'good'; ok('gf'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 7 INTERACTIVE ALPINE TRAIL MAP EXPLORER ---------------- */
+(() => {
+  const b = task(
+    7, '🏔️', 'Interactive Trail Map: Click Each Run & Tell Your Instructor!',
+    'Click any of the 4 colored runs on <b>Sunny Peak Resort</b> below. Read the snow & weather conditions, then tell your instructor aloud whether you feel ready for it or prefer another run!',
+    'Нажимайте на 4 цветные трассы на карте курорта ниже и рассказывайте инструктору вслух, готовы ли вы ехать по этому склону.'
+  );
+  reg(4);
+
+  const RUNS = [
+    {
+      id: 'green', color: '#2e9d5b', label: 'GREEN #1 · Sunny Meadow',
+      badge: 'Green · Beginner',
+      cond: 'Wide, freshly groomed slope · Sunny · No wind · Very gentle',
+      ru: 'Широкий подготовленный склон, солнечно, без ветра, очень пологий.',
+      starter: 'There is no wind on Sunny Meadow, and it is wider and easier than the other runs — I feel totally ready for this one!'
+    },
+    {
+      id: 'blue', color: '#2563eb', label: 'BLUE #4 · Pine Valley',
+      badge: 'Blue · Easy-Intermediate',
+      cond: 'Long, medium width · Fresh powder on the sides · Less crowded than Green #1 · Sunny terrace at the bottom',
+      ru: 'Длинная трасса средней ширины, свежий пухляк по краям, меньше людей, внизу солнечная терраса.',
+      starter: 'Pine Valley looks less crowded than the green run, and there is fresh powder! Should we try it slowly together?'
+    },
+    {
+      id: 'red', color: '#dc2626', label: 'RED #7 · Eagle Ridge',
+      badge: 'Red · Intermediate',
+      cond: 'Steep in the middle · Some icy spots in the shade · A bit windy near the top',
+      ru: 'Крутая в середине, есть обледенелые участки в тени, ветрено наверху.',
+      starter: 'Honestly, Eagle Ridge looks too steep for me right now, and there are icy spots. Can we stick to the blue run instead?'
+    },
+    {
+      id: 'black', color: '#1f2937', label: 'BLACK #9 · Ice Wall',
+      badge: 'Black · Expert Only',
+      cond: 'Very steep & narrow · Low visibility & thick fog at the summit · Icy snow',
+      ru: 'Очень крутая и узкая, плохая видимость и густой туман на вершине, лёд.',
+      starter: 'No way! There is low visibility and thick fog on Ice Wall, and it is much steeper and icier than I can handle!'
+    }
+  ];
+
+  const mbox = h('div', 'trail-map-box');
+  mbox.innerHTML = `
+    <svg viewBox="0 0 840 360" class="trail-svg" role="group" aria-label="Interactive Alpine Resort Trail Map">
+      <!-- Mountains -->
+      <polygon points="30,330 220,70 430,330" fill="#e2edf5" stroke="#c8dbe8" stroke-width="2"/>
+      <polygon points="270,330 510,35 760,330" fill="#d5e6f2" stroke="#bdd3e3" stroke-width="2"/>
+      <polygon points="560,330 710,115 830,330" fill="#e6f0f7" stroke="#c8dbe8" stroke-width="2"/>
+      <!-- Snow caps -->
+      <polygon points="220,70 175,132 220,120 265,132" fill="#ffffff"/>
+      <polygon points="510,35 450,118 510,100 570,118" fill="#ffffff"/>
+      <polygon points="710,115 675,165 710,156 745,165" fill="#ffffff"/>
+      <!-- Sun & Cloud -->
+      <circle cx="95" cy="65" r="24" fill="#f2b33d"/>
+      <text x="510" y="24" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="13" fill="#475569">🌫️ Summit 2,400m (Fog &amp; Wind)</text>
+      <!-- Gondola Line -->
+      <line x1="160" y1="315" x2="510" y2="60" stroke="#7a4fa3" stroke-width="3" stroke-dasharray="8 6"/>
+      <text x="305" y="185" font-family="Nunito" font-weight="800" font-size="12" fill="#7a4fa3" transform="rotate(-36 305 185)">🚡 Main Gondola</text>
+      <!-- Colored Runs -->
+      <path class="run-btn" data-run="0" d="M220,115 Q160,210 120,315" fill="none" stroke="#2e9d5b" stroke-width="8" stroke-linecap="round"/>
+      <path class="run-btn" data-run="1" d="M510,75 Q370,175 270,315" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
+      <path class="run-btn" data-run="2" d="M510,75 Q560,185 520,315" fill="none" stroke="#dc2626" stroke-width="8" stroke-linecap="round"/>
+      <path class="run-btn" data-run="3" d="M510,75 Q660,155 715,315" fill="none" stroke="#1f2937" stroke-width="8" stroke-linecap="round"/>
+      <!-- Clickable Run Pills -->
+      <g class="run-pill" data-run="0">
+        <rect x="42" y="218" width="142" height="30" rx="15" fill="#2e9d5b" stroke="#fff" stroke-width="2.5"/>
+        <text x="113" y="238" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="12.5">🟢 #1 Sunny Meadow</text>
+      </g>
+      <g class="run-pill" data-run="1">
+        <rect x="275" y="212" width="132" height="30" rx="15" fill="#2563eb" stroke="#fff" stroke-width="2.5"/>
+        <text x="341" y="232" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="12.5">🔵 #4 Pine Valley</text>
+      </g>
+      <g class="run-pill" data-run="2">
+        <rect x="462" y="192" width="130" height="30" rx="15" fill="#dc2626" stroke="#fff" stroke-width="2.5"/>
+        <text x="527" y="212" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="12.5">🔴 #7 Eagle Ridge</text>
+      </g>
+      <g class="run-pill" data-run="3">
+        <rect x="615" y="155" width="118" height="30" rx="15" fill="#1f2937" stroke="#fff" stroke-width="2.5"/>
+        <text x="674" y="175" text-anchor="middle" fill="#fff" font-family="Nunito" font-weight="800" font-size="12.5">⚫ #9 Ice Wall</text>
+      </g>
+      <!-- Base Village & Hut -->
+      <rect x="215" y="312" width="128" height="28" rx="12" fill="#fff" stroke="#eadfce" stroke-width="2"/>
+      <text x="279" y="330" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="12" fill="#2b2a33">☕ Sunny Terrace</text>
+    </svg>
+  `;
+
+  const info = h('div', 'run-info', '<b>👆 Click any colored run (#1, #4, #7, or #9) on the trail map to inspect it and discuss it aloud with your instructor!</b>');
+  b.append(mbox, info);
+
+  function selectRun(idx) {
+    const r = RUNS[idx];
+    info.style.borderLeftColor = r.color;
+    info.innerHTML = `
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:6px;">
+        <span class="run-badge" style="background:${r.color}">${r.badge}</span>
+        <strong style="font-family:'Fraunces',serif; font-size:1.25rem;">${r.label}</strong>
+      </div>
+      <div style="font-weight:700; color:var(--ink);">❄️ Conditions: ${r.cond}</div>
+      <div class="ru-text">🇷🇺 ${r.ru}</div>
+      <div class="starter-box">
+        <span class="starter-label">Say This Aloud to Your Instructor</span>
+        <span class="starter-phrase">• "${r.starter}"</span>
+      </div>
+    `;
+    ok('map7_' + idx);
+  }
+
+  mbox.querySelectorAll('[data-run]').forEach(el => {
+    el.addEventListener('click', () => selectRun(+el.dataset.run));
+  });
+
+  liveNoteBox(b, 'note_t7', 'Trail-Map Discussion Notes', 'Compare 2 runs aloud (e.g., Green #1 vs. Blue #4) — teacher types great comparatives she used...');
+})();
+
+/* ---------------- 8 ERROR SPY ---------------- */
+(() => {
+  const b = task(
+    8, '🔍', 'Error Spy: Fix the Trail-Map & Weather Slips',
+    'Each sentence has ONE mistake in <b>There is/are</b> or <b>Comparatives</b>. Click the wrong bracketed phrase and type the fix!',
+    'В каждом предложении есть ОДНА ошибка в There is/are или сравнительной степени. Нажмите на ошибку и введите верный вариант.'
+  );
+  const E = [
+    ['[There is] many icy [spots] on the red [run].', 0, ['There are']],
+    ['This blue slope is [more wide] than the [narrow] [path].', 0, ['wider']],
+    ['[There are] a lot of thick [fog] at the [summit].', 0, ['There is']],
+    ['Fresh powder is much [more soft] than [icy] [snow].', 0, ['softer']],
+    ['Sunny Meadow is [less steeper] than [Pine] [Valley].', 0, ['less steep']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e8_'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 9 SENTENCE STRUCTURE BUILDER ---------------- */
+(() => {
+  const b = task(
+    9, '🏗️', 'Slope Comparison Builder',
+    'Put the 6 chunks in clean English word order to compare two runs and suggest the better one.',
+    'Соберите предложение в правильном порядке, чтобы сравнить две трассы и предложить более комфортную.'
+  );
+  const seq = [
+    'There is a lot of icy snow',
+    'on the red run,',
+    'so let\'s take',
+    'the blue run instead —',
+    'it is wider and less crowded',
+    'than that one!'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Super natural! Say it aloud once!' : ' Green = right spot.';
+    if(all) ok('ord9');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 10 BLIND LISTENING DRILL: MORNING MOUNTAIN WEATHER REPORT ---------------- */
+(() => {
+  const b = task(
+    10, '🎧', 'Blind Listening Drill: Mountain Weather & Slope Updates (No Seeing!)',
+    'Press 🔊 (or let your teacher read the concealed script). Catch the exact weather and slope detail by ear without looking at the text!',
+    'Слушайте без опоры на текст! Поймайте точные детали о погоде и состоянии трасс на слух.'
+  );
+
+  const BLIND = [
+    {
+      audio: 'Good morning, riders! It snowed all night, so there is fresh powder on all green and blue runs. The sun is out and there is almost no wind!',
+      q: '1. What are the conditions this morning?',
+      o: ['Fresh powder, sunny, and almost no wind', 'Icy snow and strong wind everywhere', 'Heavy fog and closed beginner slopes'],
+      w: 'Dream snowboard morning: fresh powder, sun, and almost no wind!'
+    },
+    {
+      audio: 'Attention please: the top gondola is closed right now because it is too windy at the summit. All lower chairlifts and green runs are open.',
+      q: '2. Why is the top gondola closed?',
+      o: ['It is too windy at the summit', 'There is not enough snow', 'The slopes are too crowded'],
+      w: 'Great catch! Too windy at the summit — lower chairlifts are open.'
+    },
+    {
+      audio: 'Quick tip from ski patrol: there is low visibility and thick fog on Red Run 7, so beginners should stay on the wider blue and green runs near the trees.',
+      q: '3. Where should beginners ride right now?',
+      o: ['On the wider blue and green runs near the trees', 'At the very top of Red Run 7', 'On the black expert run'],
+      w: 'Spot on! Trees also help visibility when it is foggy.'
+    },
+    {
+      audio: 'In the afternoon, the sunny side gets softer, while the shady side gets icier. Pine Valley is less icy and wider than Eagle Ridge!',
+      q: '4. Which run is wider and less icy in the afternoon?',
+      o: ['Pine Valley', 'Eagle Ridge', 'The shady red run'],
+      w: 'Yes! Pine Valley is wider and less icy than Eagle Ridge.'
+    }
+  ];
+
+  BLIND.forEach((it, i) => {
+    reg();
+    const wrap = h('div', 'q');
+    wrap.appendChild(makeConcealedAudio(it.audio, `🔊 Play Mountain Report #${i + 1}`, 0.85));
+    const qt = h('div', 'qt', it.q);
+    qt.style.marginTop = '8px';
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = shuffle(it.o.map((t, j) => ({ t, c: j === 0 })));
+    ops.forEach(op => {
+      const btn = h('button', 'opt', op.t);
+      btn.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; btn.classList.add('good'); if(!wrong) ok('bl10_' + i); fb.textContent = it.w; }
+        else { wrong = true; btn.classList.add('bad'); btn.disabled = true; }
+      };
+      o.appendChild(btn);
+    });
+    wrap.append(qt, o, fb);
+    b.appendChild(wrap);
+  });
+})();
+
+/* ---------------- 11 INTERACTIVE SLOPE-CHOICE BUILDER ---------------- */
+(() => {
+  const b = task(
+    11, '🧭', 'Slope-Choice Builder: Tell Your Instructor What You Feel Ready For',
+    'Click the chips to build a clear, honest recommendation for your next run. Read it aloud twice!',
+    'Соберите уверенный ответ для инструктора о том, к какой трассе вы готовы, и прочитайте вслух дважды.'
+  );
+  reg(1);
+  const GROUPS = [
+    { label: 'What You See (There is/are)', opts: ['There is fresh powder today', 'There are some icy spots on the red run', 'There is low visibility at the top'] },
+    { label: 'Run You Want', opts: ['the green beginner slope', 'the easy blue run', 'Pine Valley'] },
+    { label: 'Why (Comparative)', opts: ['wider and less crowded', 'less icy and softer', 'gentler and easier'] },
+    { label: 'Readiness', opts: ['I feel ready for it!', 'I don\'t feel ready for a steep run yet.', 'Can we try it slowly together?'] }
+  ];
+  const chosen = ['There are some icy spots on the red run', 'the easy blue run', 'wider and less crowded', 'Can we try it slowly together?'];
+  const preview = h('div', 'preview-box');
+
+  function updatePreview() {
+    preview.innerHTML = `🗣️ "${chosen[0]}, so I prefer <b>${chosen[1]}</b>. It looks <b>${chosen[2]}</b> than the other slope. <b>${chosen[3]}</b>"`;
+  }
+
+  GROUPS.forEach((gr, gi) => {
+    const lbl = h('div', null, `<b>${gr.label}:</b>`);
+    lbl.style.fontSize = '0.9rem'; lbl.style.color = 'var(--plum)';
+    const row = h('div', 'chip-row');
+    gr.opts.forEach(opt => {
+      const ch = h('button', 'chip' + (chosen[gi] === opt ? ' on' : ''), opt);
+      ch.onclick = () => {
+        row.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        chosen[gi] = opt;
+        updatePreview();
+        ok('choice11');
+      };
+      row.appendChild(ch);
+    });
+    b.append(lbl, row);
+  });
+
+  updatePreview();
+  b.appendChild(preview);
+})();
+
+/* ---------------- 12 LIVE ROLE-PLAY CHAT: CHECKING THE TRAIL MAP ---------------- */
+(() => {
+  const b = task(
+    12, '📱', 'Role-Play: Reading the Trail Map Together at the Top',
+    'Act out this short dialogue with your teacher, then continue live for 4 more turns to pick your route down to the sunny terrace!',
+    'Разыграйте диалог с преподавателем, а затем продолжите его на 4 живые реплики, выбирая маршрут вниз к кафе.'
+  );
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Instructor (Teacher)</div>
+        <div>Look at the trail map! We can take Blue Run 4 through the trees, or try the start of Red Run 7. What do you think?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>Hmm, Red Run 7 looks too steep for me today! How is the snow on Blue Run 4?</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Instructor (Teacher)</div>
+        <div>Blue Run 4 is freshly groomed and much wider than Run 7 — plus there is less wind near the trees.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>Awesome, I feel ready for Blue Run 4! Are there any icy spots I should watch out for?</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 4 More Turns</span>
+      <span class="starter-phrase">• Is it less crowded than the beginner slope right now?</span>
+      <span class="starter-phrase">• Look at those clouds — is there low visibility lower down too?</span>
+      <span class="starter-phrase">• Can we finish near the sunny terrace for a hot chocolate break?</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t12', 'Live Role-Play Scratchpad', 'Type helpful weather/slope words live during the role-play...');
+})();
+
+/* ---------------- 13 BLIND FAST-PACED ROLE-PLAY: 4 TRAIL-MAP STATIONS ---------------- */
+(() => {
+  const b = task(
+    13, '🏃‍♀️', 'Blind Role-Play: 4 Mountain-Weather & Slope Stations (Concealed Prompts!)',
+    '<b>Listen only!</b> Your teacher clicks 🔊 (or peeks at the concealed line and speaks). Reply in 15–25 seconds using <b>There is/are</b> + a <b>Comparative</b>, then tick it off!',
+    'Только на слух! Преподаватель включает 🔊 или читает скрытую реплику. Ответьте за 15–25 секунд, используя There is/are и сравнение.'
+  );
+  const STATIONS = [
+    { icon: '🟢', name: '1. Green vs. Blue', line: 'You nailed the green slope! Do you feel ready for a blue run, or do you want one more run on the green slope first?', starter: 'I feel ready for a blue run if it is wide and groomed! / Let\'s do one more green run because it is less steep.' },
+    { icon: '🌫️', name: '2. Sudden Fog & Wind', line: 'Whoa, the weather changed fast! There is thick fog at the top now — should we go up the gondola or stay on the lower runs?', starter: 'There is too much fog and low visibility at the top! Let\'s stay on the lower runs — it is less windy down here.' },
+    { icon: '🧊', name: '3. Icy Afternoon Snow', line: 'It is 3 PM and this shady slope is getting icy. How do you feel about the snow here?', starter: 'There are too many icy spots here! Is there a sunnier run that is softer and less icy than this one?' },
+    { icon: '🗺️', name: '4. Asking a Local Rider', line: 'Hey! Looking at the trail map? Are you trying to find the easiest way back down to the village?', starter: 'Yes, please! Which blue or green run is wider and less crowded right now?' }
+  ];
+
+  reg(STATIONS.length);
+  const g = h('div', 'card-grid');
+  STATIONS.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--coral)';
+    c.innerHTML = `<span class="card-emoji">${p.icon}</span><h4>${p.name}</h4>`;
+    c.appendChild(makeConcealedAudio(p.line, '🔊 Hear Prompt'));
+    const st = h('div', 'starter-box');
+    st.innerHTML = `<span class="starter-label">Your Spoken Starter</span><span class="starter-phrase">• ${p.starter}</span>`;
+    c.appendChild(st);
+    const btn = h('button', 'btn alt', 'Station Cleared ✔');
+    btn.style.marginTop = '10px';
+    btn.onclick = () => { btn.classList.add('good'); btn.textContent = 'Cleared ✔'; ok('st_' + idx); };
+    c.appendChild(btn);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 14 MOUNTAIN ROULETTE (45s) & MORNING TEXT ---------------- */
+(() => {
+  const b = task(
+    14, '🎤', 'Mountain Roulette (45s) + Morning Weather Message',
+    'Spin for a 45-second speaking prompt. Then write a short 3-sentence morning text to your friend or instructor describing the mountain weather and which run you want to try (use at least <b>4</b> target chunks)!',
+    'Крутите рулетку для 45-секундного монолога. Затем напишите короткое утреннее сообщение про погоду в горах и выбор трассы (минимум 4 целевые фразы).'
+  );
+  const CH = [
+    { q: 'Compare a green run and a blue run on a European trail map. Which one do you feel ready for, and why?', s: 'Starter: A green run is gentler and wider than a blue run, so...' },
+    { q: 'Describe your dream snowboarding morning: sun, snow conditions, wind, and how crowded the slopes are.', s: 'Starter: On my dream morning, there is fresh powder, it is sunny, and the slopes are less crowded...' },
+    { q: 'Your friend wants to take you down a red run, but you see icy spots and fog. Politely say no and suggest a better run!', s: 'Starter: Honestly, that red run looks too steep for me, and there are icy spots! Let\'s take...' },
+    { q: 'Explain to a beginner why European trail maps have green, blue, red, and black runs — and what yellow dashed lines mean!', s: 'Starter: In Europe, green runs are for beginners, blue runs are easy-intermediate, and...' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for a Trail-Map &amp; Weather Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 45 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 45; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Great mountain sense! 🏔️👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  const W = ['there is', 'there are', 'fresh powder', 'icy', 'wider', 'less crowded', 'blue run', 'feel ready', 'visibility', 'trail map'];
+  const ta = h('textarea');
+  ta.placeholder = 'Good morning! Look outside — there is fresh powder everywhere! I checked the trail map, and the blue run looks wider and less crowded today...';
+  registerSyncField(ta, 'final_l6_msg');
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target chunks used`;
+    if(n >= 4 && wc >= 18) ok('write14');
+  };
+  ta.addEventListener('input', upd2);
+  b.append(ta, wd, cnt);
+  upd2();
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher\'s Final Feedback & Top 3 Wins Today', 'Write 3 things she nailed today (trail map, comparatives, blind listening) + 1 quick note for Lesson 7 (Safety, Falling & Ski Patrol)...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('snow_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('snow_fb_room_l6');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+</body>
+</html>
+'''
+
+output_path = "Lesson_6_A2_Trail_Maps_Slopes_Mountain_Weather.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
