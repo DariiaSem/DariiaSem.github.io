@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 17: C1 | UK Bureaucracy &amp; All Passives</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); }
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; }
+
+.hero { max-width: 960px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.1rem; max-width: 720px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 60px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.05rem; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card-emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* MINDMAP */
+.mindmap { display: flex; flex-direction: column; gap: 16px; align-items: center; margin-bottom: 20px; padding: 20px; background: var(--goldsoft); border-radius: 20px; border: 2px dashed var(--gold); }
+.mm-core { background: var(--ink); color: #fff; font-family: 'Fraunces', serif; font-size: 1.65rem; padding: 12px 24px; border-radius: 30px; font-weight: 800; z-index: 2; position: relative; text-align: center; }
+.mm-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.mm-branch { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
+.mm-branch h4 { color: var(--teal); margin-bottom: 8px; font-family: 'Nunito', sans-serif; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+.mm-branch ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mm-branch li { background: var(--bg); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; border: 1px solid var(--line); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.05rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* VOCAB FLIP CARDS */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.vcard { position: relative; height: 205px; cursor: pointer; }
+.vocab-front, .vocab-def { position: absolute; inset: 0; border-radius: 16px; padding: 14px; transition: opacity .25s; display: flex; flex-direction: column; justify-content: center; border: 2px solid var(--line); }
+.vocab-front { background: #fff; opacity: 1; align-items: center; text-align: center; gap: 4px; }
+.vocab-def { background: var(--tealsoft); opacity: 0; font-size: .88rem; overflow: auto; align-items: center; text-align: center; gap: 6px; border-color: var(--teal); font-weight: 600; }
+.vcard:hover .vocab-front, .vcard.flip .vocab-front { opacity: 0; }
+.vcard:hover .vocab-def, .vcard.flip .vocab-def { opacity: 1; }
+.en { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.35rem; color: var(--coral); }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.25rem; min-width: 155px; }
+.pron .ipa { color: var(--mute); min-width: 145px; font-family: monospace; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+
+/* GAP FILL & TOOLKIT */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.03rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.05rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.03rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.1rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 1rem; font-weight: 600; position: relative; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.75rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--coral); }
+td.def { color: var(--mute); }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.98rem; }
+textarea { width: 100%; min-height: 120px; resize: vertical; margin-bottom: 8px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* UA HOVER */
+.ua-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ua-hover:hover { background: var(--tealsoft); }
+.ua-hover::after { content: attr(data-ua); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ua-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 600px) { .match { grid-template-columns: 1fr; } .mm-branches { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="bar"><b>L17 · C1</b><div id="nav"></div><div class="score">⭐ <span id="score">0 / 0</span></div></div>
+
+<div class="hero">
+  <span class="tag">LIFE IN THE UK · LESSON 17 · C1</span>
+  <h1>UK Bureaucracy: Visas, Banks &amp; Admin Limbo</h1>
+  <p>Navigate the maze of UK bank accounts, Home Office visas, proof of address, and ongoing admin. Master <i>All Passive Structures</i>—from core tense passives to C1 reporting passives and causatives—through sharp, real-world discussion.</p>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 17 · UK Bureaucracy &amp; All Passives · C1 Everyday &amp; Institutional English ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+function flip(front, def) {
+  const c = h('div', 'vcard');
+  c.innerHTML = `<div class="vocab-front">${front}</div><div class="vocab-def">${def}</div>`;
+  c.onclick = () => c.classList.toggle('flip');
+  return c;
+}
+
+/* ---------------- 1 WARM-UP SPEAKING ---------------- */
+(() => {
+  const b = task(1, '🏛️', 'Warm-Up: Welcome to UK Admin', 'Discuss these opening prompts aloud. Use the passive starting phrases to frame your experience.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🔁</span>
+      <h4>The Proof-of-Address Paradox</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">To open a traditional UK bank account, you need proof of address (like a utility bill). To get a utility bill or flat, you need a UK bank account. How do newcomers break this circle?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• New arrivals are routinely asked to provide documents that cannot be obtained until...</span>
+        <span class="starter-phrase">• Fortunately, digital banks have made it easier to get an account opened without...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">✉️</span>
+      <h4>British Admin Politeness</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">In the UK, an email saying "Your query is being reviewed in due course" can mean a six-week wait. Is polite, vague language comforting or maddening when your visa is on the line?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Being told that your application is still being processed with no deadline makes people feel...</span>
+        <span class="starter-phrase">• Personally, I would rather be given an honest six-week estimate than...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+
+  mcq(b, [
+    { q: 'What idiom describes an impossible circular rule where Requirement A cannot be met without Requirement B, and vice versa?', o: ['A Catch-22', 'A paper trail', 'A loophole'] },
+    { q: 'Excessive official rules, forms, and procedures that delay simple actions are commonly called...', o: ['red tape', 'green light', 'blue slip'] }
+  ], 'q1_');
+})();
+
+/* ---------------- 2 VOCABULARY MINDMAP ---------------- */
+(() => {
+  const b = task(2, '🧠', 'Vocabulary Mindmap', 'Explore eight C1 terms for discussing UK bureaucracy, banking checks, visa delays, and institutional admin.');
+  const mm = h('div', 'mindmap');
+  mm.innerHTML = `
+    <div class="mm-core">UK Bureaucracy &amp; Admin (C1)</div>
+    <div class="mm-branches">
+      <div class="mm-branch" style="border-color: var(--teal)">
+        <h4>Obstacles &amp; Loops</h4>
+        <ul>
+          <li><b>Red tape:</b> Rigid official rules and paperwork that slow down progress.</li>
+          <li><b>Catch-22:</b> A no-win paradox where two requirements mutually block each other.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--coral)">
+        <h4>Delays &amp; Waiting</h4>
+        <ul>
+          <li><b>Backlog:</b> An accumulation of uncompleted applications or unprocessed cases.</li>
+          <li><b>Limbo:</b> An uncertain, suspended state while waiting for an official decision.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--plum)">
+        <h4>Checks &amp; Rules</h4>
+        <ul>
+          <li><b>Verification:</b> The formal process of confirming identity, address, or immigration status.</li>
+          <li><b>Compliance:</b> Strict adherence to legal, banking, or Home Office regulations.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--gold)">
+        <h4>Power &amp; Action</h4>
+        <ul>
+          <li><b>Escalation:</b> Pushing a stalled case up to a senior officer or ombudsman.</li>
+          <li><b>Jurisdiction:</b> The official authority of an agency or local council to make decisions.</li>
+        </ul>
+      </div>
+    </div>
+  `;
+  b.appendChild(mm);
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right', 'Press 🔊, listen, then click the <b>stressed syllable</b> of these C1 bureaucracy terms.');
+  const P = [
+    ['bureaucracy', '/bjʊəˈrɒkrəsi/', ['bu', 'reau', 'cra', 'cy'], 1, 'Stress on REAU.'],
+    ['verification', '/ˌverɪfɪˈkeɪʃən/', ['ver', 'i', 'fi', 'ca', 'tion'], 3, 'Stress on CA.'],
+    ['jurisdiction', '/ˌdʒʊərɪsˈdɪkʃən/', ['ju', 'ris', 'dic', 'tion'], 2, 'Stress on DIC.'],
+    ['escalation', '/ˌeskəˈleɪʃən/', ['es', 'ca', 'la', 'tion'], 2, 'Stress on LA.'],
+    ['compliance', '/kəmˈplaɪəns/', ['com', 'pli', 'ance'], 1, 'Stress on PLI.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 VOCAB FLIP CARDS + MICRO-SPEAKING ---------------- */
+(() => {
+  const b = task(4, '🎴', 'Concept Check &amp; Micro-Speaking', 'Tap each card to reveal the definition and a passive speaking starter. Finish the sentence aloud.');
+  const V = [
+    ['Backlog', 'A pile-up of unprocessed applications causing long delays.', 'Starter: Thousands of visa renewals are currently being held up by a backlog that...'],
+    ['Catch-22', 'A circular dilemma where each requirement demands the other first.', 'Starter: When newcomers are caught in a proof-of-address Catch-22, they are often forced to...'],
+    ['Escalation', 'Raising an unresolved issue to a higher level of authority.', 'Starter: My complaint had been ignored for six weeks until an escalation was finally...'],
+    ['Limbo', 'Being stuck in administrative uncertainty with no clear timeline.', 'Starter: Being left in visa limbo means you cannot be promoted, cannot travel, and...']
+  ];
+  const g = h('div', 'cards');
+  V.forEach(v => {
+    const f = `<div class="en">${v[0]}</div><button class="say" title="Listen">🔊</button><small style="color:var(--mute); margin-top:6px;">tap to flip</small>`;
+    const d = `<div>${v[1]}</div><div style="color:var(--plum); font-size:0.82rem; margin-top:6px;">${v[2]}</div>`;
+    const c = flip(f, d);
+    c.querySelector('.say').onclick = e => { e.stopPropagation(); say(v[0]); };
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 5 MATCH THE UK ADMIN SCENARIO ---------------- */
+(() => {
+  const b = task(5, '🧩', 'Match the UK Admin Reality', 'Click the C1 term on the left, then match it to its real-world UK bureaucracy scenario on the right.');
+  const pairs = [
+    ['Red tape', 'Requiring a wet-ink signature posted by Royal Mail to change a single phone number.'],
+    ['Backlog', 'A 14-week wait for a National Insurance number because thousands of applications arrived at once.'],
+    ['Verification', 'Generating a 9-character Home Office share code so a landlord can confirm your Right to Rent.'],
+    ['Compliance', 'A bank freezing a new account until anti-money-laundering checks are fully cleared.'],
+    ['Limbo', 'Living in the UK on Section 3C leave while waiting months for a visa extension decision.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[1], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 6 GRAMMAR 1: ALL CORE TENSE & MODAL PASSIVES (DETAILED) ---------------- */
+(() => {
+  const b = task(6, '⚖️', 'Grammar 1: Complete Guide to Core Tense &amp; Modal Passives', 'Bureaucracy is the natural home of the Passive Voice—because the <b>document, rule, or applicant</b> matters more than the anonymous clerk processing it. Every passive uses <b>be (in the required tense) + V3 (past participle)</b>.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Passive Form</th><th>Formula &amp; Exact Usage</th><th>UK Bureaucracy Example</th></tr>
+    <tr>
+      <td class="en">Present Simple Passive</td>
+      <td><b>am / is / are + V3</b><br>Routine procedures, standing rules, and automated policies that always apply.</td>
+      <td>Every tenancy agreement <b>is checked</b> for Right to Rent compliance.</td>
+    </tr>
+    <tr>
+      <td class="en">Present Continuous Passive</td>
+      <td><b>am / is / are + being + V3</b><br>An administrative process happening <i>right now</i> or around this current period (often used for waiting/delays).</td>
+      <td>Your bank application <b>is currently being reviewed</b> by our fraud team.</td>
+    </tr>
+    <tr>
+      <td class="en">Past Simple Passive</td>
+      <td><b>was / were + V3</b><br>A single completed action in the past where the time is finished or specific.</td>
+      <td>My National Insurance letter <b>was posted</b> to the wrong flat last month.</td>
+    </tr>
+    <tr>
+      <td class="en">Past Continuous Passive</td>
+      <td><b>was / were + being + V3</b><br>An ongoing background process in the past, often interrupted by another event.</td>
+      <td>While my biometrics <b>were being scanned</b>, the Home Office portal crashed.</td>
+    </tr>
+    <tr>
+      <td class="en">Present Perfect Passive</td>
+      <td><b>have / has + been + V3</b><br>A past action with a <i>present result</i>, or an event completed at an unspecified time up to now.</td>
+      <td>My eVisa share code <b>has been accepted</b>, so I can finally start work.</td>
+    </tr>
+    <tr>
+      <td class="en">Past Perfect Passive</td>
+      <td><b>had + been + V3</b><br>An action completed <i>before</i> another past milestone (essential for explaining admin disasters in sequence).</td>
+      <td>By the time I called the council, my file <b>had already been archived</b> by mistake.</td>
+    </tr>
+    <tr>
+      <td class="en">Future &amp; Going-To Passive</td>
+      <td><b>will be + V3</b> / <b>is going to be + V3</b><br>Promises, official timelines, predictions, or scheduled institutional changes.</td>
+      <td>A decision <b>will be emailed</b> within eight weeks.<br>Paper BRP cards <b>are going to be replaced</b> entirely.</td>
+    </tr>
+    <tr>
+      <td class="en">Modal &amp; Past Modal Passive</td>
+      <td><b>modal + be + V3</b> (present/future)<br><b>modal + have been + V3</b> (past deduction or criticism of a missed step).</td>
+      <td>Proof of address <b>must be uploaded</b> as a PDF.<br>That error <b>should have been spotted</b> before approval.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>3 Golden Passive Rules (Avoid Classic Mistakes):</b><br>
+  1. <b>By vs. With:</b> Use <b>by</b> for the agent/doer (<i>rejected <b>by</b> the Home Office</i>), and <b>with</b> for the instrument/method (<i>signed <b>with</b> blue ink / verified <b>with</b> a share code</i>).<br>
+  2. <b>Intransitive Verbs NEVER become Passive:</b> Verbs without an object (<i>happen, arrive, wait, disappear, exist, consist</i>) cannot be passive. ❌ <i>The delay was happened</i> → ✅ <i>The delay happened.</i><br>
+  3. <b>No Present/Past Perfect Continuous Passive:</b> Avoid clunky forms like <i>has been being processed</i>. Use <b>Present Perfect Passive</b> (<i>has been processed</i>) or active continuous (<i>They have been processing it</i>) instead.`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 7 CORE PASSIVES PRACTICE + SPEAKING ---------------- */
+(() => {
+  const b = task(7, '📝', 'Core Passives Precision', 'Select the exact passive form to match the time frame and nuance, then finish the speaking starters aloud.');
+  const bank = ['is being reviewed', 'had been misfiled', 'must be verified', 'has been rejected'];
+  const G = [
+    ['Under UK banking regulations, every new customer’s identity ___ before a debit card is issued.', 'must be verified'],
+    ['I called the visa helpline today and was told my file ___ by a senior caseworker right now.', 'is being reviewed'],
+    ['Unfortunately, my council tax bill ___ twice because my name was slightly misspelled.', 'has been rejected'],
+    ['When the ombudsman investigated the three-month delay, they discovered the original form ___ in June.', 'had been misfiled']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('gp'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+
+  const sp = h('div', 'starter-box');
+  sp.innerHTML = `
+    <span class="starter-label">Speaking Follow-Up (Complete Aloud)</span>
+    <span class="starter-phrase">• One piece of admin that should have been simplified years ago is...</span>
+    <span class="starter-phrase">• Whenever my paperwork is being processed by a slow department, I usually...</span>
+  `;
+  b.appendChild(sp);
+})();
+
+/* ---------------- 8 GRAMMAR 2: ADVANCED C1 PASSIVES (DETAILED) ---------------- */
+(() => {
+  const b = task(8, '⏳', 'Grammar 2: Advanced C1 Passives (The Complete Toolkit)', 'At C1 level, passives go far beyond basic tenses. Master these six structures to sound articulate, diplomatic, and precise.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Advanced Structure</th><th>Formula &amp; Detailed Explanation</th><th>UK Bureaucracy Example</th></tr>
+    <tr>
+      <td class="en">Impersonal Reporting Passive</td>
+      <td><b>It is + V3 (said / believed / estimated / reported) + that-clause</b><br>Used for formal, objective claims, statistics, or institutional rumours without naming a source.</td>
+      <td><b>It is estimated that</b> over 40,000 visa applications are stuck in the current backlog.</td>
+    </tr>
+    <tr>
+      <td class="en">Personal Reporting Passive</td>
+      <td><b>Subject + is/are + V3 + to-infinitive</b><br>• Present state/fact: <b>to + V</b><br>• Action in progress: <b>to be + V-ing</b><br>• Past action: <b>to have + V3</b> (or passive <b>to have been + V3</b>).</td>
+      <td>The bank <b>is said to take</b> six weeks for manual checks.<br>The portal <b>is believed to have been upgraded</b> last night.</td>
+    </tr>
+    <tr>
+      <td class="en">Causative Passive (have / get sth done)</td>
+      <td><b>have / get + object + V3</b><br>1) <b>Arranged service:</b> paying or asking a professional to do something for you.<br>2) <b>Unpleasant experience:</b> something bad happens to you (usually <i>have</i>).</td>
+      <td>1) I <b>had my documents certified</b> by a UK solicitor.<br>2) She <b>had her account frozen</b> during a routine compliance check.</td>
+    </tr>
+    <tr>
+      <td class="en">Passive Gerunds &amp; Infinitives</td>
+      <td><b>being + V3</b> (after prepositions &amp; verbs like <i>hate, risk, avoid</i>)<br><b>to be + V3</b> (after <i>expect, want, need, seem</i>)<br><b>having been + V3</b> (emphasizing a completed past passive).</td>
+      <td>Nobody enjoys <b>being kept</b> on hold for 50 minutes.<br>Applicants expect <b>to be notified</b> promptly.<br><b>Having been rejected</b> once, I checked every box twice.</td>
+    </tr>
+    <tr>
+      <td class="en">Get-Passive vs. Be-Passive</td>
+      <td><b>get + V3</b><br>More informal and dynamic than <i>be + V3</i>. Emphasizes sudden, accidental, or emotionally felt outcomes (often negative or surprising).</td>
+      <td>My application <b>got stuck</b> in verification.<br>His card <b>got declined</b> while he was paying council tax.</td>
+    </tr>
+    <tr>
+      <td class="en">Phrasal &amp; Two-Object Passives</td>
+      <td><b>1) Phrasal verbs:</b> Keep the preposition glued to the verb!<br><b>2) Two objects (give, send, tell, offer):</b> Making the <i>person</i> the subject sounds far more natural in English.</td>
+      <td>1) Your complaint will be <b>looked into</b> and <b>dealt with</b>.<br>2) <b>I was given</b> a reference number (more natural than <i>A reference number was given to me</i>).</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note plum');
+  nb.innerHTML = `<b>Quick C1 Check — Reporting Passive Time Shift:</b><br>
+  • Active: <i>People say the Home Office <b>lost</b> thousands of files in 2024.</i><br>
+  • Impersonal: <i><b>It is said that</b> the Home Office lost thousands of files in 2024.</i><br>
+  • Personal (Past!): <i>The Home Office <b>is said to have lost</b> thousands of files in 2024.</i> (Notice <b>to have + V3</b> because the losing happened in the past!)`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 9 ADVANCED PASSIVES GAP-FILL ---------------- */
+(() => {
+  const b = task(9, '🎯', 'Master Advanced C1 Passives', 'Select the exact advanced passive structure for each UK admin sentence.');
+  const bank = ['being kept', 'to have been delayed', 'had my passport certified', 'dealt with'];
+  const G = [
+    ['The most exhausting part of UK immigration is ___ in limbo without any status updates.', 'being kept'],
+    ['The new eVisa rollout is widely reported ___ by technical glitches last winter.', 'to have been delayed'],
+    ['Because the bank rejected my digital PDF, I ___ at the Post Office for £12.75.', 'had my passport certified'],
+    ['After I threatened to contact the ombudsman, my escalation was finally ___ within 24 hours.', 'dealt with']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('fp'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 10 READING & COMPREHENSION ---------------- */
+(() => {
+  const b = task(10, '📖', 'Reading: Surviving the UK Admin Loop', 'Hover over the dotted phrases for Ukrainian translations. Notice how Core and Advanced Passives work together in real British institutional English.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p>
+      <b>It is often joked that</b> moving to Britain is not truly complete until you <b>have been defeated</b> by a proof-of-address form. 
+      When Olena arrived in Manchester on a Skilled Worker visa, she expected her UK bank account <b>to be opened</b> within a few days. 
+      Instead, she immediately <b>got caught</b> in a classic <span class="ua-hover" data-ua="замкнене коло, пастка-22">Catch-22</span>: her employer’s letter <b>was rejected</b> by the high-street branch because it <b>had not been posted</b> to a permanent address, yet her tenancy contract could not <b>be finalized</b> without a UK bank account.
+    </p>
+    <p style="margin-top:12px;">
+      To break the deadlock, she <b>had her tenancy agreement certified</b> by her HR department and applied online. 
+      Even then, her file <b>was flagged</b> for routine <span class="ua-hover" data-ua="перевірка відповідності правилам">compliance</span> <span class="ua-hover" data-ua="верифікація, підтвердження">verification</span> and <b>was kept</b> in <span class="ua-hover" data-ua="підвішений стан, невизначеність">limbo</span> for three weeks. 
+      Meanwhile, her National Insurance number <b>was still being processed</b> amid a seasonal <span class="ua-hover" data-ua="накопичення нерозглянутих заяв">backlog</span>, meaning she <b>was temporarily taxed</b> at an emergency rate. 
+      Nobody enjoys <b>being passed</b> from one automated helpline to another, and the system <b>is widely believed to have been designed</b> for a slower, paper-based century. 
+      Still, once her case <b>was escalated</b> and properly <b>looked into</b>, the overpaid tax <b>was refunded</b> automatically—proving that UK <span class="ua-hover" data-ua="бюрократична тяганина">red tape</span> moves slowly, yet eventually gets <b>dealt with</b>.
+    </p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['Olena’s employer letter was accepted immediately by the high-street bank branch.', false, 'It was rejected because it had not been posted to a permanent address.'],
+    ['Because her National Insurance number was still being processed, she was initially placed on an emergency tax rate.', true, 'Correct — Past Continuous Passive + Past Simple Passive.'],
+    ['The phrase "had her tenancy agreement certified" means Olena personally stamped the document herself.', false, 'It is a causative passive — she arranged for her HR department to certify it for her.']
+  ], 'r10_');
+})();
+
+/* ---------------- 11 SPEAKING ARENA (HIGH-IMPACT DISCUSSION PROMPTS) ---------------- */
+(() => {
+  const b = task(11, '💬', 'Speaking Arena: Bureaucracy &amp; Modern Life', 'Spend 2–3 minutes on each discussion prompt. Challenge yourself to use at least two different Passive structures per answer.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🏦</span>
+      <h4>Paper Bills in a Digital Age</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Traditional UK banks still treat a printed utility bill or council tax letter as the gold standard of identity, even though paper can be forged easily. Why is institutional red tape so slow to evolve?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Legacy compliance rules are believed to have been written long before...</span>
+        <span class="starter-phrase">• Until digital ID verification is universally accepted, newcomers will keep being forced to...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🤖</span>
+      <h4>The "No-Reply" Fortress</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Government portals and banks increasingly hide behind chatbots, unmonitored emails, and 45-minute hold queues. Is this about saving money, or is friction deliberately used to discourage complaints?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Being pushed into an endless chatbot loop makes citizens feel as though their concerns are not being...</span>
+        <span class="starter-phrase">• It is often argued that customer support has been outsourced simply to...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🛂</span>
+      <h4>Digital-Only Visas (eVisas)</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Moving from physical visa cards to online share codes promises speed, yet a single system outage can stop someone from boarding a flight or proving their Right to Work. Should physical backups always exist?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If a traveller’s status cannot be verified at the boarding gate because a server has been...</span>
+        <span class="starter-phrase">• Having been locked out of an online portal once, most migrants would prefer to have...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🍵</span>
+      <h4>Bureaucracy Culture Clash</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Compare UK bureaucracy with the administrative system in your home country (for example, Ukraine’s Diia app vs. UK Royal Mail letters). What could the UK learn from faster digital states—and vice versa?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• In Ukraine, documents can be verified in seconds on a phone, whereas in the UK you are still expected to...</span>
+        <span class="starter-phrase">• On the other hand, once a UK complaint is formally escalated, it is generally dealt with...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+})();
+
+/* ---------------- 12 ERROR SPY ---------------- */
+(() => {
+  const b = task(12, '🔍', 'Error Spy: All Passives Debug', 'Each sentence hides ONE classic Passive mistake (intransitive verb, missing preposition, wrong reporting infinitive, or causative error). Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['My visa application [was happened] to [be delayed] by a [massive] Home Office backlog.', 0, ['happened']],
+    ['Your proof of address [is still] [be verified] by our [compliance] department.', 1, ['being verified']],
+    ['The complaint I submitted last month [still] [has not been] [looked].', 2, ['looked into']],
+    ['The new eVisa system [is widely] [believed] [to cause] thousands of delays last autumn.', 2, ['to have caused']],
+    ['I had to [have] my passport [certify] by a solicitor before the bank [accepted] it.', 1, ['certified']]
+  ];
+
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 13 ROLE-PLAY CHAT ---------------- */
+(() => {
+  const b = task(13, '📱', 'Role-Play: Escalating a Stalled Bank Account', 'Read the conversation aloud with your teacher, then continue for 3 more turns using the passive starters below.');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">High-Street Bank Adviser</div>
+        <div>Good afternoon. I can see your account application <b>is still being reviewed</b> by our central <b>compliance</b> team. Unfortunately, a decision <b>cannot be rushed</b> from this branch.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">New UK Arrival (You)</div>
+        <div>I appreciate that, but I <b>was told</b> two weeks ago that my <b>verification</b> <b>would be completed</b> within five working days. Meanwhile, my salary <b>cannot be paid</b> without a UK sort code.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">High-Street Bank Adviser</div>
+        <div>I do apologize. It looks like your employer’s letter <b>got flagged</b> because it <b>had not been signed</b> with a wet-ink signature.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">New UK Arrival (You)</div>
+        <div>I already <b>had it certified</b> by HR yesterday and uploaded the scan! Can this <b>be escalated</b> today so it is properly <b>looked into</b>?</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:16px;">
+      <span class="starter-label">Continue the Role-Play Aloud (Pick a Role)</span>
+      <span class="starter-phrase">• If my complaint is not dealt with by Friday, I will have no choice but to...</span>
+      <span class="starter-phrase">• I hate being kept in limbo when every required document has already been...</span>
+      <span class="starter-phrase">• Your case is expected to be resolved within 48 hours, provided that...</span>
+    </div>
+  `;
+})();
+
+/* ---------------- 14 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(14, '🏗️', 'C1 Passive Architecture Builder', 'Arrange the chunks to form a polished C1 sentence combining a Perfect Passive Participle and a Personal Reporting Passive.');
+  const seq = [
+    'Having been kept in visa limbo',
+    'for nearly four months,',
+    'the applicant was finally told',
+    'that her missing file',
+    'was believed to have been archived',
+    'during a system upgrade.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check syntax'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Master-level C1 Passive syntax!' : ' Green = right place.';
+    if(all) ok('ord14');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 15 SPEAKING ROULETTE & WRITING LOG ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Bureaucracy Roulette &amp; Formal Escalation Email', 'Spin to get a C1 discussion prompt and a mandatory passive starter. Speak for 60 seconds, then draft a formal escalation note below.');
+  const CH = [
+    {
+      q: 'Describe the most absurd piece of red tape or Catch-22 you have ever experienced—and explain how it should have been handled.',
+      s: 'Starting phrase: I was once caught in an absurd Catch-22 where I was asked to...'
+    },
+    {
+      q: 'Why do people feel so powerless when their visa, bank account, or tax code is stuck in administrative limbo?',
+      s: 'Starting phrase: Being kept in limbo without clear updates is exhausting because...'
+    },
+    {
+      q: 'Should governments be legally required to pay compensation whenever a visa or passport application is delayed beyond the published deadline?',
+      s: 'Starting phrase: It is widely argued that applicants should be compensated whenever...'
+    },
+    {
+      q: 'Talk about a time you had to have an official document translated, certified, or notarized. Was the process smooth or stressful?',
+      s: 'Starting phrase: Before my application could be accepted, I had to have my documents...'
+    },
+    {
+      q: 'Do you think AI will eventually eliminate bureaucratic backlogs, or will people just get rejected faster by algorithms?',
+      s: 'Starting phrase: While routine verification is expected to be automated within a decade, I worry that...'
+    }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for your C1 Bureaucracy Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  b.appendChild(h('h3', null, '✍️ Formal Escalation Email Log')); b.lastChild.style.margin = '20px 0 8px';
+  b.appendChild(h('p', 'instr', 'Write a firm, polite 5–6 sentence escalation email to a UK bank or visa office using at least <b>3 different Passive structures</b>. Activate at least <b>4</b> target items below.'));
+
+  const W = ['backlog', 'verification', 'compliance', 'escalation', 'limbo', 'red tape', 'is being', 'has been', 'had been', 'to be', 'dealt with', 'looked into', 'had my'];
+  const ta = h('textarea'); ta.placeholder = 'Dear Sir/Madam, I am writing to request an urgent escalation regarding my account verification, which has been held in limbo...';
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target items used`;
+    if(n >= 4 && wc >= 35) ok('write');
+  };
+  ta.oninput = upd2; b.append(ta, wd, cnt); upd2();
+})();
+</script>
+</body>
+</html>
