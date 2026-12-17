@@ -1,0 +1,1047 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 9: A2 | Resort Life: Ski Pass, Chalet, Mountain Hut &amp; Après-Ski</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* HIDDEN-BY-DEFAULT RUSSIAN TRANSLATIONS */
+.ru-text {
+    display: none;
+    color: var(--teal);
+    font-weight: 700;
+    font-size: 0.9rem;
+    margin-top: 5px;
+    background: var(--tealsoft);
+    border-left: 3px solid var(--teal);
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+body.show-ru .ru-text,
+.task.show-ru-local .ru-text,
+.hero.show-ru-local .ru-text {
+    display: block;
+}
+
+/* CONCEALED TEACHER-ONLY TEXT (BLIND LISTENING) */
+.conceal-wrap {
+    margin: 8px 0;
+    background: var(--plumsoft);
+    border: 1.5px dashed var(--plum);
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+.conceal-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.conceal-btn {
+    background: #fff;
+    border: 1.5px solid var(--plum);
+    color: var(--plum);
+    border-radius: 14px;
+    padding: 4px 12px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+}
+.conceal-btn:hover { background: var(--plum); color: #fff; }
+.conceal-body {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: #fff;
+    border-radius: 8px;
+    font-weight: 700;
+    color: var(--ink);
+    display: none;
+}
+.conceal-wrap.open .conceal-body { display: block; }
+body.teacher-reveal .conceal-body { display: block; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; flex-wrap: wrap; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.pill-btn.ru-on { border-color: var(--teal); background: var(--teal); color: #fff; }
+.pill-btn.script-on { border-color: var(--plum); background: var(--plum); color: #fff; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.42rem; flex: 1; }
+.task-ru-btn { background: var(--bg); border: 1.5px solid var(--line); border-radius: 16px; padding: 3px 10px; font-size: 0.78rem; font-weight: 800; color: var(--mute); cursor: pointer; font-family: inherit; transition: all 0.15s; }
+.task-ru-btn:hover, .task.show-ru-local .task-ru-btn { border-color: var(--teal); background: var(--tealsoft); color: var(--teal); }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; }
+.rich-card.discussed { background: var(--oksoft); border-color: var(--ok); }
+.card-emoji { font-size: 1.8rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 10px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.91rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 3px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 2px; }
+.rev-badge { display: inline-block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 9px; border-radius: 12px; background: var(--plumsoft); color: var(--plum); margin-bottom: 6px; }
+.talk-done-btn { margin-top: auto; padding-top: 10px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14.5px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 14px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* BUTTONS & INTERACTIVE */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* NOTES & TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* WOULD YOU RATHER CARDS */
+.wyr-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: stretch; margin-top: 10px; }
+.wyr-opt { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 0.93rem; cursor: pointer; text-align: left; transition: all 0.15s; color: var(--ink); }
+.wyr-opt:hover { border-color: var(--teal); background: var(--tealsoft); }
+.wyr-opt.picked { background: var(--teal); color: #fff; border-color: var(--teal); }
+.wyr-vs { display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; color: var(--coral); font-size: 0.95rem; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* CHIPS & BUILDER */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+.chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.preview-box { background: #fff; border: 2px solid var(--plum); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+
+/* SPINBOX */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.42rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .wyr-row { grid-template-columns: 1fr; } .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>L09 · A2 Talk</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="teacherScriptBtn" title="Reveal or conceal all teacher-only audio scripts">🔒 Scripts: HIDDEN</button>
+    <button class="pill-btn" id="globalRuBtn" title="Show/hide all Russian translations">🇷🇺 RU: OFF</button>
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">🗣️ <span id="score">0 / 0</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in Lesson 9 saves automatically and syncs live between teacher and student when connected to Firebase.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ Natural Resort Life &amp; Après-Ski Phrases</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type new chalet, ski pass, or small-talk phrases during conversation..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Gentle Fixes (Polite Requests &amp; going to)</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: We going to try -> We are going to try..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Prep for Lesson 10</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Record a 45-second voice note describing your dream ski-resort evening and tomorrow's plan..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything typed in Lesson 9 appears instantly on your student's screen (and vice versa).</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="snowboard-lesson-9">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">WINTER SPORTS PREP · LESSON 09 · DISCUSSION ONLY</span>
+  <h1>Resort Life: Ski Pass, Chalet, Mountain Hut &amp; Après-Ski</h1>
+  <p>Pure talking practice for everything OFF the snowboard! Buy your ski pass, check into a cozy chalet, catch the ski shuttle, relax at a mountain hut, and enjoy après-ski small talk with travelers from around the world.</p>
+  <div class="ru-text" style="max-width:740px; margin:8px auto 0; text-align:left;">🇷🇺 Жизнь на горнолыжном курорте: ски-пасс, шале, шаттл, кафе на горе, après-ski и лёгкий small talk с другими путешественниками.</div>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🗣️ Speaking Goal</small>Ticket desk, ski shuttle &amp; mountain hut role-plays + 3 easy small-talk openers with other travelers.</div>
+    <div class="goal-chip"><small>🔧 Micro-Grammar</small>Polite requests (I'd like... / Could I have...) + going to (Tomorrow we are going to try snow tubing)</div>
+    <div class="goal-chip"><small>💬 Discussion-Only Format</small>30+ resort-life prompts, cozy debates, blind-ear desk chats &amp; après-ski small talk!</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 09 · Resort Life: Ski Pass, Chalet, Mountain Hut &amp; Après-Ski · A2 Winter Sports Prep ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-US', rate=0.88) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = l;
+    u.rate = rate;
+    speechSynthesis.speak(u);
+  } catch(e) {}
+}
+
+/* ---------------- GLOBAL TOGGLES (RU & TEACHER SCRIPTS HIDDEN BY DEFAULT) ---------------- */
+const globalRuBtn = $('#globalRuBtn');
+globalRuBtn.onclick = () => {
+  const on = document.body.classList.toggle('show-ru');
+  globalRuBtn.classList.toggle('ru-on', on);
+  globalRuBtn.textContent = on ? '🇷🇺 RU: ON' : '🇷🇺 RU: OFF';
+};
+
+const teacherScriptBtn = $('#teacherScriptBtn');
+teacherScriptBtn.onclick = () => {
+  const on = document.body.classList.toggle('teacher-reveal');
+  teacherScriptBtn.classList.toggle('script-on', on);
+  teacherScriptBtn.textContent = on ? '🔓 Scripts: SHOWN' : '🔒 Scripts: HIDDEN';
+};
+
+/* ---------------- HELPER: CONCEALED AUDIO + TEACHER SCRIPT BLOCK ---------------- */
+function makeConcealedAudio(text, label='🔊 Play Audio (No Text)', rate=0.86) {
+  const wrap = h('div', 'conceal-wrap');
+  const bar = h('div', 'conceal-bar');
+  const playBtn = h('button', 'btn', label);
+  playBtn.style.padding = '5px 12px';
+  playBtn.style.fontSize = '0.86rem';
+  playBtn.onclick = () => say(text, 'en-GB', rate);
+
+  const slowBtn = h('button', 'btn alt', '🐢 Slower');
+  slowBtn.style.padding = '5px 10px';
+  slowBtn.style.fontSize = '0.82rem';
+  slowBtn.onclick = () => say(text, 'en-GB', 0.72);
+
+  const peekBtn = h('button', 'conceal-btn', '🔒 Teacher Script (Hidden)');
+  peekBtn.onclick = () => {
+    const open = wrap.classList.toggle('open');
+    peekBtn.textContent = open ? '👁️ Hide Script' : '🔒 Teacher Script (Hidden)';
+  };
+
+  bar.append(playBtn, slowBtn, peekBtn);
+  const body = h('div', 'conceal-body', `🗣️ "${text}"`);
+  wrap.append(bar, body);
+  return wrap;
+}
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'snow_l9_';
+let fbRef = null;
+const syncElements = new Map();
+
+function saveLocal(key, val) { try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {} }
+function loadLocal(key) { try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; } }
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'snowL9_' + Date.now());
+    fbRef = app.database().ref('lessons/' + cleanRoom);
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+    localStorage.setItem('snow_fb_url', cleanUrl);
+    localStorage.setItem('snow_fb_room_l9', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('snow_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('snow_fb_room_l9') || 'snowboard-lesson-9';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'snowboard-lesson-9';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr, ruInstr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  const head = h('div', 'thead');
+  head.innerHTML = `<span class="num">${icon}</span><h2>${title}</h2>`;
+  const ruBtn = h('button', 'task-ru-btn', '🇷🇺 Перевод');
+  ruBtn.title = 'Show/hide Russian for this task';
+  ruBtn.onclick = () => {
+    const on = s.classList.toggle('show-ru-local');
+    ruBtn.textContent = on ? '🇷🇺 Скрыть' : '🇷🇺 Перевод';
+  };
+  head.appendChild(ruBtn);
+  s.appendChild(head);
+  const p = h('p', 'instr', instr);
+  s.appendChild(p);
+  if(ruInstr) s.appendChild(h('div', 'ru-text', '🇷🇺 ' + ruInstr));
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+/* Helper to render discussion cards with a "Discussed ✔" tracker */
+function renderDiscussionCards(box, cards, keyPrefix, accentColors) {
+  reg(cards.length);
+  const g = h('div', 'card-grid');
+  cards.forEach((c, idx) => {
+    const card = h('div', 'rich-card');
+    card.style.borderTop = `4px solid ${accentColors[idx % accentColors.length]}`;
+    card.innerHTML = `
+      <span class="card-emoji">${c.icon}</span>
+      <h4>${c.title}</h4>
+      <p style="margin:6px 0 0; color:var(--ink); font-weight:600;">${c.q}</p>
+      <div class="ru-text">🇷🇺 ${c.ru}</div>
+      <div class="starter-box">
+        <span class="starter-label">Speaking Starters</span>
+        ${c.starters.map(s => `<span class="starter-phrase">• ${s}</span>`).join('')}
+      </div>
+    `;
+    const foot = h('div', 'talk-done-btn');
+    const btn = h('button', 'btn alt', 'Discussed ✔');
+    btn.style.width = '100%';
+    btn.onclick = () => {
+      card.classList.add('discussed');
+      btn.classList.add('good');
+      btn.textContent = 'Talked Through ✔';
+      ok(keyPrefix + idx);
+    };
+    foot.appendChild(btn);
+    card.appendChild(foot);
+    g.appendChild(card);
+  });
+  box.appendChild(g);
+}
+
+/* ---------------- 1 SPOKEN WARM-UP & LESSON 8 FLASHBACK ---------------- */
+(() => {
+  const b = task(
+    1, '🏡', 'Warm-Up Chat: Lesson 8 Flashback & Resort Life Vibes',
+    'Let\'s warm up by talking! Answer these 3 questions aloud, then react by ear to 2 concealed resort audio prompts.',
+    'Начинаем с живого разговора! Ответьте вслух на 3 вопроса и отреагируйте на 2 аудио-фразы.'
+  );
+
+  renderDiscussionCards(b, [
+    {
+      icon: '🏂', title: '1. Quick Past-Simple Flashback (L8)',
+      q: 'Tell your teacher in 20 seconds: imagine you just finished your favorite snowboard run today — what happened and how did it feel?',
+      ru: 'Расскажите за 20 секунд в Past Simple: представьте, что только что завершили лучший спуск дня — что получилось и какие были ощущения?',
+      starters: ['I went down the blue run and linked two turns!', 'I didn\'t fall once, and it felt amazing!']
+    },
+    {
+      icon: '🏡', title: '2. Dream Mountain Stay',
+      q: 'When you imagine a ski resort holiday, do you picture a cozy wooden chalet with a fireplace, or a modern hotel with a big heated spa?',
+      ru: 'Что вам ближе на горнолыжном курорте: уютное деревянное шале с камином или современный отель с большим спа?',
+      starters: ['My dream mountain stay is a ... because...', 'After a cold day on the snow, I love...']
+    },
+    {
+      icon: '🥂', title: '3. What Does Après-Ski Mean to You?',
+      q: 'For some people, après-ski means loud outdoor DJ music; for others, it means hot chocolate, fondue, and a quiet fireplace. Which is your style?',
+      ru: 'Для одних après-ski — это громкая музыка и танцы в ботинках, для других — горячий шоколад, фондю и камин. Что выбираете вы?',
+      starters: ['For me, the best après-ski is...', 'I prefer a cozy vibe / lively music because...']
+    }
+  ], 'wu9_', ['var(--teal)', 'var(--coral)', 'var(--plum)']);
+
+  const box2 = h('div', 'rich-card');
+  box2.style.borderTop = '4px solid var(--gold)';
+  box2.innerHTML = `<span class="rev-badge">👂 30-Second Blind-Ear Warm-Up</span><h4>Listen &amp; Reply Politely!</h4>`;
+  box2.appendChild(makeConcealedAudio('Good morning! Welcome to the ticket desk — would you like a one-day ski pass or a three-day pass?', '🔊 Play Ticket Desk Audio'));
+  box2.appendChild(makeConcealedAudio('Welcome to Alpine Chalet! Here is your room key — breakfast starts at 7:30 and the ski room is downstairs.', '🔊 Play Reception Audio'));
+  b.appendChild(box2);
+})();
+
+/* ---------------- 2 QUICK VOCAB SKILL TREE: RESORT LIFE & APRÈS-SKI (12 CHUNKS) ---------------- */
+(() => {
+  const b = task(
+    2, '🗺️', 'Quick Speaking Toolkit: 12 Resort Life & Après-Ski Chunks',
+    'Tap each node to hear it (🔊), say the starter sentence aloud once, and unlock it — then we will use these in all our discussions!',
+    'Нажмите на слово, послушайте (🔊), один раз скажите фразу вслух и откройте его.'
+  );
+  const BR = [
+    { name: 'Ski Pass & Tickets', icon: '🎫', color: '#1f9d8f', ang: -135, words: [
+      { w: 'ski pass', ipa: '/skiː pɑːs/', def: 'The contactless card that opens all lift gates at the resort.', ru: 'ски-пасс / абонемент', ex: 'I\'d like to buy a three-day ski pass, please.', st: 'Could I have a beginner ski pass for three days, please?' },
+      { w: 'keycard deposit', ipa: '/ˈkiːkɑːrd dɪˈpɒzɪt/', def: 'A small €2–€5 fee for the plastic pass card (refunded when you return it).', ru: 'залог за пластиковую карту', ex: 'Is there a keycard deposit, and do I get it back?', st: 'Do I get the keycard deposit back at the end of the trip?' },
+      { w: 'beginner area pass', ipa: '/bɪˈɡɪnər ˈeəriə pɑːs/', def: 'A cheaper ticket just for the magic carpet and green beginner lifts.', ru: 'ски-пасс только на учебную зону', ex: 'On Day 1, a beginner area pass saves money!', st: 'Do you have a cheaper beginner area pass for Day 1?' }
+    ]},
+    { name: 'Chalet & Shuttle', icon: '🚌', color: '#ef6f5e', ang: -45, words: [
+      { w: 'check in', ipa: '/tʃek ɪn/', def: 'Registering at the chalet or hotel reception when you arrive.', ru: 'заселиться в отель / шале', ex: 'Hi, I have a reservation and I\'d like to check in.', st: 'Good evening! I\'d like to check in — my name is...' },
+      { w: 'boot warmer', ipa: '/buːt ˈwɔːrmər/', def: 'Heated racks in the chalet ski room that dry your boots overnight.', ru: 'сушилка для ботинок', ex: 'Does the ski room have a boot warmer?', st: 'Where is the ski room, and is there a boot warmer?' },
+      { w: 'ski shuttle', ipa: '/skiː ˈʃʌtəl/', def: 'The free resort bus that carries skiers between hotels and lifts.', ru: 'бесплатный шаттл до подъёмников', ex: 'What time does the free ski shuttle leave in the morning?', st: 'Excuse me, does this ski shuttle go to the main gondola?' }
+    ]},
+    { name: 'Mountain Hut & Food', icon: '☕', color: '#c98a10', ang: 45, words: [
+      { w: 'mountain hut', ipa: '/ˈmaʊntən hʌt/', def: 'A cozy wooden cafe right on the ski slope.', ru: 'кафе / хижина на склоне', ex: 'Let\'s meet at the mountain hut at 1 PM for lunch.', st: 'We are going to stop at the mountain hut for hot chocolate.' },
+      { w: 'mulled wine', ipa: '/mʌld waɪn/', def: 'Hot spiced red wine (Glühwein / глинтвейн), classic at European resorts.', ru: 'глинтвейн', ex: 'A hot mulled wine on the terrace feels amazing!', st: 'Could I have a hot chocolate and a mulled wine, please?' },
+      { w: 'cheese fondue', ipa: '/tʃiːz ˈfɒndjuː/', def: 'A warm Alpine pot of melted cheese eaten with crusty bread.', ru: 'сырное фондю', ex: 'Tonight we are going to try traditional cheese fondue!', st: 'Do you recommend a cozy place for cheese fondue?' }
+    ]},
+    { name: 'Après-Ski & Chat', icon: '🥂', color: '#7a4fa3', ang: 135, words: [
+      { w: 'après-ski', ipa: '/ˌæpreɪ ˈskiː/', def: 'Relaxing, warm drinks, music, and socializing after the lifts close.', ru: 'апре-ски (отдых после катания)', ex: 'Where is the best spot for après-ski near our chalet?', st: 'Tomorrow we are going to try après-ski in the village!' },
+      { w: 'mind if I join', ipa: '/maɪnd ɪf aɪ dʒɔɪn/', def: 'A friendly, polite way to ask to share a table at a busy mountain hut.', ru: 'не против, если я подсяду?', ex: 'Hi! It\'s pretty crowded — mind if I join you at this table?', st: 'Excuse me, are these seats free? Mind if we join you?' },
+      { w: 'where are you from', ipa: '/wer ɑːr juː frɒm/', def: 'The easiest, warmest small-talk opener with international travelers.', ru: 'откуда вы приехали?', ex: 'How were the slopes today? Where are you visiting from?', st: 'Hi! Where are you visiting from, and how long are you staying?' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Resort life and apres-ski vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node to listen, say the starter sentence aloud, and unlock it.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'RESORT';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'LOCAL!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <div class="ru-text">🇷🇺 ${w.ru}</div>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Say It Aloud Right Now</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this chunk');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 94, y: hy - 24, width: 188, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(375, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(205, Math.max(115, w.w.length * 9.2 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 1-MINUTE MICRO-GRAMMAR POCKET CARD (POLITE REQUESTS + GOING TO) ---------------- */
+(() => {
+  const b = task(
+    3, '🔧', '1-Minute Grammar Pocket Card: Polite Requests + "going to"',
+    'Two easy formulas for resort life: polite requests at desks & cafes, and <b>be going to</b> for your plans tonight and tomorrow. Read aloud once, then let\'s talk!',
+    'Две простые формулы для курорта: вежливые просьбы и планы на вечер/завтра через <b>be going to</b>. Прочитайте вслух и переходим к разговору!'
+  );
+
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Pattern</th><th>Use It For...</th><th>Resort Examples (Say Aloud!)</th></tr>
+    <tr>
+      <td class="en">I'd like ... / Could I have ...?</td>
+      <td>Buying a ski pass, checking in, ordering at a mountain hut</td>
+      <td><b>I'd like</b> a three-day ski pass, please.<br><b>Could I have</b> a hot chocolate and apple strudel?<br><b>Could you tell me</b> where the ski shuttle stops?</td>
+    </tr>
+    <tr>
+      <td class="en">am / is / are + going to + verb</td>
+      <td>Sharing your plans for tonight or tomorrow</td>
+      <td>Tonight, I <b>am going to</b> relax in the sauna.<br>Tomorrow, we <b>are going to</b> try snow tubing!<br>We <b>are going to</b> eat cheese fondue after snowboarding.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>Tiny Tip:</b> Don't drop <b>am / are</b> before <i>going to</i>! Say <b>"We are going to try..."</b> (NOT <s>We going to try</s>).
+  <div class="ru-text">🇷🇺 Не забывайте глагол <b>am / is / are</b> перед <i>going to</i>: I <b>am</b> going to..., We <b>are</b> going to...!</div>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 4 BIG DISCUSSION ARENA #1: SKI PASS, CHALET & SHUTTLE (6 QUESTIONS) ---------------- */
+(() => {
+  const b = task(
+    4, '💬', 'Discussion Arena #1: Ski Pass, Chalet & Getting Around (6 Questions)',
+    'Discuss each real-life resort topic aloud for 30–60 seconds! Use <b>Could I / I\'d like</b> and <b>going to</b> naturally.',
+    'Обсудите 6 жизненных ситуаций на курорте вслух (30–60 секунд на карточку).'
+  );
+
+  renderDiscussionCards(b, [
+    {
+      icon: '🎫', title: '1. Buying the Right Ski Pass',
+      q: 'At the ticket desk, would you buy a full-resort ski pass on Day 1, or ask for a cheaper beginner-area pass first? Why?',
+      ru: 'В первый день вы купите полный ски-пасс на весь курорт или спросите более дешёвый билет только на учебную зону?',
+      starters: ['On Day 1, I think I\'d like a ... because...', 'Excuse me, could you tell me if you have a beginner area pass?']
+    },
+    {
+      icon: '🏡', title: '2. Checking Into Your Chalet',
+      q: 'When you arrive at a hotel or chalet after a long journey, what are the first 3 things you always ask the receptionist?',
+      ru: 'Когда вы приезжаете в отель или шале после долгой дороги, какие 3 вопроса вы задаёте на ресепшене в первую очередь?',
+      starters: ['I always ask about Wi-Fi, breakfast time, and...', 'At a ski resort, I\'m also going to ask where the boot warmer is!']
+    },
+    {
+      icon: '🚌', title: '3. Early Bird or Sleep In?',
+      q: 'The first ski shuttle leaves at 8:15 AM for fresh groomed snow, and the next one is at 9:30 AM. Which shuttle are you going to catch on vacation?',
+      ru: 'Первый шаттл на свежие трассы уходит в 8:15, следующий в 9:30. На какой вы поедете в отпуске?',
+      starters: ['On vacation, I am definitely going to take the ... shuttle because...', 'I love fresh morning snow, but I also love...']
+    },
+    {
+      icon: '🧳', title: '4. What If Something Is Missing in Your Room?',
+      q: 'Imagine your chalet room is a bit chilly or you need an extra blanket and a hairdryer. How do you ask reception politely?',
+      ru: 'В номере прохладно или не хватает одеяла/фена. Как вежливо попросить об этом на ресепшене?',
+      starters: ['Excuse me, could I have an extra blanket for room 204, please?', 'Also, would it be possible to turn up the heating a little?']
+    },
+    {
+      icon: '🧥', title: '5. Drying Wet Gear Overnight',
+      q: 'Snowboarding gloves and boots get wet! Do you think a heated ski room with a boot warmer is a must-have at a ski hotel?',
+      ru: 'Перчатки и ботинки намокают на снегу. Для вас важна тёплая лыжная комната с сушилкой для ботинок?',
+      starters: ['Yes! Putting on cold, wet boots in the morning sounds...', 'I am going to leave my boots on the boot warmer every night!']
+    },
+    {
+      icon: '🗺️', title: '6. Exploring the Mountain Village',
+      q: 'After the lifts close at 4:30 PM, do you like walking around the snowy village shops and bakeries, or staying cozy inside your chalet?',
+      ru: 'Когда подъёмники закрываются в 16:30, вы любите гулять по заснеженной деревушке и пекарням или сразу отдыхать в шале?',
+      starters: ['In the late afternoon, I love walking around the village to...', 'I\'m going to look for local pastries and...']
+    }
+  ], 'd4_', ['var(--teal)', 'var(--coral)', 'var(--plum)', 'var(--gold)']);
+
+  liveNoteBox(b, 'note_t4', 'Teacher Live Notes (Discussion #1)', 'Write great polite requests or "going to" sentences she used...');
+})();
+
+/* ---------------- 5 BIG DISCUSSION ARENA #2: MOUNTAIN HUT, APRÈS-SKI & TRAVELERS (6 QUESTIONS) ---------------- */
+(() => {
+  const b = task(
+    5, '🥂', 'Discussion Arena #2: Mountain Hut, Après-Ski & Meeting Travelers (6 Questions)',
+    'Ski resorts are full of friendly people from all over Europe! Discuss these 6 cozy food, après-ski, and small-talk questions.',
+    'На курортах всегда много открытых путешественников со всей Европы. Обсудите 6 вопросов про еду на горе, après-ski и знакомства.'
+  );
+
+  renderDiscussionCards(b, [
+    {
+      icon: '🍲', title: '1. Dream Mountain-Hut Lunch',
+      q: 'You ski up to a wooden mountain hut at 1 PM, hungry and cold. What is your ultimate dream lunch and warm drink?',
+      ru: 'В час дня вы заходите в деревянное кафе на склоне. Какой ваш идеальный обед и горячий напиток?',
+      starters: ['My dream mountain lunch is definitely...', 'I\'d like a big bowl of hot soup and a...']
+    },
+    {
+      icon: '🧀', title: '2. Trying Local Alpine Food',
+      q: 'Cheese fondue, raclette, apple strudel, mulled wine — which Alpine foods are you definitely going to try on your trip?',
+      ru: 'Сырное фондю, раклет, яблочный штрудель, глинтвейн — что из альпийской кухни вы точно попробуете?',
+      starters: ['I am definitely going to try ... because...', 'I\'ve never tried ..., so I\'m curious!']
+    },
+    {
+      icon: '🪑', title: '3. Sharing a Table at a Busy Hut',
+      q: 'Every table at the mountain hut is full, except two empty chairs next to a friendly couple. Would you feel comfortable asking "Mind if we join you?"',
+      ru: 'Все столики заняты, кроме двух мест рядом с парой. Вам комфортно вежливо спросить «Mind if we join you?»',
+      starters: ['At a ski resort, sharing tables is totally normal, so I would say...', 'It\'s actually a fun way to meet...']
+    },
+    {
+      icon: '🌍', title: '4. Your 3 Easy Traveler Openers',
+      q: 'You start chatting with travelers from Germany, France, or the UK at après-ski. What 3 easy questions keep a friendly conversation going?',
+      ru: 'Вы разговорились с путешественниками из Германии, Франции или Великобритании на après-ski. Какие 3 вопроса помогут поддержать беседу?',
+      starters: ['1. Where are you visiting from? 2. How were the slopes today?', '3. What are you going to do tomorrow?']
+    },
+    {
+      icon: '🎶', title: '5. Live Music vs. Quiet Fireplace',
+      q: 'Have you ever been to a classic European après-ski party where people dance in ski boots? Does that sound super fun or totally exhausting?',
+      ru: 'Вы когда-нибудь видели классическое après-ski с танцами в горнолыжных ботинках? Звучит весело или утомительно?',
+      starters: ['Dancing in heavy snowboard boots sounds...', 'I\'d love to watch for 20 minutes, and then I\'m going to...']
+    },
+    {
+      icon: '🎁', title: '6. Best Souvenir from a Ski Trip',
+      q: 'Do you like buying small souvenirs (magnets, local cheese, cozy socks, a resort beanie) or are photos and memories enough for you?',
+      ru: 'Любите привозить сувениры из поездок (сыр, тёплые носки, шапку) или вам достаточно фото и впечатлений?',
+      starters: ['I love bringing back ... for my family / myself.', 'For me, photos and good memories are...']
+    }
+  ], 'd5_', ['var(--coral)', 'var(--plum)', 'var(--teal)', 'var(--gold)']);
+
+  liveNoteBox(b, 'note_t5', 'Teacher Live Notes (Discussion #2)', 'Write great small-talk openers and food phrases she used...');
+})();
+
+/* ---------------- 6 INTERACTIVE PLAN & TRAVELER SMALL-TALK BUILDER ---------------- */
+(() => {
+  const b = task(
+    6, '✨', 'Small-Talk & "Going To" Builder: Chatting with Other Travelers',
+    'Click the chips to build a natural, friendly après-ski conversation starter + your plan for tomorrow! Say 2 different versions aloud.',
+    'Соберите лёгкую фразу для знакомства на après-ski и расскажите о планах на завтра через going to.'
+  );
+  reg(1);
+  const GROUPS = [
+    { label: '1. Easy Opener', opts: ['Hi! Mind if I join you at this table?', 'Hey! What a sunny terrace today, right?', 'Hi! How were the slopes for you today?'] },
+    { label: '2. Friendly Question', opts: ['Where are you visiting from?', 'Is this your first time at this resort?', 'Which blue run did you like best?'] },
+    { label: '3. Tonight\'s Plan (going to)', opts: ['Tonight I am going to try cheese fondue', 'Tonight we are going to relax in the sauna', 'Tonight I am going to have a hot mulled wine and rest'] },
+    { label: '4. Tomorrow\'s Plan (going to)', opts: ['and tomorrow we are going to try snow tubing!', 'and tomorrow I am going to practice linking turns on the blue run!', 'and tomorrow we are going to take the gondola to the top!'] }
+  ];
+  const chosen = ['Hi! Mind if I join you at this table?', 'Where are you visiting from?', 'Tonight I am going to try cheese fondue', 'and tomorrow we are going to try snow tubing!'];
+  const preview = h('div', 'preview-box');
+
+  function updatePreview() {
+    preview.innerHTML = `🗣️ "${chosen[0]} <b>${chosen[1]}</b> ... For me, <b>${chosen[2]}</b>, <b>${chosen[3]}</b>"`;
+  }
+
+  GROUPS.forEach((gr, gi) => {
+    const lbl = h('div', null, `<b>${gr.label}:</b>`);
+    lbl.style.fontSize = '0.9rem'; lbl.style.color = 'var(--plum)';
+    const row = h('div', 'chip-row');
+    gr.opts.forEach(opt => {
+      const ch = h('button', 'chip' + (chosen[gi] === opt ? ' on' : ''), opt);
+      ch.onclick = () => {
+        row.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        chosen[gi] = opt;
+        updatePreview();
+        ok('talk6');
+      };
+      row.appendChild(ch);
+    });
+    b.append(lbl, row);
+  });
+
+  updatePreview();
+  b.appendChild(preview);
+})();
+
+/* ---------------- 7 RESORT VIBE RATING: MUST-DO / MAYBE / SKIP IT! ---------------- */
+(() => {
+  const b = task(
+    7, '🏆', 'Resort Bucket List: Must-Do, Maybe, or Skip It?',
+    'Click your honest vote for each ski-resort experience — and tell your teacher <b>WHY</b> in 2 sentences!',
+    'Отметьте, что из жизни на курорте вы точно хотите попробовать, и объясните ПОЧЕМУ (2 предложения вслух).'
+  );
+
+  const ITEMS = [
+    { name: '🧀 Traditional Alpine Cheese Fondue', ru: 'Альпийское сырное фондю' },
+    { name: '🍷 Hot Mulled Wine on a Sunny Terrace', ru: 'Горячий глинтвейн на солнечной террасе' },
+    { name: '🧖‍♀️ Outdoor Heated Pool While It\'s Snowing', ru: 'Открытый тёплый бассейн во время снегопада' },
+    { name: '🎶 Loud Après-Ski Party in Snowboard Boots', ru: 'Шумная вечеринка après-ski в ботинках' },
+    { name: '🌅 Catching the Very First Gondola at 8:30 AM', ru: 'Попасть на самую первую гондолу в 8:30 утра' },
+    { name: '🍩 Evening Snow Tubing with Friends', ru: 'Вечерний тюбинг с друзьями' }
+  ];
+
+  ITEMS.forEach((it, i) => {
+    reg();
+    const row = h('div', 'q');
+    row.innerHTML = `<div class="qt">${it.name}<div class="ru-text">🇷🇺 ${it.ru}</div></div>`;
+    const opts = h('div', 'opts'), fb = h('div', 'fb');
+    ['🌟 Must-Do!', '🤔 Maybe!', '😅 Skip It!'].forEach(lbl => {
+      const btn = h('button', 'opt', lbl);
+      btn.onclick = () => {
+        opts.querySelectorAll('.opt').forEach(x => x.classList.remove('good'));
+        btn.classList.add('good');
+        fb.textContent = 'Now tell your teacher WHY in 2 sentences!';
+        ok('vibe7_' + i);
+      };
+      opts.appendChild(btn);
+    });
+    row.append(opts, fb);
+    b.appendChild(row);
+  });
+})();
+
+/* ---------------- 8 GAME: WOULD YOU RATHER? (RESORT LIFE EDITION) ---------------- */
+(() => {
+  const b = task(
+    8, '🤔', 'Game: "Would You Rather?" (Resort & Après-Ski Edition · Pure Talking!)',
+    'Pick A or B for each question and explain your choice aloud in 2–3 sentences!',
+    'Выберите A или B и объясните свой выбор вслух (2–3 предложения).'
+  );
+
+  const WYR = [
+    { title: '1. Accommodation', a: 'A rustic wooden chalet right next to the slope (ski-in / ski-out)', b: 'A luxury spa hotel in the village, 10 minutes away by ski shuttle', ru: 'Деревянное шале прямо у склона ИЛИ роскошный спа-отель в 10 минутах на шаттле?' },
+    { title: '2. Hot Drink', a: 'Rich thick hot chocolate with whipped cream', b: 'Spiced hot mulled wine (Glühwein) on the terrace', ru: 'Густой горячий шоколад со сливками ИЛИ пряный глинтвейн на террасе?' },
+    { title: '3. Dinner Style', a: 'A big, loud, social cheese fondue dinner with new friends', b: 'A quiet, cozy dinner for two by the fireplace', ru: 'Шумный ужин с фондю в большой компании ИЛИ тихий ужин у камина?' },
+    { title: '4. Morning Routine', a: 'Huge hotel breakfast buffet at 7:30 AM and first lift up', b: 'Sleep until 9:30 AM, grab a quick espresso & croissant, and start relaxed', ru: 'Плотный завтрак в 7:30 и первый подъёмник ИЛИ выспаться до 9:30 и неспешный эспрессо с круассаном?' },
+    { title: '5. Free Afternoon', a: 'Spend 2 hours in a warm outdoor thermal spa', b: 'Go shopping in the alpine village and try local bakeries', ru: '2 часа в тёплом термальном спа под открытым небом ИЛИ прогулка по пекарням и магазинчикам?' },
+    { title: '6. Travel Crew', a: 'Go on a ski trip with a big group of 8 friends', b: 'Go with just 1–2 close people so everything is flexible', ru: 'Поехать большой компанией из 8 друзей ИЛИ вдвоём/втроём, чтобы ни от кого не зависеть?' }
+  ];
+
+  reg(WYR.length);
+  const g = h('div', 'card-grid');
+  WYR.forEach((item, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--plum)';
+    c.innerHTML = `<h4>${item.title}</h4><div class="ru-text">🇷🇺 ${item.ru}</div>`;
+    const row = h('div', 'wyr-row');
+    const ba = h('button', 'wyr-opt', '🅰️ ' + item.a);
+    const vs = h('div', 'wyr-vs', 'OR');
+    const bb = h('button', 'wyr-opt', '🅱️ ' + item.b);
+    const pick = (btn, other) => {
+      btn.classList.add('picked');
+      other.classList.remove('picked');
+      ok('wyr9_' + idx);
+    };
+    ba.onclick = () => pick(ba, bb);
+    bb.onclick = () => pick(bb, ba);
+    row.append(ba, vs, bb);
+    c.appendChild(row);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t8', 'Teacher Notes ("Would You Rather?")', 'Write great phrases or preferences she shared...');
+})();
+
+/* ---------------- 9 BLIND-EAR RESORT DESK & TRAVELER PROMPTS (4 CONCEALED AUDIOS) ---------------- */
+(() => {
+  const b = task(
+    9, '👂', 'Blind-Ear Resort Role-Plays: Hear It & Reply Out Loud! (No Reading!)',
+    'Press 🔊 (or let your teacher read the concealed line). Listen without reading, answer politely in 15–25 seconds, then tick it off!',
+    'Только на слух! Послушайте скрытую реплику и сразу вежливо ответьте вслух за 15–25 секунд.'
+  );
+
+  const PROMPTS = [
+    { icon: '🎫', who: '1. Ski Pass Ticket Desk', line: 'Hi there! A three-day ski pass is 160 euros, plus a 5-euro keycard deposit. Would you like to pay by card, and do you need a trail map?', starter: 'I\'d like to pay by card, please! Do I get the 5-euro deposit back at the end? And yes, could I have a trail map?' },
+    { icon: '🚌', who: '2. Ski Shuttle Driver', line: 'Morning! Hop on — this shuttle goes to the main gondola and the beginner area. Where are you getting off?', starter: 'Good morning! I am going to get off at the beginner area — how many stops is it?' },
+    { icon: '☕', who: '3. Mountain Hut Server', line: 'Welcome in! It\'s pretty busy today — we have hot chocolate, mulled wine, and apple strudel. What can I get for you?', starter: 'Could I have a large hot chocolate and an apple strudel, please? Also, mind if we sit on the sunny terrace?' },
+    { icon: '🥂', who: '4. Friendly Traveler at Après-Ski', line: 'Hey! Love your jacket! How were the slopes today, and what are you going to do tomorrow?', starter: 'Thank you! The snow was awesome today! Tomorrow we are going to try ... Where are you visiting from?' }
+  ];
+
+  reg(PROMPTS.length);
+  const g = h('div', 'card-grid');
+  PROMPTS.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--coral)';
+    c.innerHTML = `<span class="card-emoji">${p.icon}</span><h4>${p.who}</h4>`;
+    c.appendChild(makeConcealedAudio(p.line, '🔊 Play Resort Audio'));
+    const st = h('div', 'starter-box');
+    st.innerHTML = `<span class="starter-label">Possible Natural Reply</span><span class="starter-phrase">• ${p.starter}</span>`;
+    c.appendChild(st);
+    const foot = h('div', 'talk-done-btn');
+    const btn = h('button', 'btn alt', 'Answered Aloud ✔');
+    btn.style.width = '100%';
+    btn.onclick = () => { c.classList.add('discussed'); btn.classList.add('good'); btn.textContent = 'Answered ✔'; ok('bl9_' + idx); };
+    foot.appendChild(btn);
+    c.appendChild(foot);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 10 LIVE ROLE-PLAY CHAT: CHALET CHECK-IN + APRÈS-SKI ---------------- */
+(() => {
+  const b = task(
+    10, '📱', 'Live Role-Play: Checking Into Your Chalet & Planning Tomorrow',
+    'Read the first 4 turns with your teacher, then continue chatting freely for 5–6 live turns (ask about the ski shuttle, boot warmer, and recommend a cozy dinner)!',
+    'Прочитайте первые 4 реплики с преподавателем, а затем свободно продолжите диалог ещё на 5–6 реплик.'
+  );
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Chalet Host (Teacher)</div>
+        <div>Welcome to Pine Peak Chalet! How was your journey up to the mountains?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>Thank you! It was smooth, and the snowy view is amazing. I'd like to check in — I have a reservation under my name.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Chalet Host (Teacher)</div>
+        <div>Perfect, here is your key for Room 12! Do you already have your ski pass, or are you buying it tomorrow morning?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>I am going to buy a beginner ski pass tomorrow morning! Could you tell me what time the free ski shuttle leaves?</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 5–6 More Turns!</span>
+      <span class="starter-phrase">• Also, where is the ski room — does it have a boot warmer?</span>
+      <span class="starter-phrase">• Tonight we are going to relax and eat — do you recommend a cozy place for cheese fondue?</span>
+      <span class="starter-phrase">• Is there a nice spot for après-ski or a warm spa within walking distance?</span>
+      <span class="starter-phrase">• Thank you so much — we are really excited for tomorrow!</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t10', 'Live Role-Play Scratchpad', 'Write great phrases or polite questions she used during check-in...');
+})();
+
+/* ---------------- 11 60-SECOND RESORT ROULETTE & FINAL FEEDBACK ---------------- */
+(() => {
+  const b = task(
+    11, '🎤', 'Resort Life Roulette: 60-Second Open Talk + Final Feedback',
+    'Spin the roulette 2–3 times and speak freely for 45–60 seconds! Use <b>I\'d like / Could I have</b> and <b>going to</b> smoothly.',
+    'Крутите рулетку 2–3 раза и свободно говорите 45–60 секунд, используя вежливые просьбы и планы через going to.'
+  );
+
+  const CH = [
+    { q: 'Act out buying a ski pass at the ticket desk: ask about a beginner area pass, keycard deposit, trail map, and paying by card!', s: 'Starter: Good morning! I\'d like to buy a ski pass for... Could you tell me if...?' },
+    { q: 'You are sitting on a sunny mountain-hut terrace with a traveler from London. Chat for 60 seconds: ask where they\'re from, talk about your day, and share your plans for tomorrow!', s: 'Starter: Hi! Mind if I join you? Where are you visiting from? Tomorrow we are going to...' },
+    { q: 'Describe your dream evening at a European ski resort from 4:30 PM until bedtime using "going to"!', s: 'Starter: After the lifts close, first I am going to put my boots on the boot warmer, then we are going to...' },
+    { q: 'You missed the 8:15 AM ski shuttle! Ask the chalet receptionist politely when the next shuttle comes and if you can walk to the lift instead.', s: 'Starter: Excuse me, I just missed the ski shuttle! Could you tell me when the next one is?' },
+    { q: 'Compare your favorite mountain-hut lunch and après-ski drink, and tell your teacher what you are most excited about for your real trip!', s: 'Starter: At the mountain hut, I\'d like ... and honestly I am most excited about...' }
+  ];
+
+  reg(1);
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for a 60-Second Resort Life Prompt</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+    ok('spin11');
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Ready for Lesson 10 Final Simulation! 🏔️🥂👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher\'s Final Feedback & Top 3 Speaking Wins Today', 'Write 3 things she handled super naturally today + 1 quick tip before Lesson 10 (Full Ski Resort Day Simulation & Pocket Cheat Sheet)...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('snow_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('snow_fb_room_l9');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+</body>
+</html>
+'''
+
+output_path = "Lesson_9_A2_Resort_Life_Ski_Pass_Chalet_Apres_Ski.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
