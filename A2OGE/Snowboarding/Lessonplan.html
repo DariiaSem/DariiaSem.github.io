@@ -71,7 +71,10 @@ body.hide-ru .ru-text { display: none; }
 .lcard.completed { background: var(--oksoft); border-color: var(--ok); border-left-color: var(--ok); }
 .lhead { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 6px; }
 .lbadge { background: var(--ink); color: #fff; border-radius: 10px; padding: 2px 10px; font-size: 0.8rem; font-weight: 800; }
-.ltitle { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 800; color: var(--ink); flex: 1; }
+.ltitle { font-family: 'Fraunces', serif; font-size: 1.15rem; font-weight: 800; color: var(--ink); flex: 1; text-decoration: none; transition: color 0.15s; }
+.ltitle:hover { color: var(--teal); text-decoration: underline; }
+.lopen { text-decoration: none; background: var(--teal); color: #fff; border-radius: 20px; padding: 4px 14px; font-size: 0.84rem; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; transition: transform 0.15s, opacity 0.15s; white-space: nowrap; }
+.lopen:hover { opacity: 0.9; transform: translateY(-1px); }
 .lcheck { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 800; color: var(--mute); cursor: pointer; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 3px 12px; }
 .lcheck input { accent-color: var(--ok); width: 16px; height: 16px; cursor: pointer; }
 .lmeta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; font-size: 0.92rem; }
@@ -147,7 +150,7 @@ footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight
     <span class="pill">🏂 Snowboarding &amp; Skiing</span>
     <span class="pill">🏔️ Ski Resorts &amp; Winter Sports</span>
     <span class="pill">🗣️ 70% Speaking + 20% Vocab + 10% Grammar</span>
-    <span class="pill">🗓️ 10 Intensive Lessons (2 Weeks)</span>
+    <span class="pill">✅ All 10 Lessons Completed</span>
     <span class="pill">🗺️ 50 Zoomable Chunks + 🇷🇺 Hints</span>
   </div>
 </div>
@@ -159,8 +162,8 @@ footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight
 const $ = (s, r = document) => r.querySelector(s);
 const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
 
-const STORE_KEY = 'a2_winter_sports_plan_v2';
-let savedState = { lessons: [], words: [] };
+const STORE_KEY = 'a2_winter_sports_plan_v3_completed';
+let savedState = { lessons: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], words: [] };
 try {
   const raw = localStorage.getItem(STORE_KEY);
   if(raw) savedState = JSON.parse(raw);
@@ -195,11 +198,12 @@ function task(n, icon, navLabel, title, instr) {
 
 /* ---------------- 1 THE 10-LESSON ROADMAP ---------------- */
 (() => {
-  const b = task(1, '🗓️', '1. 10-Lesson Plan', 'The 10-Lesson Speaking Roadmap (2-Week Intensive)', 'Filter by phase or view all 10 lessons. Every lesson focuses on real talking practice, practical snowboarding, skiing, and resort vocabulary, and one bite-sized A2 grammar tool.');
+  const b = task(1, '🗓️', '1. 10-Lesson Plan', 'The 10-Lesson Speaking Roadmap (All 10 Lessons Linked)', 'Click any lesson title or <b>Open Lesson ↗</b> button to jump straight to that interactive lesson. All 10 lessons are marked complete!');
 
   const LESSONS = [
     {
       n: 1, p: 1,
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson1.html',
       title: 'Ski & Snowboard Rental Shop: Getting Your Gear',
       scenario: 'Renting a snowboard (or skis & poles), boots, helmet, and goggles; giving your height, weight, shoe size, and stance.',
       ru: 'Прокат снаряжения: выбрать сноуборд или лыжи, ботинки, шлем, назвать размер и стойку.',
@@ -209,15 +213,17 @@ function task(n, icon, navLabel, title, instr) {
     },
     {
       n: 2, p: 1,
-      title: 'Ski School: Meeting Your Instructor & Booking Lessons',
-      scenario: 'Booking a private or group lesson at the ski school desk, meeting your instructor, and explaining your winter sports experience.',
-      ru: 'Горнолыжная школа: записаться на урок, познакомиться с инструктором и рассказать о своём опыте.',
-      speak: '30-second self-intro on the snow + comparing snowboarding vs. skiing and sharing your goals for the trip.',
-      gram: 'Present Simple + Present Perfect basics (It is my first time / I have tried skiing once)',
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson2.html',
+      title: 'Meeting Your Instructor & First Time on the Snow',
+      scenario: 'Meeting your instructor at the meeting point, explaining you have zero experience, and getting ready to strap in.',
+      ru: 'Знакомство с инструктором на склоне: рассказать о нулевом опыте и встегнуться в крепления.',
+      speak: '30-second self-intro on the snow + sharing your goals, worries, and asking your instructor to go slowly.',
+      gram: 'Present Simple + Present Perfect "never" (It is my first time / I have never tried snowboarding)',
       vocab: 'Gear & Rental + Safety & Chat'
     },
     {
       n: 3, p: 1,
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson3.html',
       title: 'Instructor Commands: Body Position & Balance',
       scenario: 'Your first hour on the nursery slope: bending knees, shifting weight, leaning, and coming to a stop.',
       ru: 'Главные команды инструктора на склоне: колени, перенос веса, корпус и торможение.',
@@ -227,24 +233,27 @@ function task(n, icon, navLabel, title, instr) {
     },
     {
       n: 4, p: 2,
-      title: 'Edges, Turns & Beginner Techniques',
-      scenario: 'Understanding heel edge vs. toe edge, falling leaf, linking turns on a board, and recognizing ski terms like snowplow.',
-      ru: 'Канты, «падающий лист», повороты на сноуборде и базовые термины на трассе.',
-      speak: 'Talking through a turn step-by-step aloud + asking the instructor to demonstrate a move again slowly.',
-      gram: 'Sequencing words (First, then, next, finally) + Can you...? (Can you show me slowly?)',
-      vocab: 'Technique & Turns branch'
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson4.html',
+      title: 'Mountain Cafe & Restaurant: Polite Requests & Blind Listening',
+      scenario: 'Ordering warm drinks and food at a ski-resort cafe or restaurant, customizing dishes, and practicing ear-only listening.',
+      ru: 'Кафе на склоне и ресторан: вежливые просьбы, порядок слов и практика восприятия речи на слух.',
+      speak: 'Ordering at a mountain hut or restaurant, customizing your dish ("without cheese"), and splitting the bill.',
+      gram: 'Polite Requests & Word Order (Could I have / I\'d like / Can I get + item + detail + please)',
+      vocab: 'Resort & Cafe branch'
     },
     {
       n: 5, p: 2,
-      title: 'Conquering Ski Lifts: Magic Carpet to Gondola',
-      scenario: 'Getting on and off the magic carpet, T-bar, chairlift, and gondola smoothly without panicking.',
-      ru: 'Подъёмники на курорте: учебная лента, бугель, креселка и гондола.',
-      speak: 'Role-play with lift operators and your instructor: asking how to get off safely and asking to slow the chairlift down.',
-      gram: 'How do I...? / Should I...? (Should I strap out my back foot? How do I get off?)',
-      vocab: 'Resort & Lifts branch'
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson5.html',
+      title: 'Edges, Turns & Conquering Ski Lifts',
+      scenario: 'Understanding heel edge vs. toe edge, falling leaf, and getting on/off the magic carpet, T-bar, gondola, and chairlift.',
+      ru: 'Канты, «падающий лист», повороты и все виды подъёмников: лента, бугель, гондола и креселка.',
+      speak: 'Talking through a turn step-by-step + role-play with lift operators to slow the chairlift and get off safely.',
+      gram: 'Sequencing (First, then, next, finally) + How do I...? / Should I...? / Can you...?',
+      vocab: 'Technique & Turns + Resort & Lifts'
     },
     {
       n: 6, p: 2,
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson6.html',
       title: 'Trail Maps, Slopes & Mountain Weather',
       scenario: 'Reading a ski resort trail map, choosing green vs. blue runs, and talking about fresh powder, icy spots, wind, or fog.',
       ru: 'Карта трасс и погода в горах: зелёные и синие спуски, лёд, пухляк и видимость.',
@@ -254,6 +263,7 @@ function task(n, icon, navLabel, title, instr) {
     },
     {
       n: 7, p: 2,
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson7.html',
       title: 'Slope Safety, Falling & Ski Patrol',
       scenario: 'Catching an edge, taking a fall, feeling tired or cold, understanding slope etiquette, and saying clearly if something hurts.',
       ru: 'Безопасность на склоне: падения, правила поведения, усталость и просьба о перерыве.',
@@ -263,6 +273,7 @@ function task(n, icon, navLabel, title, instr) {
     },
     {
       n: 8, p: 3,
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson8.html',
       title: 'Chairlift Chat: Describing Your Run & Winter Sports',
       scenario: 'Riding the chairlift back up, telling your instructor how your last run went, and chatting about other winter sports (ice skating, tubing, sledding).',
       ru: 'Разговор на подъёмнике: обсудить спуск, попросить совет и поболтать о зимних видах спорта.',
@@ -272,6 +283,7 @@ function task(n, icon, navLabel, title, instr) {
     },
     {
       n: 9, p: 3,
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson9.html',
       title: 'Resort Life: Ski Pass, Chalet, Mountain Hut & Après-Ski',
       scenario: 'Buying a ski pass, checking into a chalet/hotel, ordering hot chocolate or lunch at a mountain hut, and relaxing at après-ski.',
       ru: 'Жизнь на горнолыжном курорте: ски-пасс, шале, кафе на горе и après-ski.',
@@ -281,11 +293,12 @@ function task(n, icon, navLabel, title, instr) {
     },
     {
       n: 10, p: 3,
+      url: 'https://dariiasem.github.io/A2OGE/Snowboarding/Lesson10.html',
       title: 'Full Ski Resort Day Simulation & Pocket Cheat Sheet',
       scenario: 'Complete Day 1 at the resort: Rental shop -> Ski school -> Chairlift -> Lesson -> Mountain hut & après-ski.',
       ru: 'Генеральная репетиция дня на курорте без перехода на русский + шпаргалка в телефон.',
-      speak: '20-minute non-stop live role-play through all 5 stations + timed 30-second reaction prompts.',
-      gram: 'Quick A2 Survival Check (Imperatives + Can/Could + Past Simple)',
+      speak: 'Full 7-station live role-play simulation revising all 9 lessons + 30-second reflex roulette.',
+      gram: '100% Discussion & Speaking Revision (No Grammar Drills!)',
       vocab: 'All 50 Mind Map Words'
     }
   ];
@@ -296,12 +309,12 @@ function task(n, icon, navLabel, title, instr) {
   const tabData = [
     { id: 'all', label: 'All 10 Lessons' },
     { id: '1', label: 'Phase 1: Gear & Commands (L1–3)' },
-    { id: '2', label: 'Phase 2: Slopes, Lifts & Safety (L4–7)' },
-    { id: '3', label: 'Phase 3: Resort & Winter Sports (L8–10)' }
+    { id: '2', label: 'Phase 2: Cafe, Lifts, Maps & Safety (L4–7)' },
+    { id: '3', label: 'Phase 3: Resort, Winter Sports & Finale (L8–10)' }
   ];
 
   const listWrap = h('div', 'lesson-list');
-  const completedLessons = new Set(savedState.lessons || []);
+  const completedLessons = new Set(savedState.lessons || [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   completedLessons.forEach(n => ok('lesson_' + n));
 
   function renderLessons(filter) {
@@ -311,7 +324,8 @@ function task(n, icon, navLabel, title, instr) {
       card.innerHTML = `
         <div class="lhead">
           <span class="lbadge">Lesson ${l.n}</span>
-          <span class="ltitle">${l.title}</span>
+          <a class="ltitle" href="${l.url}" target="_blank" rel="noopener">${l.title}</a>
+          <a class="lopen" href="${l.url}" target="_blank" rel="noopener">Open Lesson ↗</a>
           <label class="lcheck"><input type="checkbox" ${completedLessons.has(l.n) ? 'checked' : ''}> Done</label>
         </div>
         <div style="color:var(--mute); font-size:0.95rem; font-weight:600;">📍 Scenario: ${l.scenario}</div>
@@ -645,7 +659,7 @@ function task(n, icon, navLabel, title, instr) {
 </html>
 '''
 
-output_path = "A2_Winter_Sports_Ski_Resort_10_Lesson_Plan.html"
+output_path = "A2_Winter_Sports_Ski_Resort_10_Lesson_Plan_Linked.html"
 with open(output_path, "w", encoding="utf-8") as f:
     f.write(html_content)
 
