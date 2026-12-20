@@ -1,0 +1,855 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 35: C1 | Yuletide Odyssey: Christmas Across Cultures</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); }
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; }
+
+.hero { max-width: 960px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--coral); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.1rem; max-width: 720px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 60px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.05rem; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card-emoji { font-size: 2rem; margin-bottom: 8px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 15px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 16px; }
+.hub:hover rect { stroke-width: 3; fill: #fff; }
+.hub.done:hover rect { fill: var(--c); }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 15px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 20px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.7rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ua { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.05rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn.coral { background: var(--coral); color: #fff; border-color: var(--coral); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .92rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.25rem; min-width: 165px; }
+.pron .ipa { color: var(--mute); min-width: 145px; font-family: monospace; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, REWRITE & TOOLKIT */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.rewrite-row { padding: 14px 0; border-top: 1px dashed var(--line); display: flex; flex-direction: column; gap: 8px; }
+.rewrite-orig { font-weight: 700; color: var(--ink); }
+.rewrite-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rewrite-controls input[type=text] { min-width: 240px; flex: 1; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.4fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 9px 13px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* TWO TRUTHS & A LIE */
+.bluff-round { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+.bluff-head { font-family: 'Fraunces', serif; font-weight: 800; color: var(--plum); margin-bottom: 10px; font-size: 1.15rem; }
+.bluff-opts { display: flex; flex-direction: column; gap: 8px; }
+.bluff-btn { text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 0.96rem; cursor: pointer; transition: border .2s; }
+.bluff-btn:hover { border-color: var(--coral); }
+.bluff-exp { margin-top: 8px; font-size: 0.92rem; font-weight: 700; color: var(--ink); }
+
+/* TABOO GAME */
+.taboo-box { background: linear-gradient(135deg, var(--plumsoft), var(--goldsoft)); border: 2px dashed var(--plum); border-radius: 20px; padding: 24px; text-align: center; }
+.taboo-word { font-family: 'Fraunces', serif; font-size: 2rem; font-weight: 800; color: var(--ink); margin-bottom: 12px; }
+.taboo-ban { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 16px; }
+.taboo-pill { background: var(--badsoft); color: #7F1D1D; border: 2px solid var(--bad); border-radius: 20px; padding: 4px 14px; font-weight: 800; font-size: 0.92rem; }
+.taboo-timer { font-size: 1.6rem; font-weight: 800; color: var(--coral); margin: 10px 0; }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.05rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 10px 14px; margin: 6px 0; border: 2px solid var(--line); border-radius: 12px; background: #fff; font-weight: 600; font-size: 1rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 9px; font-size: 1.1rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 1rem; font-weight: 600; position: relative; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.75rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--coral); }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.55rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.98rem; }
+textarea { width: 100%; min-height: 120px; resize: vertical; margin-bottom: 8px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* UA HOVER */
+.ua-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ua-hover:hover { background: var(--tealsoft); }
+.ua-hover::after { content: attr(data-ua); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.88rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ua-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 600px) { .match { grid-template-columns: 1fr; } .node text { font-size: 17px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+<div class="bar"><b>L35 · C1</b><div id="nav"></div><div class="score">⭐ <span id="score">0 / 0</span></div></div>
+
+<div class="hero">
+  <span class="tag">🎄 FESTIVE SPECIAL · LESSON 35 · C1</span>
+  <h1>Yuletide Odyssey: Christmas Across Cultures</h1>
+  <p>From Roman Saturnalia and Ukrainian spider-web ornaments to Iceland's 13 Yule Lads and Japan's KFC buckets. Master <i>C1 Distancing &amp; Historical Reporting</i> through interactive cultural games.</p>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 35 · Yuletide Odyssey: Christmas Across Cultures · C1 Festive Edition 🎄⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 WARM-UP + FACT OR FOLKLORE ---------------- */
+(() => {
+  const b = task(1, '🎄', 'Game 1: Warm-Up & Myth-Buster', 'Discuss the two opening prompts aloud, then test your instincts in the Fact-or-Folklore buzzer.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🕯️</span>
+      <h4>Why December?</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Across almost every Northern Hemisphere culture, midwinter festivals involve light, evergreens, and feasting. Why do humans instinctively celebrate during the darkest week of the year?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• It is widely believed that midwinter rituals evolved to...</span>
+        <span class="starter-phrase">• Evergreen branches are thought to have symbolized...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🌍</span>
+      <h4>Tradition vs. Reinvention</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Which holiday tradition from your own family or country feels genuinely ancient, and which one is clearly a clever modern invention?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• In Ukraine, our custom of ... is said to date back to...</span>
+        <span class="starter-phrase">• By contrast, modern traditions like ... are widely regarded as...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+
+  mcq(b, [
+    { q: 'Myth-Buster #1: Did Coca-Cola invent Santa Claus\'s red-and-white suit in 1931?', o: ['Myth — red-suited Santas appeared in illustrations decades earlier, though Coca-Cola standardized the look', 'Fact — Santa always wore green until 1931', 'Fact — it was invented by a London department store in 1950'], w: 'True! Thomas Nast and 19th-century postcards already showed Santa in red.' },
+    { q: 'Myth-Buster #2: Was celebrating Christmas ever officially banned by law in England?', o: ['Fact — the Puritan Parliament banned Christmas festivities in 1647 as a "popish" excuse for excess', 'Myth — it has been celebrated uninterrupted since the 4th century', 'Fact — but only during World War I'], w: 'True! Oliver Cromwell\'s era even sent soldiers to patrol streets for illegal mince pies.' }
+  ], 'q1_');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocab Skill Tree: Yuletide Edition', 'Twelve C1 cultural-history words across four branches. <b>Tap a node</b>, listen, say the starter aloud, and <b>unlock</b> the whole tree!');
+  const BR = [
+    { name: 'Ancient Roots', icon: '🏛️', color: '#1f9d8f', ang: -135, words: [
+      { w: 'solstice', ipa: '/ˈsɒlstɪs/', def: 'The shortest (winter) or longest (summer) day of the year, marking a seasonal turning point.', ua: 'сонцестояння', ex: 'Long before Christmas, ancient Europeans gathered around bonfires to mark the winter solstice.', st: 'The winter solstice is believed to have inspired...' },
+      { w: 'syncretism', ipa: '/ˈsɪŋkrətɪzəm/', def: 'The blending of different religious, cultural, or pagan traditions into a single new practice.', ua: 'синкретизм (поєднання різних традицій)', ex: 'Christmas is a textbook example of cultural syncretism, blending Roman, Nordic, and Christian customs.', st: 'A clear example of syncretism in winter holidays is...' },
+      { w: 'saturnalia', ipa: '/ˌsætəˈneɪliə/', def: 'An ancient Roman December festival of feasting, gift-giving, and playful role-reversal.', ua: 'Сатурналії (давньоримське свято)', ex: 'During Saturnalia, social hierarchies were temporarily inverted and masters served their servants.', st: 'Saturnalia is said to have influenced modern Christmas through...' }
+    ]},
+    { name: 'Folklore & Myth', icon: '🧝', color: '#ef6f5e', ang: -45, words: [
+      { w: 'folklore', ipa: '/ˈfəʊklɔː/', def: 'Traditional beliefs, legends, and customs passed down orally through generations.', ua: 'фольклор, народні перекази', ex: 'Alpine folklore is full of eerie winter creatures designed to warn children to behave.', st: 'My favourite piece of winter folklore is...' },
+      { w: 'mischievous', ipa: '/ˈmɪstʃɪvəs/', def: 'Playfully causing trouble, pranks, or harmless chaos.', ua: 'пустотливий, бешкетний', ex: 'Iceland\'s 13 Yule Lads are mischievous pranksters who slam doors and steal sausages.', st: 'Unlike the jolly Santa, mischievous winter figures...' },
+      { w: 'omen', ipa: '/ˈəʊmən/', def: 'A sign or event believed to predict good or bad fortune in the coming year.', ua: 'знамення, прикмета', ex: 'In Ukrainian folklore, finding a spider web on Christmas morning is considered a lucky omen.', st: 'In my culture, a classic New Year or Christmas omen is...' }
+    ]},
+    { name: 'Ritual & Feast', icon: '🕯️', color: '#c98a10', ang: 45, words: [
+      { w: 'commemorate', ipa: '/kəˈmeməreɪt/', def: 'To honour and remember an important historical event or person through a ceremony.', ua: 'вшановувати, відзначати пам’ять', ex: 'Candlelit vigils commemorate both ancestral memory and the return of light.', st: 'Many families use holiday dinners to commemorate...' },
+      { w: 'reverence', ipa: '/ˈrevərəns/', def: 'Deep respect, awe, and quiet solemnity toward a sacred or cherished tradition.', ua: 'благоговіння, глибока пошана', ex: 'Sviatvechir is traditionally observed with quiet reverence before the carolling begins.', st: 'What deserves genuine reverence during the holidays is...' },
+      { w: 'banquet', ipa: '/ˈbæŋkwɪt/', def: 'An elaborate, ceremonial feast shared by a large gathering.', ua: 'бенкет, урочиста трапеза', ex: 'Medieval Yuletide banquets could last twelve full days, culminating on Twelfth Night.', st: 'The centrepiece of any proper holiday banquet has to be...' }
+    ]},
+    { name: 'Modern Shift', icon: '🎁', color: '#7a4fa3', ang: 135, words: [
+      { w: 'commercialization', ipa: '/kəˌmɜːʃəlaɪˈzeɪʃən/', def: 'Turning a cultural or spiritual occasion primarily into a profit-driven retail event.', ua: 'комерціалізація', ex: 'Critics lament the commercialization of December, yet holiday retail keeps many small shops afloat.', st: 'While commercialization can feel overwhelming, it also...' },
+      { w: 'secular', ipa: '/ˈsekjʊlə/', def: 'Not connected with religious or spiritual matters; purely cultural or civic.', ua: 'світський, нерелігійний', ex: 'In Japan, Christmas evolved into an entirely secular celebration of romance and fried chicken.', st: 'Secular holiday traditions allow people from any background to...' },
+      { w: 'nostalgia', ipa: '/nɒˈstældʒə/', def: 'A sentimental, bittersweet longing for the warmth and simplicity of past times.', ua: 'ностальгія', ex: 'Victorian writers like Dickens tapped into nostalgia to invent the cosy "white Christmas" ideal.', st: 'What triggers the strongest holiday nostalgia for me is...' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 900 620', class: 'tree-svg', role: 'group', 'aria-label': 'Vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to inspect the word.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 450, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 20).toFixed(1)} ${(my + dx / l * 20).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'YULETIDE';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'FESTIVE PRO!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen" aria-label="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-ua">🇺🇦 ${w.ua}</p>
+      <p class="tp-ex">💬 <i>${w.ex}</i></p>
+      <div class="starter-box"><span class="starter-label">Say it aloud</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const done = unlocked.has(k);
+    const btn = h('button', 'btn', done ? 'Unlocked ✔' : '🔓 Unlock this skill');
+    btn.style.marginTop = '12px'; btn.disabled = done;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 92, y: hy - 25, width: 184, height: 50, rx: 25 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(385, 250, br.ang + [-26, 0, 26][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button', 'aria-label': w.w }, nodes);
+      const wd = Math.max(104, w.w.length * 10.5 + 40);
+      el('rect', { x: lx - wd / 2, y: ly - 20, width: wd, height: 40, rx: 20 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      const act = () => show(bi, wi);
+      g.addEventListener('click', act);
+      g.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right', 'Press 🔊, listen, then click the <b>stressed syllable</b>. Watch out for <i>mischievous</i>—even native speakers trip on it!');
+  const P = [
+    ['syncretism', '/ˈsɪŋkrətɪzəm/', ['syn', 'cre', 'ti', 'sm'], 0, 'Stress on SYN.'],
+    ['mischievous', '/ˈmɪstʃɪvəs/', ['mis', 'chie', 'vous'], 0, 'Stress on MIS (3 syllables, not 4!).'],
+    ['commemorate', '/kəˈmeməreɪt/', ['com', 'mem', 'o', 'rate'], 1, 'Stress on MEM.'],
+    ['saturnalia', '/ˌsætəˈneɪliə/', ['sat', 'ur', 'na', 'li', 'a'], 2, 'Main stress on NA.'],
+    ['nostalgia', '/nɒˈstældʒə/', ['nos', 'tal', 'gia'], 1, 'Stress on TAL.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 GAME 2: GLOBAL TRADITION DETECTIVE ---------------- */
+(() => {
+  const b = task(4, '🌍', 'Game 2: Global Tradition Detective', 'Match each country on the left to its real—and wonderfully unusual—Christmas tradition on the right.');
+  const pairs = [
+    ['🇺🇦 Ukraine', 'Hanging sparkling spider webs on the tree for good luck and sharing 12 meatless dishes on Sviatvechir.'],
+    ['🇯🇵 Japan', 'Pre-ordering buckets of KFC fried chicken weeks in advance alongside strawberry sponge cake.'],
+    ['🇮🇸 Iceland', 'Exchanging books on Christmas Eve (Jólabókaflóð) while 13 mischievous Yule Lads visit over 13 nights.'],
+    ['🇦🇹 Austria', 'Parades of horned Krampus figures roaming snowy streets on December 5 to frighten naughty kids.'],
+    ['🇪🇸 Catalonia (Spain)', 'Feeding a smiling wooden log (Caga Tió) with a blanket until it "poops" out sweets on Christmas Eve.'],
+    ['🇳🇴 Norway', 'Hiding every broom and mop in the house on Christmas Eve so witches cannot steal them to fly.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR: DISTANCING & HISTORICAL REPORTING ---------------- */
+(() => {
+  const b = task(5, '📜', 'Grammar Focus: Distancing &amp; Historical Reporting', 'When historians and journalists discuss folklore, ancient origins, or unverified legends, they use C1 distancing structures so they sound authoritative without overclaiming.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Pattern</th><th>Form &amp; Use</th><th>Festive History Example</th></tr>
+    <tr>
+      <td class="en">Impersonal "It"</td>
+      <td><b>It is widely believed / thought / said that + clause</b></td>
+      <td><b>It is widely believed that</b> December 25 was chosen to align with winter solstice festivals.</td>
+    </tr>
+    <tr>
+      <td class="en">Subject + Passive + to V</td>
+      <td><b>S + is said / thought / reputed + to + V</b> (present/general fact)</td>
+      <td>The Ukrainian spider-web ornament <b>is said to bring</b> prosperity in the new year.</td>
+    </tr>
+    <tr>
+      <td class="en">Subject + Passive + to have V3</td>
+      <td><b>S + is believed / thought / rumoured + to have + V3</b> (past origin!)</td>
+      <td>Decorated evergreen trees <b>are thought to have originated</b> in 16th-century Germany.</td>
+    </tr>
+    <tr>
+      <td class="en">Distancing Adverbs</td>
+      <td><b>Allegedly / Supposedly / Ostensibly</b> — adds playful scepticism.</td>
+      <td>St. Nicholas <b>supposedly</b> dropped gold coins down a chimney into drying stockings.</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note plum');
+  nb.innerHTML = `<b>The #1 C1 Trap:</b> Never mix the "It" pattern with the "Subject" pattern!<br>
+  ❌ <i>Christmas trees <b>are said that they</b> started in Germany.</i><br>
+  ✅ <i>Christmas trees <b>are said to have started</b> in Germany.</i>`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAME 3: HISTORICAL RUMOUR MILL (ACTIVE REWRITE) ---------------- */
+(() => {
+  const b = task(6, '🔄', 'Game 3: Historical Rumour Mill', 'Upgrade each plain statement into a polished C1 passive reporting structure. Type only the missing verb phrase.');
+  const R = [
+    {
+      orig: 'Historians believe Roman Saturnalia <b>inspired</b> holiday gift-giving.<br>→ Roman Saturnalia _______________ holiday gift-giving.',
+      prompt: 'Use "is believed" + perfect infinitive...',
+      ans: ['is believed to have inspired'],
+      display: 'is believed to have inspired'
+    },
+    {
+      orig: 'People say Charles Dickens <b>revived</b> the cozy British Christmas.<br>→ Charles Dickens _______________ the cozy British Christmas.',
+      prompt: 'Use "is said" + perfect infinitive...',
+      ans: ['is said to have revived'],
+      display: 'is said to have revived'
+    },
+    {
+      orig: 'Folklore claims the 13 Yule Lads <b>live</b> in the Icelandic mountains.<br>→ The 13 Yule Lads _______________ in the Icelandic mountains.',
+      prompt: 'Use "are said" + simple infinitive...',
+      ans: ['are said to live'],
+      display: 'are said to live'
+    },
+    {
+      orig: 'Scholars think the custom of hiding brooms <b>stemmed</b> from Norse witchcraft fears.<br>→ The custom of hiding brooms _______________ from Norse witchcraft fears.',
+      prompt: 'Use "is thought" + perfect infinitive...',
+      ans: ['is thought to have stemmed'],
+      display: 'is thought to have stemmed'
+    }
+  ];
+
+  R.forEach((item, i) => {
+    reg();
+    const row = h('div', 'rewrite-row');
+    row.innerHTML = `<div class="rewrite-orig">${i+1}. ${item.orig}</div>`;
+    const ctrl = h('div', 'rewrite-controls');
+    const inp = h('input'); inp.type = 'text'; inp.placeholder = item.prompt;
+    const chk = h('button', 'btn', 'Check');
+    const show = h('button', 'btn alt', 'Hint');
+    const fb = h('span', 'fb');
+    let solved = false;
+
+    chk.onclick = () => {
+      if(solved) return;
+      if(item.ans.map(norm).includes(norm(inp.value))) {
+        solved = true; inp.className = 'good'; inp.value = item.display; inp.disabled = true;
+        fb.style.color = 'var(--ok)'; fb.textContent = '✔ Historian-level C1!';
+        ok('rw6_' + i);
+      } else {
+        inp.className = 'bad'; fb.style.color = 'var(--bad)';
+        fb.textContent = 'Check: is/are + past participle + to (have) + verb.';
+      }
+    };
+    show.onclick = () => { fb.style.color = 'var(--plum)'; fb.textContent = 'Model: ' + item.display; };
+    inp.onkeydown = ev => { if(ev.key === 'Enter') chk.click(); };
+    ctrl.append(inp, chk, show, fb); row.appendChild(ctrl); b.appendChild(row);
+  });
+})();
+
+/* ---------------- 7 GAME 4: CHRONOLOGY DASH ---------------- */
+(() => {
+  const b = task(7, '⏳', 'Game 4: Chronology Dash', 'Christmas evolved over 2,000 years. Use the arrows to arrange these 6 real historical milestones from <b>oldest (top)</b> to <b>newest (bottom)</b>!');
+  const seq = [
+    'Ancient Rome celebrates Saturnalia with midwinter banquets and gift-giving (BCE – 3rd c. CE).',
+    'December 25 is first recorded as the Feast of the Nativity in Rome (336 CE).',
+    'German guilds and families begin decorating indoor evergreen trees (16th century).',
+    'The Puritan Parliament officially bans Christmas celebrations in England (1647).',
+    'Charles Dickens publishes "A Christmas Carol" and the first printed Christmas card appears (1843).',
+    'KFC launches its "Kurisumasu ni wa Kentakkii!" campaign in Japan (1974).'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span><b>#${i+1}</b> · ${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check Timeline'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Spot-on historical timeline!' : ' Green = right spot. Keep shifting!';
+    if(all) ok('ord7');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 8 READING ---------------- */
+(() => {
+  const b = task(8, '📖', 'Reading: The Great Winter Mash-Up', 'Hover over the dotted phrases for Ukrainian translations. Notice how distancing structures frame cultural history.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p>
+      Modern Christmas feels timeless, yet it is actually a masterpiece of cultural <span class="ua-hover" data-ua="синкретизм (поєднання традицій)">syncretism</span>.
+      Long before the 4th century, northern peoples marked the winter <span class="ua-hover" data-ua="сонцестояння">solstice</span> with Yule fires, while Romans celebrated <span class="ua-hover" data-ua="Сатурналії">Saturnalia</span> with raucous <span class="ua-hover" data-ua="бенкети">banquets</span>.
+      <b>It is widely believed that</b> early church leaders placed the feast on December 25 to absorb these beloved midwinter customs into a single celebration.
+    </p>
+    <p style="margin-top:12px;">
+      As the holiday travelled, local <span class="ua-hover" data-ua="фольклор">folklore</span> gave it dazzling regional flavour. In Ukraine, the wheat sheaf known as the <i>Didukh</i> <b>is thought to have originated</b> in pre-Christian harvest <span class="ua-hover" data-ua="благоговіння / пошана">reverence</span>, while glittering spider webs became a cherished <span class="ua-hover" data-ua="прикмета / знамення">omen</span> of good fortune.
+      In the Victorian era, Queen Victoria's German-style tree and Dickensian <span class="ua-hover" data-ua="ностальгія">nostalgia</span> transformed a rowdy street carnival into a cosy, family-centred evening.
+    </p>
+    <p style="margin-top:12px;">
+      Today, despite heated debates over <span class="ua-hover" data-ua="комерціалізація">commercialization</span>, Christmas continues to reinvent itself. From <span class="ua-hover" data-ua="світський">secular</span> fried-chicken dinners in Tokyo to book-flooded evenings in Reykjavik, every culture reshapes the midwinter story to fit its own longing for warmth.
+    </p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['The passage claims that Christmas traditions remained completely unchanged from the 4th century onward.', false, 'It describes Christmas as a constantly evolving mash-up of syncretism and reinvention.'],
+    ['According to the text, Victorian culture helped shift Christmas from a rowdy public carnival into a cosy family holiday.', true, 'Correct — Victoria\'s tree and Dickensian nostalgia reshaped it.'],
+    ['The Ukrainian Didukh is presented as an example of how pre-Christian harvest customs blended into winter celebrations.', true]
+  ], 'r8_');
+})();
+
+/* ---------------- 9 GAME 5: TWO TRUTHS & A HOLIDAY LIE ---------------- */
+(() => {
+  const b = task(9, '🕵️', 'Game 5: Two Truths &amp; A Holiday Lie', 'In each round, TWO global Christmas traditions are 100% real and ONE is a clever fake. Click the <b>LIE</b>! Discuss why it fooled (or didn\'t fool) you.');
+  const rounds = [
+    {
+      title: 'Round 1: Festive Transport & Food',
+      opts: [
+        { t: 'In Caracas, Venezuela, streets are closed so people can roller-skate to early morning Christmas Mass.', lie: false },
+        { t: 'In Finland, families traditionally visit a hot sauna on Christmas Eve before the evening feast.', lie: false },
+        { t: 'In Switzerland, it is customary to hang a single pickled onion on the front door to ward off winter frost.', lie: true }
+      ],
+      exp: 'The Swiss pickled onion is fake! (Though there IS a German-American "Christmas pickle" tree ornament myth.) Roller-skating in Caracas and Finnish Christmas saunas are 100% real.'
+    },
+    {
+      title: 'Round 2: Mischievous Winter Figures',
+      opts: [
+        { t: 'In Italy, a kindly witch named La Befana flies on a broomstick in January delivering sweets to children.', lie: false },
+        { t: 'In Wales, a decorated horse skull on a pole (Mari Lwyd) goes door-to-door challenging residents to rhyming battles.', lie: false },
+        { t: 'In Portugal, villagers dress up as giant golden lobsters on December 24 to celebrate the winter fishing fleet.', lie: true }
+      ],
+      exp: 'The Portuguese golden lobsters are totally made up! La Befana and the Welsh rhyming horse-skull Mari Lwyd are genuinely real folklore.'
+    },
+    {
+      title: 'Round 3: Modern Cultural Quirks',
+      opts: [
+        { t: 'In Sweden, millions of people gather at 3:00 PM on Christmas Eve to watch a 1958 Donald Duck TV special.', lie: false },
+        { t: 'In Australia, many families spend Christmas Day having a beach barbecue and playing backyard cricket.', lie: false },
+        { t: 'In Canada, postal workers officially answer letters to Santa in Latin only, under a 1922 parliamentary act.', lie: true }
+      ],
+      exp: 'Canada Post actually answers Santa letters in over 30 languages (using postal code H0H 0H0)—not Latin only! Sweden\'s Donald Duck special ("Kalle Anka") and Aussie beach BBQs are completely real.'
+    }
+  ];
+
+  rounds.forEach((rd, ri) => {
+    reg();
+    const box = h('div', 'bluff-round');
+    box.innerHTML = `<div class="bluff-head">${rd.title}</div>`;
+    const list = h('div', 'bluff-opts');
+    const exp = h('div', 'bluff-exp');
+    let solved = false, wrong = false;
+
+    shuffle(rd.opts).forEach(op => {
+      const btn = h('button', 'bluff-btn', op.t);
+      btn.onclick = () => {
+        if(solved) return;
+        if(op.lie) {
+          solved = true;
+          btn.classList.add('good');
+          btn.innerHTML = '🚨 LIE SPOTTED: ' + op.t;
+          exp.textContent = '✔ ' + rd.exp;
+          if(!wrong) ok('bluff_' + ri);
+        } else {
+          wrong = true;
+          btn.classList.add('bad');
+          btn.disabled = true;
+          btn.innerHTML = '✅ ACTUALLY REAL: ' + op.t;
+        }
+      };
+      list.appendChild(btn);
+    });
+    box.append(list, exp);
+    b.appendChild(box);
+  });
+})();
+
+/* ---------------- 10 GAME 6: FESTIVE TABOO (SPEAKING GAME) ---------------- */
+(() => {
+  const b = task(10, '🎭', 'Game 6: Festive C1 Taboo', 'Play with your teacher! Describe the target word in 45 seconds <b>without</b> saying any of the 3 red forbidden words. Bonus points if you use a distancing phrase!');
+  const DECK = [
+    { w: 'Saturnalia', ban: ['Rome', 'festival', 'ancient'] },
+    { w: 'Commercialization', ban: ['money', 'buy', 'shops'] },
+    { w: 'Winter Solstice', ban: ['shortest', 'day', 'sun'] },
+    { w: 'Nostalgia', ban: ['past', 'memory', 'childhood'] },
+    { w: 'Krampus', ban: ['monster', 'Austria', 'horns'] },
+    { w: 'Syncretism', ban: ['mix', 'blend', 'religion'] },
+    { w: 'Jólabókaflóð', ban: ['Iceland', 'books', 'read'] }
+  ];
+  let idx = 0, tiv = null;
+  const tb = h('div', 'taboo-box');
+  tb.innerHTML = `
+    <div style="font-size:0.8rem; font-weight:800; letter-spacing:0.08em; color:var(--plum); text-transform:uppercase; margin-bottom:6px;">Describe this word:</div>
+    <div class="taboo-word" id="tabW">${DECK[0].w}</div>
+    <div style="font-size:0.82rem; font-weight:800; color:var(--mute); margin-bottom:6px;">🚫 FORBIDDEN WORDS:</div>
+    <div class="taboo-ban" id="tabB"></div>
+    <div class="taboo-timer" id="tabT">45s</div>
+  `;
+  const drawCard = () => {
+    const c = DECK[idx % DECK.length];
+    $('#tabW', tb).textContent = c.w;
+    $('#tabB', tb).innerHTML = c.ban.map(x => `<span class="taboo-pill">✕ ${x}</span>`).join('');
+  };
+  drawCard();
+
+  const bStart = h('button', 'btn coral', '⏱ Start 45s'), bNext = h('button', 'btn', '🔀 Next Card');
+  bNext.style.marginLeft = '8px';
+  bStart.onclick = () => {
+    clearInterval(tiv); let t = 45; $('#tabT', tb).textContent = t + 's';
+    tiv = setInterval(() => { t--; $('#tabT', tb).textContent = t > 0 ? t + 's' : '🔔 Time\'s up!'; if(t <= 0) clearInterval(tiv); }, 1000);
+  };
+  bNext.onclick = () => { idx++; drawCard(); clearInterval(tiv); $('#tabT', tb).textContent = '45s'; };
+  tb.append(bStart, bNext);
+  b.appendChild(tb);
+})();
+
+/* ---------------- 11 GAME 7: ERROR SPY ---------------- */
+(() => {
+  const b = task(11, '🔍', 'Game 7: Error Spy (Festive Grammar Debug)', 'Each sentence hides ONE mistake in C1 distancing or reporting. Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['Decorated pine trees [are said that they] originated in [16th-century] [Germany].', 0, ['are said to have']],
+    ['It [is] widely [believing] that midwinter feasts helped [communities] survive the dark months.', 1, ['believed']],
+    ['St. Nicholas is [reputed] [to dropped] gold coins into [stockings] hung by the fire.', 1, ['to have dropped']],
+    ['The Icelandic Yule Lads [are] [thought] to [being] mischievous mountain pranksters.', 2, ['be']],
+    ['Charles Dickens [is] often [credited] with [revive] the Victorian Christmas spirit.', 2, ['reviving']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 12 SPEAKING ARENA ---------------- */
+(() => {
+  const b = task(12, '💬', 'Game 8: Festive Debate Arena', 'Pick two dilemmas and debate them for 2 minutes each using the C1 starting phrases.');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🛍️</span>
+      <h4>Commercialization: Villain or Saviour?</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Has modern retail ruined the quiet reverence of Christmas, or does festive spending actually keep local artisans and traditions alive?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Commercialization is widely blamed for..., yet...</span>
+        <span class="starter-phrase">• It is often assumed that ancient holidays were purely spiritual, when in fact...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">👹</span>
+      <h4>Should We Keep Spooky Folklore?</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">From Krampus to Welsh horse skulls, older winter traditions had a dark, mischievous edge. Should we preserve them or keep holidays strictly cheerful?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Figures like Krampus are thought to have served as...</span>
+        <span class="starter-phrase">• Were we to sanitize every piece of folklore, we would lose...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+})();
+
+/* ---------------- 13 ROLE-PLAY CHAT ---------------- */
+(() => {
+  const b = task(13, '📱', 'Game 9: Role-Play — The Historian vs. The Marketer', 'Read the playful debate aloud with your teacher, then continue for 3 more turns!');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Modern Holiday Marketer</div>
+        <div>Forget ancient history—people want sparkling lights, cosy <b>nostalgia</b>, and a great <b>secular</b> party! That's why our November ad campaign works.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">Cultural Historian (You)</div>
+        <div>You're not inventing anything new! <b>Saturnalia is said to have been</b> just as loud and extravagant two thousand years ago.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Modern Holiday Marketer</div>
+        <div>Exactly! So why complain about <b>commercialization</b> when humans have always loved a midwinter <b>banquet</b> and gifts?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">Cultural Historian (You)</div>
+        <div>Because ancient rituals balanced feast with <b>reverence</b> and local <b>folklore</b>—not just algorithmic flash sales!</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:16px;">
+      <span class="starter-label">Continue the Debate Aloud</span>
+      <span class="starter-phrase">• It is widely believed that people still crave...</span>
+      <span class="starter-phrase">• Even Japan's KFC campaign is reputed to have succeeded because...</span>
+    </div>
+  `;
+})();
+
+/* ---------------- 14 SPEAKING ROULETTE & WRITING LOG ---------------- */
+(() => {
+  const b = task(14, '🎰', 'Game 10: Yuletide Roulette &amp; Reflection Log', 'Spin for a fun festive C1 prompt and speak for 60 seconds. Then jot down a short festive reflection below.');
+  const CH = [
+    { q: 'If you could adopt ONE Christmas tradition from another country for your own family this year, which would it be and why?', s: 'Starting phrase: The tradition of ... is said to..., which is why I would love to...' },
+    { q: 'Pitch a brand-new, slightly weird midwinter tradition for the year 2050. How will future historians describe its origins?', s: 'Starting phrase: By 2050, this custom will be widely believed to have started when...' },
+    { q: 'Explain a Ukrainian Christmas tradition (like Sviatvechir, Didukh, or Koliadky) to a curious friend from abroad.', s: 'Starting phrase: In Ukrainian folklore, this ritual is thought to commemorate...' },
+    { q: 'Which holiday food, film, or song triggers instant nostalgia for you—even if you know it is pure commercialization?', s: 'Starting phrase: Although it is ostensibly just clever marketing, ...' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for your Festive C1 Prompt 🎄</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn coral', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Merry Christmas! 🎄👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  b.appendChild(h('h3', null, '✍️ Festive Synthesis Log')); b.lastChild.style.margin = '20px 0 8px';
+  b.appendChild(h('p', 'instr', 'Write 4–6 sentences comparing two cultural Christmas traditions or reflecting on how the holiday evolved. Activate at least <b>3</b> target items below.'));
+
+  const W = ['solstice', 'syncretism', 'saturnalia', 'folklore', 'mischievous', 'omen', 'reverence', 'commercialization', 'secular', 'nostalgia', 'is said to', 'is believed to', 'is thought to'];
+  const ta = h('textarea'); ta.placeholder = 'Christmas is a fascinating example of cultural syncretism. While Saturnalia is believed to have inspired...';
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target items used`;
+    if(n >= 3 && wc >= 30) ok('write');
+  };
+  ta.oninput = upd2; b.append(ta, wd, cnt); upd2();
+})();
+</script>
+</body>
+</html>
+'''
+
+filename = "Lesson_35_C1_History_of_Christmas_Across_Cultures.html"
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {filename} ({len(html_content)} bytes)")
