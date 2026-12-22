@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 30: B1 | Christmas Traditions &amp; History</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,700;9..144,800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.2rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.45rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.card-emoji { font-size: 1.85rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14.5px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 14px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ru { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; min-width: 145px; }
+.pron .ipa { color: var(--mute); min-width: 120px; font-family: monospace; font-size: 0.92rem; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, NOTES, TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.2fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.94rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.03rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.02rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.05rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* CHIPS */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+.chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.preview-box { background: #fff; border: 2px solid var(--plum); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.45rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+textarea { width: 100%; min-height: 100px; resize: vertical; margin-bottom: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* RU HOVER */
+.ru-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ru-hover:hover { background: var(--tealsoft); }
+.ru-hover::after { content: attr(data-ru); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.86rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ru-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .match { grid-template-columns: 1fr; } .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>L30 · B1</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 0</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in the lesson saves automatically and syncs live between teacher and student when connected to a Firebase room.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ New Holiday &amp; History Vocabulary</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type live holiday phrases or historical terms during speaking..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Gentle Conditional Fixes (End of Lesson)</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: If it will snow tomorrow -> If it snows tomorrow..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Practice Notes</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Write 3 sentences about what you would do if you visited a historic winter festival..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything you write inside Lesson 30 appears instantly on your student screen (and vice versa).</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="lesson-30-christmas">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">HOLIDAY SPECIAL · LESSON 30 · B1 LEVEL</span>
+  <h1>Christmas Traditions &amp; History</h1>
+  <p>Discover the surprising history behind winter celebrations, share your favorite seasonal traditions, and master Zero, First, and Second Conditionals naturally.</p>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🗣️ Speaking Goal</small>Discussing holiday origins, winter customs, and imaginary Christmas scenarios.</div>
+    <div class="goal-chip"><small>🔧 Grammar Focus</small>Conditionals (Zero, First &amp; Second: If it snows... / If I lived in the 1800s...).</div>
+    <div class="goal-chip"><small>🗺️ Mind Map Focus</small>Holiday History &amp; Traditions (Ancient Roots, Victorian Era, Symbols &amp; Spirit).</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 30 · Christmas Traditions &amp; History · B1 Conversational English ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'lesson_l30_';
+let fbRef = null;
+const syncElements = new Map();
+
+function saveLocal(key, val) { try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {} }
+function loadLocal(key) { try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; } }
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'lessonL30_' + Date.now());
+    fbRef = app.database().ref('lessons/' + cleanRoom);
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+    localStorage.setItem('lesson_fb_url', cleanUrl);
+    localStorage.setItem('lesson_fb_room_l30', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('lesson_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('lesson_fb_room_l30') || 'lesson-30-christmas';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'lesson-30-christmas';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 WARM-UP DISCUSSION ---------------- */
+(() => {
+  const b = task(1, '🎄', 'Warm-Up: Winter Traditions & Holiday Memories', 'Discuss these 3 prompts aloud. Grab a starter phrase and speak freely without translating in your head!');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">❄️</span>
+      <h4>Your Favorite Winter Tradition</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">What is one holiday custom your family always follows? Do you prefer decorating the tree, cooking, or visiting winter markets?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Every winter, my family makes sure to...</span>
+        <span class="starter-phrase">• What I love most about this season is...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🕯️</span>
+      <h4>Past vs. Present Holidays</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">How do you think Christmas celebrations 200 years ago were different from today? Were they quieter or more stressful?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• In the past, people probably focused more on...</span>
+        <span class="starter-phrase">• Today, the holiday feels much more...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">⏳</span>
+      <h4>Time-Travel Wish</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">If you could spend one Christmas in any historical century, which era would you choose and why?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If I could travel back in time, I would visit...</span>
+        <span class="starter-phrase">• I would love to see how people celebrated...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t1', 'Teacher Live Notes (Warm-Up)', 'Write helpful holiday vocabulary or conditional sentences from the discussion...');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE (CHRISTMAS HISTORY) ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocab Skill Tree: Christmas History & Traditions', 'Twelve essential holiday and history chunks. Tap each node to listen, check the Russian hint, say the starter aloud, and unlock it.');
+  const BR = [
+    { name: 'Ancient Roots', icon: '🏛️', color: '#1f9d8f', ang: -135, words: [
+      { w: 'winter solstice', ipa: '/ˈwɪntə ˈsɒlstɪs/', def: 'The shortest day of the year in December, celebrated by ancient cultures.', ru: 'зимнее солнцестояние', ex: 'Many winter traditions began around the winter solstice.', st: 'If you study ancient history, you see how important the winter solstice was.' },
+      { w: 'ancient festival', ipa: '/ˈeɪnʃənt ˈfestɪvl/', def: 'A traditional public celebration from thousands of years ago, like Roman Saturnalia.', ru: 'древний праздник', ex: 'Romans held an ancient festival with feasts and gift-giving.', st: 'During that ancient festival, people decorated their homes with green branches.' },
+      { w: 'feast and celebration', ipa: '/fiːst ænd ˌselɪˈbreɪʃn/', def: 'A large, special meal shared with family and community for a joyous event.', ru: 'пир и празднование', ex: 'In medieval times, Christmas meant twelve days of feast and celebration.', st: 'If I hosted a historic feast and celebration, I would invite...' }
+    ]},
+    { name: 'Victorian Era', icon: '🎩', color: '#ef6f5e', ang: -45, words: [
+      { w: 'Christmas carols', ipa: '/ˈkrɪsməs ˈkærəlz/', def: 'Traditional festive songs sung during the Christmas season.', ru: 'рождественские гимны / колядки', ex: 'Singing Christmas carols door-to-door became very popular in the 1800s.', st: 'If people sang Christmas carols outside my window, I would...' },
+      { w: 'decorated evergreen', ipa: '/ˈdekəreɪtɪd ˈevəɡriːn/', def: 'A pine or fir tree that stays green in winter, decorated with lights and ornaments.', ru: 'украшенная вечнозелёная ель', ex: 'Queen Victoria and Prince Albert popularized the decorated evergreen in Britain.', st: 'If you put a decorated evergreen in the living room, the house smells amazing.' },
+      { w: 'printed holiday card', ipa: '/ˈprɪntɪd ˈhɒlədeɪ kɑːd/', def: 'A paper card with festive artwork sent by mail to wish people well.', ru: 'печатная праздничная открытка', ex: 'The first commercial printed holiday card was created in London in 1843.', st: 'If I had more free time in December, I would send a printed holiday card to...' }
+    ]},
+    { name: 'Festive Symbols', icon: '🔔', color: '#c98a10', ang: 45, words: [
+      { w: 'mistletoe and holly', ipa: '/ˈmɪsltəʊ ænd ˈhɒli/', def: 'Traditional winter plants with berries used as holiday decorations.', ru: 'омела и остролист', ex: 'People hung mistletoe and holly to bring good luck in winter.', st: 'In old European homes, mistletoe and holly symbolized...' },
+      { w: 'yule log', ipa: '/juːl lɒɡ/', def: 'A large wooden log traditionally burned in the fireplace, or a chocolate cake shaped like one.', ru: 'рождественское полено', ex: 'Burning a yule log was an old Nordic custom for warmth and luck.', st: 'If it is freezing outside, sitting by a fire or eating a yule log cake is...' },
+      { w: 'hang stockings', ipa: '/hæŋ ˈstɒkɪŋz/', def: 'To place large socks by the fireplace so small gifts can be put inside.', ru: 'вешать чулки для подарков', ex: 'Children hang stockings on Christmas Eve hoping for treats.', st: 'If you hang stockings by the fireplace, tradition says...' }
+    ]},
+    { name: 'Holiday Spirit', icon: '🎁', color: '#7a4fa3', ang: 135, words: [
+      { w: 'exchange gifts', ipa: '/ɪksˈtʃeɪndʒ ɡɪfts/', def: 'To give presents to one another during a celebration.', ru: 'обмениваться подарками', ex: 'Some countries exchange gifts on December 24, while others wait until the 25th.', st: 'When our family gathers, we usually exchange gifts after...' },
+      { w: 'family gathering', ipa: '/ˈfæməli ˈɡæðərɪŋ/', def: 'A warm occasion when relatives come together to eat and talk.', ru: 'семейное собрание', ex: 'Charles Dickens helped make Christmas a cozy family gathering.', st: 'If we plan a big family gathering, everyone helps with...' },
+      { w: 'seasonal charity', ipa: '/ˈsiːzənl ˈtʃærəti/', def: 'Helping people in need by donating food, clothes, or money during the holidays.', ru: 'праздничная благотворительность', ex: 'A Christmas Carol inspired a wave of seasonal charity in Victorian London.', st: 'If more people took part in seasonal charity, the winter would be...' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Christmas history vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to inspect the chunk, listen, and say the starter aloud.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'HOLIDAY';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'READY!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-ru">🇷🇺 ${w.ru}</p>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Say It Aloud Right Now</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this chunk');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 94, y: hy - 24, width: 188, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(375, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(205, Math.max(115, w.w.length * 9.2 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION: SILENT LETTERS & HOLIDAY WORDS ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right: Tricky Holiday & Conditional Words', 'Press 🔊, listen carefully to each word, and click the correct pronunciation feature.');
+  const P = [
+    ['Christmas', '/ˈkrɪsməs/', ['silent t', 'pronounced t', '3 syllables'], 0, 'The "t" is completely silent: KRIS-mus.'],
+    ['mistletoe', '/ˈmɪsltəʊ/', ['silent t in the middle', '2 syllables', 'hard s'], 0, 'The first "t" is silent: MIS-ul-toe.'],
+    ['would', '/wʊd/', ['silent l', 'pronounced l', 'long /uː/'], 0, 'The "l" is silent! Essential for 2nd Conditionals.'],
+    ['solstice', '/ˈsɒlstɪs/', ['2 syllables', '3 syllables', 'silent s'], 0, 'Two syllables: SOL-stiss.'],
+    ['tradition', '/trəˈdɪʃn/', ['stress on 2nd syllable', 'stress on 1st syllable', 'stress on 3rd syllable'], 0, 'tra-DI-shun (stress on -DI-).'],
+    ['ancient', '/ˈeɪnʃənt/', ['sh sound /ʃ/', 'k sound /k/', 's sound /s/'], 0, 'Pronounced AIN-shunt with a soft /ʃ/.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 MATCH HISTORY TO MODERN TRADITION ---------------- */
+(() => {
+  const b = task(4, '🧩', 'Match the Historical Origin to the Modern Custom', 'Click the historical fact on the left, then match it with the modern Christmas tradition on the right.');
+  const pairs = [
+    ['16th-century Germans brought fir trees indoors and lit candles.', 'Decorating a Christmas tree with electric lights.'],
+    ['St. Nicholas secretly dropped gold coins into drying socks.', 'Hanging stockings by the fireplace for small gifts.'],
+    ['Henry Cole was too busy to write letters in 1843, so he printed 1,000.', 'Sending printed holiday cards to friends and family.'],
+    ['Ancient Romans exchanged gifts and feasted during Saturnalia.', 'Having big holiday dinners and exchanging presents.'],
+    ['Charles Dickens wrote A Christmas Carol in 1843.', 'Focusing on family gatherings and seasonal charity.']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR FOCUS: ZERO, FIRST & SECOND CONDITIONALS ---------------- */
+(() => {
+  const b = task(5, '🔧', 'Grammar Focus: Zero, First & Second Conditionals', 'Use conditionals to talk about general facts, real future holiday plans, and imaginary scenarios.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Type</th><th>Structure</th><th>Holiday Examples</th></tr>
+    <tr>
+      <td class="en">Zero Conditional<br><small>(Facts &amp; Traditions)</small></td>
+      <td><b>If + Present Simple, Present Simple</b></td>
+      <td>If people <b>decorate</b> a tree, the room <b>feels</b> festive.<br>When December 21 <b>arrives</b>, winter <b>begins</b>.</td>
+    </tr>
+    <tr>
+      <td class="en">First Conditional<br><small>(Real Future Plans)</small></td>
+      <td><b>If + Present Simple, will + verb</b></td>
+      <td>If it <b>snows</b> tomorrow, we <b>will build</b> a snowman.<br>If you <b>visit</b> a winter market, you <b>will smell</b> cinnamon.</td>
+    </tr>
+    <tr>
+      <td class="en">Second Conditional<br><small>(Imaginary / Unreal)</small></td>
+      <td><b>If + Past Simple, would + verb</b></td>
+      <td>If I <b>lived</b> in 1843, I <b>would read</b> Dickens by candlelight.<br>If I <b>were</b> you, I <b>would buy</b> gifts early!</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>Quick Speech Check:</b><br>
+  ❌ If it <b>will snow</b> on Christmas Eve, we will stay inside. → ✅ If it <b>snows</b> on Christmas Eve, we will stay inside.<br>
+  ❌ If I <b>would live</b> in the past, I would miss electricity. → ✅ If I <b>lived</b> in the past, I would miss electricity.<br>
+  💡 Golden Rule: Never put <b>will</b> or <b>would</b> directly inside the <b>If-clause</b>!`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAP FILL: CONDITIONAL PRECISION ---------------- */
+(() => {
+  const b = task(6, '📝', 'Conditional Precision: Complete the Holiday Sentences', 'Choose the correct verb form for each conditional, then read all 5 sentences aloud smoothly.');
+  const G = [
+    ['If it ___ tonight, the whole town will look like a postcard tomorrow.', ['snows', 'will snow', 'snowed'], 'snows'],
+    ['If I lived in Victorian London, I ___ a real yule log in the fireplace.', ['would burn', 'will burn', 'burned'], 'would burn'],
+    ['When people ___ Christmas carols together, everyone feels warmer.', ['sing', 'will sing', 'would sing'], 'sing'],
+    ['If we ___ our shopping early, we will avoid the crowded stores.', ['finish', 'will finish', 'finished'], 'finish'],
+    ['If I ___ a time machine, I would visit the first Christmas market in Germany.', ['had', 'have', 'would have'], 'had']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(g[1]).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[2]) { s.className = 'good'; ok('gf'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 7 DIALOGUE STUDY ---------------- */
+(() => {
+  const b = task(7, '📖', 'Dialogue Study: The Surprising History of Christmas', 'Read aloud with your teacher. Hover over the dotted teal phrases for Russian support. Notice how First and Second Conditionals appear naturally.');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p><b>Alex (You):</b> Did you know that Christmas trees only became famous across Britain in the 1840s? Before that, people mostly used <span class="ru-hover" data-ru="омела и остролист">mistletoe and holly</span>.</p>
+    <p style="margin-top:8px;"><b>Sam (Teacher):</b> Really? I thought evergreens were always everywhere! What changed in the 1840s?</p>
+    <p style="margin-top:8px;"><b>Alex:</b> A newspaper published a drawing of Queen Victoria and Prince Albert around a <span class="ru-hover" data-ru="украшенная вечнозелёная ель">decorated evergreen</span>. Immediately, everyone wanted one!</p>
+    <p style="margin-top:8px;"><b>Sam:</b> That is amazing. If I lived back then, I would be nervous about putting real candles on a dry tree!</p>
+    <p style="margin-top:8px;"><b>Alex:</b> True! People actually kept buckets of water nearby. Also, in 1843, Charles Dickens published A Christmas Carol, which inspired <span class="ru-hover" data-ru="праздничная благотворительность">seasonal charity</span> and cozy <span class="ru-hover" data-ru="семейные собрания">family gatherings</span>.</p>
+    <p style="margin-top:8px;"><b>Sam:</b> If we have time this weekend, we will watch a film version of it while drinking hot chocolate.</p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['Christmas trees were already the most popular decoration in Britain in the 1600s.', false, 'They became widely popular in Britain in the 1840s after Queen Victoria and Prince Albert.'],
+    ['People in the 1840s used real candles on their Christmas trees.', true, 'Sam mentions being nervous about real candles, and Alex says they kept water nearby.'],
+    ['Charles Dickens helped shape modern ideas about charity and family gatherings.', true]
+  ], 'r7_');
+})();
+
+/* ---------------- 8 ERROR SPY ---------------- */
+(() => {
+  const b = task(8, '🔍', 'Error Spy: Fix the Conditional Mistakes', 'Each sentence hides ONE mistake. Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['If it [will snow] tomorrow, we will go sledding in the park.', 0, ['snows']],
+    ['If I [would have] a time machine, I would visit a medieval feast.', 0, ['had']],
+    ['If you [went] to a winter market tonight, you will find handmade ornaments.', 0, ['go']],
+    ['If I were you, I [will] buy the holiday gifts before December 20.', 0, ['would']],
+    ['When winter [will arrive], the days become much shorter.', 0, ['arrives']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e8_'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 9 INTERACTIVE DREAM HOLIDAY BUILDER ---------------- */
+(() => {
+  const b = task(9, '🎁', 'Dream Holiday Builder: Second Conditional Practice', 'Click the options to design your dream Christmas. Then read the Second Conditional sentence aloud and add one more detail!');
+  reg(1);
+  const GROUPS = [
+    { label: 'Location', opts: ['a snowy mountain cabin', 'a historic European town', 'a sunny beach', 'my cozy home'] },
+    { label: 'Festive Activity', opts: ['singing Christmas carols', 'visiting a winter market', 'baking ginger cookies', 'watching classic films'] },
+    { label: 'Main Treat', opts: ['a chocolate yule log', 'roast dinner', 'spiced mulled wine', 'traditional pastries'] },
+    { label: 'Special Touch', opts: ['a real fireplace', 'a huge decorated evergreen', 'handmade gifts', 'snow falling outside'] }
+  ];
+  const chosen = ['a snowy mountain cabin', 'visiting a winter market', 'a chocolate yule log', 'a real fireplace'];
+  const preview = h('div', 'preview-box');
+
+  function updatePreview() {
+    preview.innerHTML = `🗣️ If I could design my dream Christmas, I would spend it in <b>${chosen[0]}</b>. I would love <b>${chosen[1]}</b>, eating <b>${chosen[2]}</b>, and enjoying <b>${chosen[3]}</b>.`;
+  }
+
+  GROUPS.forEach((gr, gi) => {
+    const lbl = h('div', null, `<b>${gr.label}:</b>`);
+    lbl.style.fontSize = '0.9rem'; lbl.style.color = 'var(--plum)';
+    const row = h('div', 'chip-row');
+    gr.opts.forEach(opt => {
+      const ch = h('button', 'chip' + (chosen[gi] === opt ? ' on' : ''), opt);
+      ch.onclick = () => {
+        row.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        chosen[gi] = opt;
+        updatePreview();
+        ok('dream9');
+      };
+      row.appendChild(ch);
+    });
+    b.append(lbl, row);
+  });
+
+  updatePreview();
+  b.appendChild(preview);
+  liveNoteBox(b, 'note_t9', 'Describe Your Dream Holiday', 'Teacher can type extra descriptive words or conditional ideas here...');
+})();
+
+/* ---------------- 10 DISCUSSION ARENA: WHAT IF...? ---------------- */
+(() => {
+  const b = task(10, '💬', 'Discussion Arena: Holiday What-If Scenarios', 'Discuss each scenario aloud for 1–2 minutes. Pay attention to whether the situation is real (1st Conditional) or imaginary (2nd Conditional).');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🌨️</span>
+      <h4>Snowed In! (1st Conditional)</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">If a heavy snowstorm cancels all travel plans this week, how will you spend the holiday at home?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If we get snowed in, we will probably...</span>
+        <span class="starter-phrase">• I will make sure to have plenty of...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🕰️</span>
+      <h4>Victorian Dinner Guest (2nd Conditional)</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">If you were invited to a Christmas dinner in 1850 with no phones or electricity, what would surprise you most?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If I attended a dinner in 1850, I would be surprised by...</span>
+        <span class="starter-phrase">• Without smartphones, people would probably...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🎁</span>
+      <h4>The Unlimited Budget (2nd Conditional)</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">If you had an unlimited budget for seasonal charity this year, which cause or community would you support?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If I had an unlimited budget, I would donate to...</span>
+        <span class="starter-phrase">• It would make a huge difference if...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🌍</span>
+      <h4>New Tradition Creator (2nd Conditional)</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">If you could invent one brand-new winter holiday tradition for the whole world to celebrate, what would it be?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• If I invented a new tradition, everyone would...</span>
+        <span class="starter-phrase">• People would look forward to it because...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t10', 'Teacher Live Notes (Discussion Arena)', 'Note great phrases and gentle conditional corrections here...');
+})();
+
+/* ---------------- 11 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(11, '🏗️', 'Sentence Builder: A Historical What-If', 'Put the chunks in order to form a clear Second Conditional sentence about Christmas history.');
+  const seq = [
+    'If Charles Dickens had not',
+    'written A Christmas Carol,',
+    'modern winter holidays',
+    'would probably focus',
+    'much less on family gatherings',
+    'and seasonal charity.'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Spot on! Read it aloud once!' : ' Green = right spot.';
+    if(all) ok('ord11');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 12 ROLE-PLAY CHAT ---------------- */
+(() => {
+  const b = task(12, '📱', 'Role-Play: Planning a Holiday Gathering', 'Act out this conversation with your teacher, then continue for 4 more live turns using First Conditionals to finalize the plan!');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Friend (Teacher)</div>
+        <div>Hey! Are we still planning a cozy holiday dinner on Saturday?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>Yes! If you bring the drinks, I will bake a traditional chocolate yule log for dessert.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Friend (Teacher)</div>
+        <div>That sounds delicious! What if it snows heavily and the roads are icy?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>If the weather gets too bad, we will move the dinner to Sunday afternoon instead.</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 4 More Turns</span>
+      <span class="starter-phrase">• If we exchange small gifts, should we set a budget?</span>
+      <span class="starter-phrase">• If everyone arrives by 6 PM, we will have time to...</span>
+      <span class="starter-phrase">• If you want, I will put on some classic Christmas carols.</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t12', 'Live Planning Scratchpad', 'Type useful phrases or details live during the role-play...');
+})();
+
+/* ---------------- 13 FAST-PACED ROLE-PLAY: 4 FESTIVE STATIONS ---------------- */
+(() => {
+  const b = task(13, '🏃‍♀️', 'Fast-Paced Role-Play: 4 Festive Characters', 'Your teacher plays 4 different people back-to-back. Answer each one in 30–45 seconds using a conditional, then tick them off!');
+  const STATIONS = [
+    { icon: '🎩', name: '1. Victorian Shopkeeper (1843)', line: 'Welcome! Would you like to buy one of our brand-new printed holiday cards or some fresh holly?', starter: 'If I bought those cards, I would send them to...' },
+    { icon: '🥨', name: '2. Winter Market Vendor', line: 'It is freezing tonight! If you try our spiced hot cider, you will warm up immediately. Want a cup?', starter: 'Yes, please! If I drink something warm, I will...' },
+    { icon: '🏛️', name: '3. History Museum Guide', line: 'Welcome to our Winter Solstice exhibit! If you could ask an ancient Roman one question about Saturnalia, what would it be?', starter: 'If I could ask them one question, I would ask...' },
+    { icon: '🎁', name: '4. Friend Hosting Dinner', line: 'I have too much to cook! If you help me decorate the evergreen tree, I will finish the main dish. Deal?', starter: 'Deal! If I decorate the tree, where will we put...' }
+  ];
+
+  reg(STATIONS.length);
+  const g = h('div', 'card-grid');
+  STATIONS.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--coral)';
+    c.innerHTML = `
+      <span class="card-emoji">${p.icon}</span>
+      <h4>${p.name}</h4>
+      <p style="margin:6px 0 0; color:var(--ink); font-weight:600;">${p.line}</p>
+      <div class="starter-box"><span class="starter-label">Starter</span><span class="starter-phrase">• ${p.starter}</span></div>
+    `;
+    const btn = h('button', 'btn alt', 'Station Cleared ✔');
+    btn.style.marginTop = '10px';
+    btn.onclick = () => { btn.classList.add('good'); btn.textContent = 'Cleared ✔'; ok('st_' + idx); };
+    c.appendChild(btn);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 14 POLITE HOLIDAY UPGRADES (MCQ) ---------------- */
+(() => {
+  const b = task(14, '✨', 'Polite Holiday Upgrades (MCQ)', 'Choose the most natural, polite way to handle invitations, gifts, and advice during the holidays.');
+  mcq(b, [
+    { q: 'You want to politely invite a friend to your holiday dinner:', o: ['If you are free on Saturday, we would love to have you over for dinner.', 'Come to my dinner if you will be free.', 'You must come to dinner on Saturday.'], w: 'Polite, warm, and uses a clean First/Mixed Conditional structure.' },
+    { q: 'You want to give friendly advice about buying gifts:', o: ['If I were you, I would order the gifts online this week.', 'If I am you, I will order gifts.', 'If I would be you, I order gifts.'], w: '"If I were you, I would..." is the gold standard for polite advice.' },
+    { q: 'You want to politely decline an invitation because you are traveling:', o: ['I would love to come if I were in town, thank you so much for asking!', 'I will not come because I travel.', 'If I would be here, I come.'], w: 'Warm, appreciative, and accurate Second Conditional.' }
+  ], 'pol14_');
+})();
+
+/* ---------------- 15 FLUENCY ROULETTE ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Holiday Roulette: 60-Second Conditional Challenge', 'Spin for a surprise holiday or history prompt. Start speaking within 3 seconds using the starter!');
+  const CH = [
+    { q: 'If you could spend Christmas in a completely different climate (snowy or tropical), which would you choose and why?', s: 'Starter: If I could choose any climate for the holidays, I would...' },
+    { q: 'If you hosted a historical feast from 200 years ago, what food, music, and decorations would you include?', s: 'Starter: If I hosted a feast from the 1800s, I would definitely...' },
+    { q: 'What will you do if you have three completely free days during the winter holidays?', s: 'Starter: If I have three completely free days, I will...' },
+    { q: 'If you had to give up either holiday decorations or holiday food forever, which would you keep?', s: 'Starter: That is a tough choice, but if I had to choose, I would keep...' },
+    { q: 'Explain how winter holidays change when people grow from children into adults (Zero Conditional).', s: 'Starter: When you are a child, the holidays feel ..., but when you grow up...' },
+    { q: 'If you could gift one piece of advice to your past self five winters ago, what would you say?', s: 'Starter: If I could talk to myself five years ago, I would say...' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for a Holiday Speaking Scenario</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Festive and fluent! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+})();
+
+/* ---------------- 16 FINAL WRITING & LIVE TEACHER FEEDBACK ---------------- */
+(() => {
+  const b = task(16, '✍️', 'Final Polish: Holiday Card & Wish + Live Feedback', 'Write a short holiday message or reflection using at least 1 First Conditional and 1 Second Conditional (activate at least <b>4</b> target chunks below).');
+
+  const W = ['if it snows', 'would', 'tradition', 'family gathering', 'exchange gifts', 'evergreen', 'charity', 'celebrate'];
+  const ta = h('textarea');
+  ta.placeholder = 'If it snows this holiday, we will celebrate with a cozy family gathering. If I could travel back in time, I would love to see...';
+  registerSyncField(ta, 'final_holiday_text');
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target chunks used`;
+    if(n >= 4 && wc >= 25) ok('write16');
+  };
+  ta.addEventListener('input', upd2);
+  b.append(ta, wd, cnt);
+  upd2();
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher Final Feedback & Top 3 Wins Today', 'Write 3 things handled smoothly today + 1–2 conditional tips to remember for next time...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('lesson_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('lesson_fb_room_l30');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+
+</body>
+</html>
