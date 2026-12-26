@@ -217,7 +217,93 @@ main { max-width: 1020px; margin: 0 auto; padding: 0 16px 90px; }
 .btn:hover { background: var(--emerald); transform: translateY(-1px); }
 .btn.outline { background: #fff; color: var(--indigo); border: 2px solid var(--indigo); }
 .btn.outline:hover { background: var(--indigosoft); }
+.btn.rose { background: var(--rose); }
+.btn.rose:hover { background: #be123c; }
+.btn.emerald { background: var(--emerald); }
+.btn.emerald:hover { background: #0f766e; }
 .btn.sm { padding: 5px 12px; font-size: 0.8rem; border-radius: 9px; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+/* PART 1: FLASHCARDS */
+.fc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+}
+.fc-card {
+    perspective: 1000px;
+    height: 195px;
+    cursor: pointer;
+}
+.fc-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transform-style: preserve-3d;
+}
+.fc-card.flipped .fc-inner { transform: rotateY(180deg); }
+.fc-front, .fc-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border: 1.5px solid var(--line);
+}
+.fc-front {
+    background: linear-gradient(145deg, #ffffff, var(--indigosoft));
+    border-color: #c7d2fe;
+}
+.fc-back {
+    background: linear-gradient(145deg, #ffffff, var(--emeraldsoft));
+    border-color: #99f6e4;
+    transform: rotateY(180deg);
+}
+.fc-card.known .fc-front { border-color: var(--ok); background: var(--oksoft); }
+.fc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.fc-pos {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--indigo);
+    background: #fff;
+    padding: 2px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+}
+.say-btn {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: grid;
+    place-items: center;
+}
+.say-btn:hover { background: var(--indigosoft); border-color: var(--indigo); }
+.fc-word { font-family: 'Outfit', sans-serif; font-size: 1.24rem; font-weight: 800; color: var(--ink); line-height: 1.25; }
+.fc-ua { font-family: 'Outfit', sans-serif; font-size: 1.12rem; font-weight: 800; color: var(--emerald); }
+.fc-ex { font-size: 0.84rem; color: var(--mute); font-style: italic; line-height: 1.4; }
+.fc-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.76rem; font-weight: 700; color: var(--mute); }
+.fc-know-btn {
+    background: #fff;
+    border: 1.5px solid var(--emerald);
+    color: var(--emerald);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 0.76rem;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+}
+.fc-card.known .fc-know-btn { background: var(--ok); border-color: var(--ok); color: #fff; }
 
 /* INPUTS & CARDS */
 .task-card {
@@ -227,7 +313,6 @@ main { max-width: 1020px; margin: 0 auto; padding: 0 16px 90px; }
     padding: 16px 18px;
     margin-bottom: 12px;
 }
-.task-card.accent-emerald { border-left: 5px solid var(--emerald); }
 .task-card.accent-rose { border-left: 5px solid var(--rose); }
 .task-card.accent-sky { border-left: 5px solid var(--sky); }
 
@@ -289,7 +374,7 @@ main { max-width: 1020px; margin: 0 auto; padding: 0 16px 90px; }
 .bad-sent { color: var(--rose); font-weight: 700; font-size: 0.96rem; }
 .ua-sent { font-weight: 700; color: var(--ink); font-size: 0.98rem; }
 
-/* PART 2: WORD BANK & SLOTS */
+/* PART 3: WORD BANK & SLOTS */
 .bank-box {
     display: flex;
     flex-wrap: wrap;
@@ -333,7 +418,7 @@ main { max-width: 1020px; margin: 0 auto; padding: 0 16px 90px; }
 .drop-slot.correct { background: var(--oksoft); border: 2px solid var(--ok); color: #166534; cursor: default; }
 .drop-slot.wrong { background: var(--rosesoft); border: 2px solid var(--rose); color: var(--rose); }
 
-/* PART 5: SPEAKING */
+/* PART 5: SPEAKING & RECORDER */
 .opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
 .opt-card {
     background: var(--bg);
@@ -348,9 +433,9 @@ main { max-width: 1020px; margin: 0 auto; padding: 0 16px 90px; }
 
 .checklist {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     gap: 10px;
-    margin: 14px 0 18px;
+    margin: 14px 0 20px;
 }
 .chk-item {
     display: flex;
@@ -365,6 +450,51 @@ main { max-width: 1020px; margin: 0 auto; padding: 0 16px 90px; }
     cursor: pointer;
 }
 .chk-item input { width: 18px; height: 18px; accent-color: var(--emerald); cursor: pointer; }
+
+.recorder-box {
+    background: linear-gradient(135deg, var(--indigosoft), #ffffff);
+    border: 2px solid var(--indigo);
+    border-radius: 20px;
+    padding: 22px;
+    margin-bottom: 20px;
+}
+.rec-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+}
+.rec-status {
+    font-weight: 800;
+    font-size: 0.9rem;
+    color: var(--mute);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.rec-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--line);
+    display: inline-block;
+}
+.rec-dot.live {
+    background: var(--rose);
+    box-shadow: 0 0 0 4px rgba(225, 29, 72, 0.25);
+    animation: pulse 1s infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.audio-wrap {
+    margin-top: 12px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+}
+.audio-wrap.has-audio { display: flex; }
+audio { width: 100%; border-radius: 12px; }
+
 .notes-area {
     width: 100%;
     min-height: 110px;
@@ -377,6 +507,17 @@ main { max-width: 1020px; margin: 0 auto; padding: 0 16px 90px; }
     color: var(--ink);
     background: #fff;
     resize: vertical;
+}
+
+.save-banner {
+    background: var(--ambersoft);
+    border: 1.5px solid var(--amber);
+    color: #92400e;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-top: 18px;
 }
 
 footer { text-align: center; color: var(--mute); padding: 20px 16px 50px; font-size: 0.88rem; font-weight: 700; }
@@ -392,33 +533,43 @@ footer { text-align: center; color: var(--mute); padding: 20px 16px 50px; font-s
 <div class="bar">
   <div class="bar-brand"><span class="bar-dot"></span> Homework 1 · B2–C1</div>
   <div id="nav">
-    <a href="#p1">1. Word Forms &amp; Fixes</a>
-    <a href="#p2">2. Context Lab</a>
-    <a href="#p3">3. Cleft Polish</a>
+    <a href="#p1">1. Vocab Cards</a>
+    <a href="#p2">2. Word Forms</a>
+    <a href="#p3">3. Context Lab</a>
     <a href="#p4">4. UA → EN</a>
-    <a href="#p5">5. Speaking</a>
+    <a href="#p5">5. Voice Task</a>
   </div>
-  <div class="score">⭐ <span id="score">0 / 15</span></div>
+  <div class="score">⭐ <span id="score">0 / 27</span></div>
 </div>
 
 <header class="hero">
   <span class="tag">Homework · 35–45 Minutes · B2–C1</span>
   <h1>Fluency Rescue &amp; <span>Precision Practice</span></h1>
-  <p class="hero-sub">Consolidate today's vocabulary, fix common collocation slips, and train your C1 Fluency Rescue reflexes before our next session.</p>
+  <p class="hero-sub">Review today's vocabulary with interactive EN↔UA flashcards, fix common collocations, and record your 2-minute speaking task directly on this page.</p>
   <div class="goal-strip">
-    <div class="goal-chip"><small>⚡ Auto-Check</small>Word formation &amp; context practice with instant feedback.</div>
-    <div class="goal-chip"><small>🇺🇦 UA → EN</small>Targeted translation using C1 chunks &amp; class notes.</div>
-    <div class="goal-chip"><small>🎙️ Voice Task</small>2-minute spontaneous speaking challenge with checklist.</div>
+    <div class="goal-chip"><small>🃏 12 Flip Cards</small>Tap to reveal Ukrainian translations &amp; examples.</div>
+    <div class="goal-chip"><small>⚡ Auto-Check</small>Word forms, context slots &amp; UA→EN translation.</div>
+    <div class="goal-chip"><small>🎙️ Built-in Recorder</small>Record right here—your audio saves inside the file!</div>
   </div>
 </header>
 
 <main>
 
-  <!-- PART 1 -->
+  <!-- PART 1: VOCABULARY FLASHCARDS -->
   <section class="section" id="p1">
     <div class="shead">
       <div class="sbadge">1</div>
-      <h2>Part 1: Word Formation &amp; Error Correction (8–10 mins)</h2>
+      <h2>Part 1: Vocabulary Flashcards (EN ↔ UA) (5–7 mins)</h2>
+    </div>
+    <p class="sdesc">Click any card to flip it and see the <b>Ukrainian translation</b> and example. Click <b>🔊</b> to hear the pronunciation, and mark <b>Got it ✓</b> once you feel confident with it.</p>
+    <div class="fc-grid" id="fcGrid"></div>
+  </section>
+
+  <!-- PART 2: WORD FORMATION & ERROR CORRECTION -->
+  <section class="section" id="p2">
+    <div class="shead">
+      <div class="sbadge">2</div>
+      <h2>Part 2: Word Formation &amp; Error Correction (8–10 mins)</h2>
     </div>
     <p class="sdesc">Complete the word-form sentences first, then fix the naturalness mistakes in Part B.</p>
 
@@ -451,7 +602,7 @@ footer { text-align: center; color: var(--mute); padding: 20px 16px 50px; font-s
     </div>
 
     <div style="margin: 14px 0 24px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-      <button class="btn" onclick="checkWordForms()">✅ Check Part 1A</button>
+      <button class="btn" onclick="checkWordForms()">✅ Check Part 2A</button>
       <button class="btn outline" onclick="revealWordForms()">👀 Reveal Answers</button>
       <span id="wfFeedback" style="font-weight:800; font-size:0.9rem; color:var(--emerald);"></span>
     </div>
@@ -487,11 +638,11 @@ footer { text-align: center; color: var(--mute); padding: 20px 16px 50px; font-s
     </div>
   </section>
 
-  <!-- PART 2 -->
-  <section class="section" id="p2">
+  <!-- PART 3: VOCABULARY & FLUENCY RESCUE IN CONTEXT -->
+  <section class="section" id="p3">
     <div class="shead">
-      <div class="sbadge">2</div>
-      <h2>Part 2: Vocabulary &amp; Fluency Rescue in Context (10 mins)</h2>
+      <div class="sbadge">3</div>
+      <h2>Part 3: Vocabulary &amp; Fluency Rescue in Context (10 mins)</h2>
     </div>
     <p class="sdesc">Click a phrase from the purple bank, then click the matching blank slot. (Two extra phrases are distractors!)</p>
 
@@ -499,44 +650,7 @@ footer { text-align: center; color: var(--mute); padding: 20px 16px 50px; font-s
     <div id="ctxList"></div>
   </section>
 
-  <!-- PART 3 -->
-  <section class="section" id="p3">
-    <div class="shead">
-      <div class="sbadge">3</div>
-      <h2>Part 3: C1 Grammar Polish — Buying Time with Cleft Sentences (8 mins)</h2>
-    </div>
-    <p class="sdesc">Rewrite each flat sentence using the C1 cleft starter provided to sound more fluent and persuasive.</p>
-
-    <div class="task-card accent-emerald">
-      <div><b>1. Flat:</b> "I really appreciate how easy she is to communicate with."</div>
-      <input class="full-input" type="text" value="What I really appreciate is ">
-      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See C1 Model</button>
-      <div class="model-ans">Model: "What I really appreciate is how easy she is to communicate with."</div>
-    </div>
-
-    <div class="task-card accent-emerald">
-      <div><b>2. Flat:</b> "We had to hold the meeting behind closed doors because the topic was sensitive."</div>
-      <input class="full-input" type="text" value="The reason we had to ">
-      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See C1 Model</button>
-      <div class="model-ans">Model: "The reason we had to hold the meeting behind closed doors is that the topic was sensitive."</div>
-    </div>
-
-    <div class="task-card accent-emerald">
-      <div><b>3. Flat:</b> "The ambiguous wording in the contract worries me the most."</div>
-      <input class="full-input" type="text" value="The thing that worries me the most is ">
-      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See C1 Model</button>
-      <div class="model-ans">Model: "The thing that worries me the most is the ambiguous wording in the contract."</div>
-    </div>
-
-    <div class="task-card accent-emerald">
-      <div><b>4. Flat:</b> "You should clarify the scope of work before signing anything."</div>
-      <input class="full-input" type="text" value="What you really need to do is ">
-      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See C1 Model</button>
-      <div class="model-ans">Model: "What you really need to do is clarify the scope of work before signing anything."</div>
-    </div>
-  </section>
-
-  <!-- PART 4 -->
+  <!-- PART 4: TRANSLATION CHALLENGE -->
   <section class="section" id="p4">
     <div class="shead">
       <div class="sbadge">4</div>
@@ -587,13 +701,13 @@ footer { text-align: center; color: var(--mute); padding: 20px 16px 50px; font-s
     </div>
   </section>
 
-  <!-- PART 5 -->
+  <!-- PART 5: SPEAKING & VOICE RECORDER -->
   <section class="section" id="p5">
     <div class="shead">
       <div class="sbadge">🎙️</div>
       <h2>Part 5: Speaking &amp; Circumlocution Challenge (5–7 mins)</h2>
     </div>
-    <p class="sdesc">Record a <b>1.5–2 minute voice message</b> answering ONE prompt below. Don't write a full script—just jot down 3–4 bullet points and speak spontaneously!</p>
+    <p class="sdesc">Record a <b>1.5–2 minute voice message</b> right below answering ONE prompt. Don't write a full script—just jot down 3–4 bullet points and speak spontaneously!</p>
 
     <div class="opt-grid">
       <div class="opt-card">
@@ -606,38 +720,147 @@ footer { text-align: center; color: var(--mute); padding: 20px 16px 50px; font-s
       </div>
     </div>
 
-    <h3 class="sub-h">Speaking Checklist (tick off at least 4 as you record)</h3>
+    <h3 class="sub-h">Speaking Checklist (tick off at least 3 as you record)</h3>
     <div class="checklist">
       <label class="chk-item"><input type="checkbox"> the word escapes me / on the tip of my tongue</label>
       <label class="chk-item"><input type="checkbox"> to put it another way / let me rephrase that</label>
       <label class="chk-item"><input type="checkbox"> for lack of a better word</label>
       <label class="chk-item"><input type="checkbox"> long story short / in a nutshell</label>
-      <label class="chk-item"><input type="checkbox"> At least 1 Cleft Sentence (What..., The reason...)</label>
+    </div>
+
+    <div class="recorder-box">
+      <h3 style="margin-bottom:10px; color:var(--indigo);">🎙️ Record Your Answer Here</h3>
+      <div class="rec-controls">
+        <button class="btn rose" id="recStartBtn" onclick="startRecording()">⏺ Start Recording</button>
+        <button class="btn outline" id="recStopBtn" onclick="stopRecording()" disabled>⏹ Stop</button>
+        <span class="rec-status">
+          <span class="rec-dot" id="recDot"></span>
+          <span id="recTimer">Ready to record (00:00)</span>
+        </span>
+      </div>
+      <div class="audio-wrap" id="audioWrap">
+        <audio id="savedAudio" controls></audio>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <a id="downloadAudioLink" class="btn emerald sm" style="text-decoration:none;" download="Speaking_Homework_Lesson1.webm">⬇️ Download Audio File</a>
+          <span style="font-size:0.84rem; color:var(--emerald); font-weight:700;">✅ Audio is saved inside this page—just click "💾 Save Homework" when you're done!</span>
+        </div>
+      </div>
     </div>
 
     <h3 class="sub-h">📝 Quick Bullet-Point Notes (No Full Script!)</h3>
     <textarea class="notes-area" placeholder="Jot down 3–4 keywords or bullet points before hitting record..."></textarea>
+
+    <div class="save-banner">
+      💡 <b>When you finish:</b> Click the purple <b>💾 Save Homework</b> button in the bottom-right corner. It will download a single HTML file containing <b>all your typed answers, checked boxes, and your voice recording</b> so you can send it straight back for checking!
+    </div>
   </section>
 
 </main>
 
 <footer>
   <p>Homework 1 · Fluency Rescue &amp; Precision (B2–C1)</p>
-  <p>Click <strong>Save Homework</strong> in the bottom-right corner to download your completed file.</p>
 </footer>
 
 <button onclick="saveHomework()" class="save-btn">💾 Save Homework</button>
 
 <script>
-const doneSet = new Set();
-const TOTAL_POINTS = 15; // 5 word forms + 10 context slots
+const TOTAL_POINTS = 27; // 12 flashcards + 5 word forms + 10 context slots
+const doneSet = new Set(JSON.parse(document.body.dataset.done || '[]'));
 
-function markPoint(id) {
-  doneSet.add(id);
+function updateScoreUI() {
   document.getElementById('score').textContent = `${doneSet.size} / ${TOTAL_POINTS}`;
+  document.body.dataset.done = JSON.stringify([...doneSet]);
+}
+function markPoint(id) { doneSet.add(id); updateScoreUI(); }
+function unmarkPoint(id) { doneSet.delete(id); updateScoreUI(); }
+
+function say(text, e) {
+  if (e) e.stopPropagation();
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.92;
+    speechSynthesis.speak(u);
+  } catch(err) {}
 }
 
-// PART 1A: WORD FORMATION
+// ====== PART 1: FLASHCARDS ======
+const FLASHCARDS = [
+  { id: 'fc1', w: "beneficial", pos: "adjective", ua: "вигідний, корисний", ex: "The new partnership proved to be mutually beneficial." },
+  { id: 'fc2', w: "decisive", pos: "adjective", ua: "рішучий", ex: "We need a decisive leader during a crisis." },
+  { id: 'fc3', w: "scope", pos: "noun", ua: "масштаб, обсяг", ex: "Let's define the exact scope of the project first." },
+  { id: 'fc4', w: "spontaneity", pos: "noun", ua: "спонтанність", ex: "I love the spontaneity of traveling without a plan." },
+  { id: 'fc5', w: "a feast for the eyes", pos: "idiom", ua: "справжня насолода для очей", ex: "The cinematography was a feast for the eyes." },
+  { id: 'fc6', w: "to let off steam", pos: "idiom", ua: "випустити пару", ex: "I go to the gym to let off steam after work." },
+  { id: 'fc7', w: "behind closed doors", pos: "phrase", ua: "за зачиненими дверима (таємно)", ex: "The negotiations took place behind closed doors." },
+  { id: 'fc8', w: "ambiguous", pos: "adjective", ua: "двозначний, неоднозначний", ex: "His answer was too ambiguous to act on." },
+  { id: 'fc9', w: "dubbing", pos: "noun", ua: "дубляж", ex: "I prefer subtitles because dubbing changes the acting." },
+  { id: 'fc10', w: "on the tip of my tongue", pos: "idiom", ua: "крутиться на кінчику язика", ex: "Wait—I've got his name on the tip of my tongue!" },
+  { id: 'fc11', w: "for lack of a better word", pos: "C1 chunk", ua: "за браком кращого слова", ex: "The new layout feels, for lack of a better word, clunky." },
+  { id: 'fc12', w: "in a nutshell", pos: "C1 chunk", ua: "якщо коротко / у двох словах", ex: "In a nutshell, we're keeping the original timeline." }
+];
+
+function initFlashcards() {
+  const grid = document.getElementById('fcGrid');
+  if (document.body.dataset.saved === 'true' && grid.children.length > 0) {
+    // Re-attach click handlers on saved cards
+    grid.querySelectorAll('.fc-card').forEach(card => {
+      card.onclick = () => card.classList.toggle('flipped');
+      const kBtn = card.querySelector('.fc-know-btn');
+      if (kBtn) {
+        kBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleKnown(card, card.dataset.id);
+        };
+      }
+    });
+    return;
+  }
+  grid.innerHTML = '';
+  FLASHCARDS.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'fc-card';
+    card.dataset.id = c.id;
+    card.onclick = () => card.classList.toggle('flipped');
+    card.innerHTML = `
+      <div class="fc-inner">
+        <div class="fc-front">
+          <div class="fc-top">
+            <span class="fc-pos">${c.pos}</span>
+            <button class="say-btn" title="Listen" onclick="say('${c.w.replace(/'/g, "\\'")}', event)">🔊</button>
+          </div>
+          <div class="fc-word">${c.w}</div>
+          <div class="fc-foot">
+            <span>Tap to flip ↻</span>
+            <button class="fc-know-btn" onclick="event.stopPropagation(); toggleKnown(this.closest('.fc-card'), '${c.id}')">Got it ○</button>
+          </div>
+        </div>
+        <div class="fc-back">
+          <div class="fc-top">
+            <span class="fc-pos">🇺🇦 Ukrainian</span>
+            <button class="say-btn" title="Listen" onclick="say('${c.w.replace(/'/g, "\\'")}', event)">🔊</button>
+          </div>
+          <div class="fc-ua">${c.ua}</div>
+          <div class="fc-ex">"${c.ex}"</div>
+          <div class="fc-foot">
+            <span>Tap to flip back ↻</span>
+            <button class="fc-know-btn" onclick="event.stopPropagation(); toggleKnown(this.closest('.fc-card'), '${c.id}')">Got it ○</button>
+          </div>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function toggleKnown(card, id) {
+  const isKnown = card.classList.toggle('known');
+  card.querySelectorAll('.fc-know-btn').forEach(b => b.textContent = isKnown ? 'Got it ✓' : 'Got it ○');
+  if (isKnown) markPoint(id); else unmarkPoint(id);
+}
+
+// ====== PART 2A: WORD FORMATION ======
 function checkWordForms() {
   let correct = 0;
   document.querySelectorAll('.wf-inp').forEach(inp => {
@@ -665,7 +888,7 @@ function revealWordForms() {
   document.getElementById('wfFeedback').textContent = 'All answers revealed.';
 }
 
-// PART 2: CONTEXT LAB
+// ====== PART 3: CONTEXT LAB ======
 const CTX_ITEMS = [
   { id: 'c1', ans: "dubbing", before: "1. I prefer watching foreign films with subtitles because ", after: " <span class='hint-tag'>дубляж</span> often ruins the original acting." },
   { id: 'c2', ans: "on the tip of my tongue", before: "2. Wait, I know the name of that famous diplomat—ugh, I've got it ", after: "! <span class='hint-tag'>на кінчику язика</span>" },
@@ -678,57 +901,131 @@ const CTX_ITEMS = [
   { id: 'c9', ans: "for lack of a better word", before: "9. The new interface feels, ", after: ", a bit dated." },
   { id: 'c10', ans: "in a nutshell", before: "10. So, ", after: ", we're keeping the current team and extending the deadline by three days." }
 ];
-
 const DISTRACTORS = ["what I'm getting at", "the word escapes me"];
-const ALL_CHIPS = [...CTX_ITEMS.map(i => i.ans), ...DISTRACTORS].sort(() => Math.random() - 0.5);
 
 let selectedChip = null;
-const bankEl = document.getElementById('ctxBank');
-const listEl = document.getElementById('ctxList');
 
-ALL_CHIPS.forEach(text => {
-  const chip = document.createElement('button');
-  chip.className = 'bank-chip';
-  chip.textContent = text;
-  chip.onclick = () => {
-    document.querySelectorAll('.bank-chip').forEach(c => c.classList.remove('selected'));
-    chip.classList.add('selected');
-    selectedChip = chip;
-  };
-  bankEl.appendChild(chip);
-});
+function wireContextHandlers() {
+  document.querySelectorAll('#ctxBank .bank-chip').forEach(chip => {
+    chip.onclick = () => {
+      document.querySelectorAll('#ctxBank .bank-chip').forEach(c => c.classList.remove('selected'));
+      chip.classList.add('selected');
+      selectedChip = chip;
+    };
+  });
+  document.querySelectorAll('#ctxList .drop-slot').forEach(slot => {
+    slot.onclick = () => {
+      if (!selectedChip || slot.classList.contains('correct')) return;
+      if (selectedChip.textContent === slot.dataset.ans) {
+        slot.textContent = selectedChip.textContent;
+        slot.classList.remove('wrong');
+        slot.classList.add('correct');
+        selectedChip.classList.remove('selected');
+        selectedChip.classList.add('done');
+        selectedChip = null;
+        markPoint(slot.dataset.id);
+      } else {
+        slot.classList.add('wrong');
+        slot.textContent = 'Try another!';
+        setTimeout(() => {
+          if (!slot.classList.contains('correct')) {
+            slot.classList.remove('wrong');
+            slot.textContent = '[ click to place ]';
+          }
+        }, 850);
+      }
+    };
+  });
+}
 
-CTX_ITEMS.forEach(item => {
-  const row = document.createElement('div');
-  row.className = 'task-card';
-  row.innerHTML = `${item.before}<span class="drop-slot" data-ans="${item.ans}" data-id="${item.id}">[ click to place ]</span>${item.after}`;
-  const slot = row.querySelector('.drop-slot');
-  slot.onclick = () => {
-    if (!selectedChip || slot.classList.contains('correct')) return;
-    if (selectedChip.textContent === slot.dataset.ans) {
-      slot.textContent = selectedChip.textContent;
-      slot.classList.remove('wrong');
-      slot.classList.add('correct');
-      selectedChip.classList.remove('selected');
-      selectedChip.classList.add('done');
-      selectedChip = null;
-      markPoint(item.id);
-    } else {
-      slot.classList.add('wrong');
-      slot.textContent = 'Try another!';
-      setTimeout(() => {
-        if (!slot.classList.contains('correct')) {
-          slot.classList.remove('wrong');
-          slot.textContent = '[ click to place ]';
-        }
-      }, 850);
-    }
-  };
-  listEl.appendChild(row);
-});
+function initContextLab() {
+  const bankEl = document.getElementById('ctxBank');
+  const listEl = document.getElementById('ctxList');
+  if (document.body.dataset.saved === 'true' && bankEl.children.length > 0) {
+    wireContextHandlers();
+    return;
+  }
+  bankEl.innerHTML = '';
+  listEl.innerHTML = '';
+  const allChips = [...CTX_ITEMS.map(i => i.ans), ...DISTRACTORS].sort(() => Math.random() - 0.5);
+  allChips.forEach(text => {
+    const chip = document.createElement('button');
+    chip.className = 'bank-chip';
+    chip.textContent = text;
+    bankEl.appendChild(chip);
+  });
+  CTX_ITEMS.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'task-card';
+    row.innerHTML = `${item.before}<span class="drop-slot" data-ans="${item.ans}" data-id="${item.id}">[ click to place ]</span>${item.after}`;
+    listEl.appendChild(row);
+  });
+  wireContextHandlers();
+}
 
-// SAVE HOMEWORK (preserves typed inputs & checkboxes)
+// ====== PART 5: IN-BROWSER VOICE RECORDER ======
+let mediaRecorder = null;
+let audioChunks = [];
+let recInterval = null;
+let recSeconds = 0;
+
+function formatTime(sec) {
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const base64Audio = reader.result;
+        const audioEl = document.getElementById('savedAudio');
+        audioEl.src = base64Audio;
+        audioEl.setAttribute('src', base64Audio);
+        const dl = document.getElementById('downloadAudioLink');
+        dl.href = base64Audio;
+        document.getElementById('audioWrap').classList.add('has-audio');
+      };
+      reader.readAsDataURL(blob);
+      stream.getTracks().forEach(t => t.stop());
+    };
+    mediaRecorder.start();
+    recSeconds = 0;
+    document.getElementById('recStartBtn').disabled = true;
+    document.getElementById('recStopBtn').disabled = false;
+    document.getElementById('recDot').classList.add('live');
+    document.getElementById('recTimer').textContent = 'Recording... 00:00';
+    recInterval = setInterval(() => {
+      recSeconds++;
+      document.getElementById('recTimer').textContent = `Recording... ${formatTime(recSeconds)}`;
+    }, 1000);
+  } catch (err) {
+    alert('Could not access microphone. Please allow microphone permissions in your browser and try again.');
+  }
+}
+
+function stopRecording() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
+  clearInterval(recInterval);
+  document.getElementById('recStartBtn').disabled = false;
+  document.getElementById('recStartBtn').textContent = '🔄 Re-record';
+  document.getElementById('recStopBtn').disabled = true;
+  document.getElementById('recDot').classList.remove('live');
+  document.getElementById('recTimer').textContent = `Recorded (${formatTime(recSeconds)})`;
+}
+
+// ====== SAVE HOMEWORK (PRESERVES ALL TYPED ANSWERS, SLOTS & AUDIO) ======
 function saveHomework() {
+  document.body.dataset.saved = 'true';
   document.querySelectorAll('input[type="text"], input:not([type])').forEach(el => {
     el.setAttribute('value', el.value);
   });
@@ -750,12 +1047,17 @@ function saveHomework() {
   document.body.removeChild(a);
   URL.revokeObjectURL(url);
 }
+
+// INIT
+initFlashcards();
+initContextLab();
+updateScoreUI();
 </script>
 </body>
 </html>
 '''
 
-output_path = "Lesson1_Homework_Fluency_Rescue.html"
+output_path = "Lesson1_Homework_Fluency_Rescue_v2.html"
 with open(output_path, "w", encoding="utf-8") as f:
     f.write(html_content)
 
