@@ -1,0 +1,762 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Homework 1 | Fluency Rescue &amp; Precision (B2–C1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #f4f7fb;
+    --ink: #182032;
+    --mute: #5a657d;
+    --card: #ffffff;
+    --indigo: #4f46e5;
+    --indigosoft: #eef2ff;
+    --emerald: #0d9488;
+    --emeraldsoft: #e6f7f5;
+    --rose: #e11d48;
+    --rosesoft: #fff1f2;
+    --amber: #d97706;
+    --ambersoft: #fef3c7;
+    --sky: #0284c7;
+    --skysoft: #e0f2fe;
+    --line: #dde5f0;
+    --ok: #16a34a;
+    --oksoft: #dcfce7;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; margin: 0; letter-spacing: -0.01em; }
+
+/* SAVE BUTTON */
+.save-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--indigo);
+    color: #fff;
+    border: 3px solid #fff;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.35);
+    transition: transform 0.2s, background 0.2s;
+    z-index: 1000;
+    font-family: inherit;
+    font-size: 0.84rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.save-btn:hover { transform: translateY(-2px); background: var(--emerald); }
+
+/* TOP NAV BAR */
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.bar-brand {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--indigo);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.bar-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--indigo), var(--emerald));
+}
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+#nav::-webkit-scrollbar { display: none; }
+#nav a {
+    flex: none;
+    text-decoration: none;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    transition: all 0.2s;
+}
+#nav a:hover { background: var(--indigosoft); border-color: var(--indigo); color: var(--indigo); }
+.score {
+    flex: none;
+    background: linear-gradient(135deg, var(--indigo), var(--sky));
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    white-space: nowrap;
+}
+
+/* HERO */
+.hero {
+    max-width: 1020px;
+    margin: 26px auto 12px;
+    padding: 36px 28px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--indigosoft) 55%, var(--emeraldsoft) 100%);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow: 0 12px 32px rgba(79, 70, 229, 0.06);
+    text-align: center;
+}
+.hero .tag {
+    display: inline-block;
+    background: var(--indigo);
+    color: #fff;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 5px 16px;
+    letter-spacing: 0.06em;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+.hero h1 { font-size: clamp(1.8rem, 4.2vw, 2.8rem); line-height: 1.12; margin: 0 0 12px; }
+.hero h1 span { color: var(--indigo); }
+.hero-sub { max-width: 720px; margin: 0 auto 22px; color: var(--mute); font-size: 1rem; }
+.goal-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    max-width: 820px;
+    margin: 0 auto;
+    text-align: left;
+}
+.goal-chip {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--indigo);
+    border-radius: 14px;
+    padding: 12px 15px;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+.goal-chip:nth-child(2) { border-left-color: var(--emerald); }
+.goal-chip:nth-child(3) { border-left-color: var(--rose); }
+.goal-chip small {
+    display: block;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--mute);
+    margin-bottom: 2px;
+}
+
+/* SECTIONS */
+main { max-width: 1020px; margin: 0 auto; padding: 0 16px 90px; }
+.section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 30px 28px;
+    margin-top: 24px;
+    box-shadow: 0 6px 24px rgba(24, 32, 50, 0.04);
+    scroll-margin-top: 72px;
+}
+.shead { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.sbadge {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--indigosoft);
+    color: var(--indigo);
+    display: grid;
+    place-items: center;
+    font-size: 1.3rem;
+    font-weight: 800;
+    border: 1px solid #c7d2fe;
+}
+.section:nth-of-type(3n+2) .sbadge { background: var(--emeraldsoft); color: var(--emerald); border-color: #99f6e4; }
+.section:nth-of-type(3n) .sbadge { background: var(--rosesoft); color: var(--rose); border-color: #fecdd3; }
+.shead h2 { font-size: 1.5rem; color: var(--ink); }
+.sdesc { color: var(--mute); margin: 0 0 20px; font-size: 0.96rem; }
+.sub-h { font-size: 1.12rem; color: var(--indigo); margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+
+/* BUTTONS */
+.btn {
+    background: var(--indigo);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 18px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn:hover { background: var(--emerald); transform: translateY(-1px); }
+.btn.outline { background: #fff; color: var(--indigo); border: 2px solid var(--indigo); }
+.btn.outline:hover { background: var(--indigosoft); }
+.btn.sm { padding: 5px 12px; font-size: 0.8rem; border-radius: 9px; }
+
+/* INPUTS & CARDS */
+.task-card {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+}
+.task-card.accent-emerald { border-left: 5px solid var(--emerald); }
+.task-card.accent-rose { border-left: 5px solid var(--rose); }
+.task-card.accent-sky { border-left: 5px solid var(--sky); }
+
+.inline-input {
+    display: inline-block;
+    width: 175px;
+    padding: 4px 10px;
+    margin: 0 4px;
+    border: 2px solid var(--line);
+    border-bottom: 2px solid var(--indigo);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--indigo);
+    background: #fff;
+    transition: all 0.2s;
+}
+.inline-input:focus { outline: none; border-color: var(--indigo); background: var(--indigosoft); }
+.inline-input.ok { background: var(--oksoft); border-color: var(--ok); color: #166534; }
+.inline-input.bad { background: var(--rosesoft); border-color: var(--rose); color: #9f1239; }
+
+.full-input {
+    width: 100%;
+    padding: 10px 14px;
+    margin-top: 8px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #fff;
+}
+.full-input:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px var(--indigosoft); }
+
+.hint-tag {
+    display: inline-block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--mute);
+    background: #fff;
+    border: 1px solid var(--line);
+    padding: 1px 8px;
+    border-radius: 999px;
+    margin-left: 4px;
+}
+.model-ans {
+    display: none;
+    margin-top: 10px;
+    padding: 9px 13px;
+    background: var(--emeraldsoft);
+    border-left: 4px solid var(--emerald);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #0f766e;
+}
+.model-ans.show { display: block; }
+.bad-sent { color: var(--rose); font-weight: 700; font-size: 0.96rem; }
+.ua-sent { font-weight: 700; color: var(--ink); font-size: 0.98rem; }
+
+/* PART 2: WORD BANK & SLOTS */
+.bank-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px;
+    background: var(--indigosoft);
+    border: 2px dashed var(--indigo);
+    border-radius: 16px;
+    margin-bottom: 18px;
+}
+.bank-chip {
+    background: #fff;
+    border: 2px solid var(--indigo);
+    color: var(--indigo);
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.bank-chip:hover { background: var(--indigo); color: #fff; }
+.bank-chip.selected { background: var(--rose); border-color: var(--rose); color: #fff; transform: scale(1.04); }
+.bank-chip.done { opacity: 0.32; pointer-events: none; text-decoration: line-through; }
+
+.drop-slot {
+    display: inline-block;
+    min-width: 165px;
+    padding: 2px 12px;
+    margin: 0 4px;
+    border-radius: 10px;
+    border: 2px dashed var(--indigo);
+    background: #fff;
+    color: var(--indigo);
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+}
+.drop-slot:hover { background: var(--indigosoft); }
+.drop-slot.correct { background: var(--oksoft); border: 2px solid var(--ok); color: #166534; cursor: default; }
+.drop-slot.wrong { background: var(--rosesoft); border: 2px solid var(--rose); color: var(--rose); }
+
+/* PART 5: SPEAKING */
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.opt-card {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-top: 5px solid var(--indigo);
+    border-radius: 18px;
+    padding: 20px;
+}
+.opt-card:nth-child(2) { border-top-color: var(--emerald); }
+.opt-card h3 { font-size: 1.12rem; margin-bottom: 8px; }
+.opt-card p { font-size: 0.92rem; color: var(--mute); margin: 0; }
+
+.checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin: 14px 0 18px;
+}
+.chk-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.chk-item input { width: 18px; height: 18px; accent-color: var(--emerald); cursor: pointer; }
+.notes-area {
+    width: 100%;
+    min-height: 110px;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    font-family: inherit;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: #fff;
+    resize: vertical;
+}
+
+footer { text-align: center; color: var(--mute); padding: 20px 16px 50px; font-size: 0.88rem; font-weight: 700; }
+
+@media(max-width: 720px) {
+    .section { padding: 22px 16px; }
+    .hero { padding: 26px 18px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-brand"><span class="bar-dot"></span> Homework 1 · B2–C1</div>
+  <div id="nav">
+    <a href="#p1">1. Word Forms &amp; Fixes</a>
+    <a href="#p2">2. Context Lab</a>
+    <a href="#p3">3. Cleft Polish</a>
+    <a href="#p4">4. UA → EN</a>
+    <a href="#p5">5. Speaking</a>
+  </div>
+  <div class="score">⭐ <span id="score">0 / 15</span></div>
+</div>
+
+<header class="hero">
+  <span class="tag">Homework · 35–45 Minutes · B2–C1</span>
+  <h1>Fluency Rescue &amp; <span>Precision Practice</span></h1>
+  <p class="hero-sub">Consolidate today's vocabulary, fix common collocation slips, and train your C1 Fluency Rescue reflexes before our next session.</p>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>⚡ Auto-Check</small>Word formation &amp; context practice with instant feedback.</div>
+    <div class="goal-chip"><small>🇺🇦 UA → EN</small>Targeted translation using C1 chunks &amp; class notes.</div>
+    <div class="goal-chip"><small>🎙️ Voice Task</small>2-minute spontaneous speaking challenge with checklist.</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- PART 1 -->
+  <section class="section" id="p1">
+    <div class="shead">
+      <div class="sbadge">1</div>
+      <h2>Part 1: Word Formation &amp; Error Correction (8–10 mins)</h2>
+    </div>
+    <p class="sdesc">Complete the word-form sentences first, then fix the naturalness mistakes in Part B.</p>
+
+    <h3 class="sub-h">A. Complete the sentences using the correct form of the word in brackets</h3>
+
+    <div class="task-card">
+      1. The new partnership proved to be mutually
+      <input class="inline-input wf-inp" data-ans="beneficial" data-id="wf1" placeholder="type here...">
+      <span class="hint-tag">benefit · вигідний</span>.
+    </div>
+    <div class="task-card">
+      2. We need a more
+      <input class="inline-input wf-inp" data-ans="decisive" data-id="wf2" placeholder="type here...">
+      <span class="hint-tag">decision</span> leader who doesn't hesitate during a crisis.
+    </div>
+    <div class="task-card">
+      3. I love the
+      <input class="inline-input wf-inp" data-ans="spontaneity" data-id="wf3" placeholder="type here...">
+      <span class="hint-tag">spontaneous · спонтанність</span> of traveling without a strict itinerary.
+    </div>
+    <div class="task-card">
+      4. She made a
+      <input class="inline-input wf-inp" data-ans="spontaneous" data-id="wf4" placeholder="type here...">
+      <span class="hint-tag">spontaneity · спонтанний</span> decision to book a weekend flight to Rome.
+    </div>
+    <div class="task-card">
+      5. One major
+      <input class="inline-input wf-inp" data-ans="benefit" data-id="wf5" placeholder="type here...">
+      <span class="hint-tag">beneficial</span> of remote work is saving two hours of commuting every day.
+    </div>
+
+    <div style="margin: 14px 0 24px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+      <button class="btn" onclick="checkWordForms()">✅ Check Part 1A</button>
+      <button class="btn outline" onclick="revealWordForms()">👀 Reveal Answers</button>
+      <span id="wfFeedback" style="font-weight:800; font-size:0.9rem; color:var(--emerald);"></span>
+    </div>
+
+    <h3 class="sub-h">B. Fix the mistakes (collocations &amp; natural phrasing)</h3>
+
+    <div class="task-card accent-rose">
+      <div class="bad-sent">❌ 1. My colleagues gifted me a gift for my birthday.</div>
+      <input class="full-input" type="text" placeholder="Type the corrected sentence...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">✅ My colleagues <b>gave / gifted me a present</b> for my birthday. (Avoid "gift a gift".)</div>
+    </div>
+
+    <div class="task-card accent-rose">
+      <div class="bad-sent">❌ 2. The negotiations happened behind the closed doors, so nobody knows the details.</div>
+      <input class="full-input" type="text" placeholder="Type the corrected sentence...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">✅ The negotiations happened <b>behind closed doors</b>, so nobody knows the details. (No "the".)</div>
+    </div>
+
+    <div class="task-card accent-rose">
+      <div class="bad-sent">❌ 3. The results of the second campaign were even more better than before.</div>
+      <input class="full-input" type="text" placeholder="Type the corrected sentence...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">✅ The results of the second campaign were <b>even better than before</b>. (No "more".)</div>
+    </div>
+
+    <div class="task-card accent-rose">
+      <div class="bad-sent">❌ 4. He felt that I am easy to communicate.</div>
+      <input class="full-input" type="text" placeholder="Type the corrected sentence...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">✅ He felt <b>(that) I was easy to communicate with</b> / <b>it was easy to communicate with me</b>.</div>
+    </div>
+  </section>
+
+  <!-- PART 2 -->
+  <section class="section" id="p2">
+    <div class="shead">
+      <div class="sbadge">2</div>
+      <h2>Part 2: Vocabulary &amp; Fluency Rescue in Context (10 mins)</h2>
+    </div>
+    <p class="sdesc">Click a phrase from the purple bank, then click the matching blank slot. (Two extra phrases are distractors!)</p>
+
+    <div class="bank-box" id="ctxBank"></div>
+    <div id="ctxList"></div>
+  </section>
+
+  <!-- PART 3 -->
+  <section class="section" id="p3">
+    <div class="shead">
+      <div class="sbadge">3</div>
+      <h2>Part 3: C1 Grammar Polish — Buying Time with Cleft Sentences (8 mins)</h2>
+    </div>
+    <p class="sdesc">Rewrite each flat sentence using the C1 cleft starter provided to sound more fluent and persuasive.</p>
+
+    <div class="task-card accent-emerald">
+      <div><b>1. Flat:</b> "I really appreciate how easy she is to communicate with."</div>
+      <input class="full-input" type="text" value="What I really appreciate is ">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See C1 Model</button>
+      <div class="model-ans">Model: "What I really appreciate is how easy she is to communicate with."</div>
+    </div>
+
+    <div class="task-card accent-emerald">
+      <div><b>2. Flat:</b> "We had to hold the meeting behind closed doors because the topic was sensitive."</div>
+      <input class="full-input" type="text" value="The reason we had to ">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See C1 Model</button>
+      <div class="model-ans">Model: "The reason we had to hold the meeting behind closed doors is that the topic was sensitive."</div>
+    </div>
+
+    <div class="task-card accent-emerald">
+      <div><b>3. Flat:</b> "The ambiguous wording in the contract worries me the most."</div>
+      <input class="full-input" type="text" value="The thing that worries me the most is ">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See C1 Model</button>
+      <div class="model-ans">Model: "The thing that worries me the most is the ambiguous wording in the contract."</div>
+    </div>
+
+    <div class="task-card accent-emerald">
+      <div><b>4. Flat:</b> "You should clarify the scope of work before signing anything."</div>
+      <input class="full-input" type="text" value="What you really need to do is ">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See C1 Model</button>
+      <div class="model-ans">Model: "What you really need to do is clarify the scope of work before signing anything."</div>
+    </div>
+  </section>
+
+  <!-- PART 4 -->
+  <section class="section" id="p4">
+    <div class="shead">
+      <div class="sbadge">4</div>
+      <h2>Part 4: Translation Challenge (UA → EN) (8–10 mins)</h2>
+    </div>
+    <p class="sdesc">Translate into natural B2–C1 English using today's vocabulary and Fluency Rescue chunks.</p>
+
+    <div class="task-card accent-sky">
+      <div class="ua-sent">1. Якщо коротко <span class="hint-tag">in a nutshell</span>, переговори за зачиненими дверима пройшли навіть краще, ніж раніше.</div>
+      <input class="full-input" type="text" placeholder="Your English translation...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">Model: "In a nutshell, the negotiations behind closed doors went even better than before."</div>
+    </div>
+
+    <div class="task-card accent-sky">
+      <div class="ua-sent">2. Потерпи секунду <span class="hint-tag">bear with me...</span>, це слово вилетіло в мене з голови — воно буквально крутиться на кінчику язика!</div>
+      <input class="full-input" type="text" placeholder="Your English translation...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">Model: "Bear with me a second, the word escapes me—it's literally on the tip of my tongue!"</div>
+    </div>
+
+    <div class="task-card accent-sky">
+      <div class="ua-sent">3. Я подарував <span class="hint-tag">to gift</span> йому книгу про відомого дипломата, і вона виявилася дуже корисною / вигідною для його роботи.</div>
+      <input class="full-input" type="text" placeholder="Your English translation...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">Model: "I gifted him a book about a famous diplomat, and it turned out to be very beneficial for his work."</div>
+    </div>
+
+    <div class="task-card accent-sky">
+      <div class="ua-sent">4. Дозволь мені перефразувати: я маю на увазі <span class="hint-tag">what I'm getting at</span>, що нам потрібні більш рішучі дії.</div>
+      <input class="full-input" type="text" placeholder="Your English translation...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">Model: "Let me rephrase that: what I'm getting at is that we need more decisive action."</div>
+    </div>
+
+    <div class="task-card accent-sky">
+      <div class="ua-sent">5. Іноді мені просто потрібно випустити пару після напруженого тижня, якщо ти розумієш, про що я <span class="hint-tag">if that makes sense</span>.</div>
+      <input class="full-input" type="text" placeholder="Your English translation...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">Model: "Sometimes I just need to let off steam after a stressful week, if that makes sense."</div>
+    </div>
+
+    <div class="task-card accent-sky">
+      <div class="ua-sent">6. Ця виставка — справжня насолода для очей, хоча її масштаб виявився меншим, ніж я очікував.</div>
+      <input class="full-input" type="text" placeholder="Your English translation...">
+      <button class="btn outline sm" style="margin-top:8px;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="model-ans">Model: "This exhibition is a real feast for the eyes, although its scope turned out to be smaller than I expected."</div>
+    </div>
+  </section>
+
+  <!-- PART 5 -->
+  <section class="section" id="p5">
+    <div class="shead">
+      <div class="sbadge">🎙️</div>
+      <h2>Part 5: Speaking &amp; Circumlocution Challenge (5–7 mins)</h2>
+    </div>
+    <p class="sdesc">Record a <b>1.5–2 minute voice message</b> answering ONE prompt below. Don't write a full script—just jot down 3–4 bullet points and speak spontaneously!</p>
+
+    <div class="opt-grid">
+      <div class="opt-card">
+        <h3>🎬 Option A: Movies &amp; Culture</h3>
+        <p>Talk about a movie or TV series you watched recently that was <b>a feast for the eyes</b>. Mention whether you watched it in the original or with <b>dubbing</b>, and describe a character or actor (e.g., a famous <b>black actor</b> or <b>diplomat</b> character) whose name you "forget" mid-sentence.</p>
+      </div>
+      <div class="opt-card">
+        <h3>💼 Option B: Work &amp; Pressure</h3>
+        <p>Describe a time you had to make a <b>decisive</b> move at work or deal with an <b>ambiguous</b> situation. How did you <b>let off steam</b> afterward?</p>
+      </div>
+    </div>
+
+    <h3 class="sub-h">Speaking Checklist (tick off at least 4 as you record)</h3>
+    <div class="checklist">
+      <label class="chk-item"><input type="checkbox"> the word escapes me / on the tip of my tongue</label>
+      <label class="chk-item"><input type="checkbox"> to put it another way / let me rephrase that</label>
+      <label class="chk-item"><input type="checkbox"> for lack of a better word</label>
+      <label class="chk-item"><input type="checkbox"> long story short / in a nutshell</label>
+      <label class="chk-item"><input type="checkbox"> At least 1 Cleft Sentence (What..., The reason...)</label>
+    </div>
+
+    <h3 class="sub-h">📝 Quick Bullet-Point Notes (No Full Script!)</h3>
+    <textarea class="notes-area" placeholder="Jot down 3–4 keywords or bullet points before hitting record..."></textarea>
+  </section>
+
+</main>
+
+<footer>
+  <p>Homework 1 · Fluency Rescue &amp; Precision (B2–C1)</p>
+  <p>Click <strong>Save Homework</strong> in the bottom-right corner to download your completed file.</p>
+</footer>
+
+<button onclick="saveHomework()" class="save-btn">💾 Save Homework</button>
+
+<script>
+const doneSet = new Set();
+const TOTAL_POINTS = 15; // 5 word forms + 10 context slots
+
+function markPoint(id) {
+  doneSet.add(id);
+  document.getElementById('score').textContent = `${doneSet.size} / ${TOTAL_POINTS}`;
+}
+
+// PART 1A: WORD FORMATION
+function checkWordForms() {
+  let correct = 0;
+  document.querySelectorAll('.wf-inp').forEach(inp => {
+    const val = inp.value.trim().toLowerCase();
+    const ans = inp.dataset.ans.toLowerCase();
+    inp.classList.remove('ok', 'bad');
+    if (val === ans) {
+      inp.classList.add('ok');
+      markPoint(inp.dataset.id);
+      correct++;
+    } else if (val !== '') {
+      inp.classList.add('bad');
+    }
+  });
+  document.getElementById('wfFeedback').textContent = `You got ${correct} / 5 right!`;
+}
+
+function revealWordForms() {
+  document.querySelectorAll('.wf-inp').forEach(inp => {
+    inp.value = inp.dataset.ans;
+    inp.classList.remove('bad');
+    inp.classList.add('ok');
+    markPoint(inp.dataset.id);
+  });
+  document.getElementById('wfFeedback').textContent = 'All answers revealed.';
+}
+
+// PART 2: CONTEXT LAB
+const CTX_ITEMS = [
+  { id: 'c1', ans: "dubbing", before: "1. I prefer watching foreign films with subtitles because ", after: " <span class='hint-tag'>дубляж</span> often ruins the original acting." },
+  { id: 'c2', ans: "on the tip of my tongue", before: "2. Wait, I know the name of that famous diplomat—ugh, I've got it ", after: "! <span class='hint-tag'>на кінчику язика</span>" },
+  { id: 'c3', ans: "a feast for the eyes", before: "3. The cinematography in that movie was absolutely ", after: "—every single frame looked like a painting." },
+  { id: 'c4', ans: "let off steam", before: "4. After a brutal week of deadlines, I usually go to the gym to ", after: ". <span class='hint-tag'>випустити пару</span>" },
+  { id: 'c5', ans: "ambiguous", before: "5. His email was so ", after: " that I couldn't tell whether he was approving the budget or rejecting it." },
+  { id: 'c6', ans: "scope", before: "6. We need to define the exact ", after: " <span class='hint-tag'>масштаб</span> of the project before we promise anything to the client." },
+  { id: 'c7', ans: "Off the top of my head", before: "7. ", after: ", I'd say we spent around $5,000 on marketing last quarter, though I'd need to check the exact numbers." },
+  { id: 'c8', ans: "let me rephrase that", before: "8. Sorry, that sounded a bit too harsh—", after: ". I don't think the design is bad; it just needs a few tweaks." },
+  { id: 'c9', ans: "for lack of a better word", before: "9. The new interface feels, ", after: ", a bit dated." },
+  { id: 'c10', ans: "in a nutshell", before: "10. So, ", after: ", we're keeping the current team and extending the deadline by three days." }
+];
+
+const DISTRACTORS = ["what I'm getting at", "the word escapes me"];
+const ALL_CHIPS = [...CTX_ITEMS.map(i => i.ans), ...DISTRACTORS].sort(() => Math.random() - 0.5);
+
+let selectedChip = null;
+const bankEl = document.getElementById('ctxBank');
+const listEl = document.getElementById('ctxList');
+
+ALL_CHIPS.forEach(text => {
+  const chip = document.createElement('button');
+  chip.className = 'bank-chip';
+  chip.textContent = text;
+  chip.onclick = () => {
+    document.querySelectorAll('.bank-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    selectedChip = chip;
+  };
+  bankEl.appendChild(chip);
+});
+
+CTX_ITEMS.forEach(item => {
+  const row = document.createElement('div');
+  row.className = 'task-card';
+  row.innerHTML = `${item.before}<span class="drop-slot" data-ans="${item.ans}" data-id="${item.id}">[ click to place ]</span>${item.after}`;
+  const slot = row.querySelector('.drop-slot');
+  slot.onclick = () => {
+    if (!selectedChip || slot.classList.contains('correct')) return;
+    if (selectedChip.textContent === slot.dataset.ans) {
+      slot.textContent = selectedChip.textContent;
+      slot.classList.remove('wrong');
+      slot.classList.add('correct');
+      selectedChip.classList.remove('selected');
+      selectedChip.classList.add('done');
+      selectedChip = null;
+      markPoint(item.id);
+    } else {
+      slot.classList.add('wrong');
+      slot.textContent = 'Try another!';
+      setTimeout(() => {
+        if (!slot.classList.contains('correct')) {
+          slot.classList.remove('wrong');
+          slot.textContent = '[ click to place ]';
+        }
+      }, 850);
+    }
+  };
+  listEl.appendChild(row);
+});
+
+// SAVE HOMEWORK (preserves typed inputs & checkboxes)
+function saveHomework() {
+  document.querySelectorAll('input[type="text"], input:not([type])').forEach(el => {
+    el.setAttribute('value', el.value);
+  });
+  document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+    if (el.checked) el.setAttribute('checked', 'checked');
+    else el.removeAttribute('checked');
+  });
+  document.querySelectorAll('textarea').forEach(el => {
+    el.textContent = el.value;
+  });
+  const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Lesson1_Homework_Completed.html';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
+'''
+
+output_path = "Lesson1_Homework_Fluency_Rescue.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Saved {output_path} ({len(html_content)} bytes)")
