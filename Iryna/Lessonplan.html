@@ -269,6 +269,13 @@ body.hide-hints .rescue-hint { display: none; }
 }
 a.ltitle:hover { color: var(--indigo); text-decoration: underline; }
 
+.lactions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
 .lopen {
     text-decoration: none;
     background: var(--indigo);
@@ -285,6 +292,30 @@ a.ltitle:hover { color: var(--indigo); text-decoration: underline; }
 }
 .lopen:hover { background: var(--emerald); transform: translateY(-1px); }
 .lopen.soon {
+    background: var(--bg);
+    color: var(--mute);
+    border: 1px dashed var(--line);
+    cursor: default;
+    pointer-events: none;
+}
+
+.lhw {
+    text-decoration: none;
+    background: var(--emeraldsoft);
+    color: var(--emerald);
+    border: 1.5px solid var(--emerald);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s;
+    white-space: nowrap;
+}
+.lhw:hover { background: var(--emerald); color: #fff; transform: translateY(-1px); }
+.lhw.soon {
     background: var(--bg);
     color: var(--mute);
     border: 1px dashed var(--line);
@@ -546,15 +577,15 @@ function task(n, icon, navLabel, title, instr) {
 
 /* =========================================================================
    TEACHER LINK CONFIGURATION:
-   As you create each lesson, paste its URL into the `url` field below!
-   Leave `url: ''` for lessons not yet published (displays "Coming Soon").
+   As you create each lesson and homework, paste their URLs into `url` and
+   `homework` below! Leave empty (`''`) to show "Coming Soon" / "HW Soon".
    ========================================================================= */
 const LESSONS = [
   {
     n: 1, p: 1, cat: 'Fluency Rescue',
-    url: 'https://dariiasem.github.io/Iryna/Lesson1.html', // <-- Paste Lesson 1 URL here when ready
+    url: 'https://dariiasem.github.io/Iryna/Lesson1.html',
+    homework: 'https://dariiasem.github.io/Iryna/Homework1.html',
     title: 'Never Freeze Again: Circumlocution & Buying Time',
-    homework: 'https://dariiasem.github.io/Iryna/Homework1.html', 
     scenario: 'Mastering how to talk smoothly around a forgotten word so you never lose momentum in meetings or casual chats.',
     rescue: 'Rescue Drill: Using "What I\'m getting at is...", "For lack of a better word...", and smooth stalling phrases instead of awkward silence.',
     speak: 'High-speed Taboo & paraphrase challenges across work and daily life: explain tricky concepts in 30 seconds without the main noun.',
@@ -564,6 +595,7 @@ const LESSONS = [
   {
     n: 2, p: 1, cat: 'Business English',
     url: '', // <-- Paste Lesson 2 URL here
+    homework: '', // <-- Paste Homework 2 URL here
     title: 'Leading Meetings, Steering Discussions & Summaries',
     scenario: 'Opening a meeting with authority, keeping people on track, interrupting politely, and wrapping up with clear action items.',
     rescue: 'Rescue Drill: Signposting transitions ("Looping back to your point...", "To put that in perspective...") to buy thinking time.',
@@ -574,6 +606,7 @@ const LESSONS = [
   {
     n: 3, p: 1, cat: 'Social & Daily',
     url: '', // <-- Paste Lesson 3 URL here
+    homework: '', // <-- Paste Homework 3 URL here
     title: 'Effortless Small Talk & International Team Rapport',
     scenario: 'Navigating the 5 minutes before a call starts, team offsites, and casual chats about travel, weekends, and work-life balance.',
     rescue: 'Rescue Drill: Natural conversational bridges ("Speaking of which...", "Funny enough...", "That reminds me...").',
@@ -584,6 +617,7 @@ const LESSONS = [
   {
     n: 4, p: 2, cat: 'Negotiation',
     url: '', // <-- Paste Lesson 4 URL here
+    homework: '', // <-- Paste Homework 4 URL here
     title: 'Negotiation & Diplomatic Pushback: Saying "No" Gracefully',
     scenario: 'Pushing back on unrealistic deadlines, negotiating scope or budget, and finding win-win compromises without burning bridges.',
     rescue: 'Rescue Drill: Softening direct statements with C1 hedging ("I see where you\'re coming from, though...", "From a practical standpoint...").',
@@ -594,6 +628,7 @@ const LESSONS = [
   {
     n: 5, p: 2, cat: 'Leading Interviews',
     url: '', // <-- Paste Lesson 5 URL here
+    homework: '', // <-- Paste Homework 5 URL here
     title: 'Leading Job Interviews: Probing Beyond Rehearsed Answers',
     scenario: 'Structuring an interview, asking sharp behavioral follow-ups, spotting red flags, and selling the role/company naturally.',
     rescue: 'Rescue Drill: Smooth interviewer transitions ("Walk me through...", "To dig a little deeper on that...", "Hypothetically speaking...").',
@@ -604,6 +639,7 @@ const LESSONS = [
   {
     n: 6, p: 2, cat: 'Social & Daily',
     url: '', // <-- Paste Lesson 6 URL here
+    homework: '', // <-- Paste Homework 6 URL here
     title: 'Storytelling, Hot Takes & Expressing Subtle Opinions',
     scenario: 'Telling engaging stories, debating movies, books, and current trends, and expressing nuanced feelings without basic adjectives.',
     rescue: 'Rescue Drill: Upgrading flat words ("good/bad/weird") to vivid C1 idioms and descriptive expressions on the fly.',
@@ -614,6 +650,7 @@ const LESSONS = [
   {
     n: 7, p: 2, cat: 'Tech & QA (Light)',
     url: '', // <-- Paste Lesson 7 URL here
+    homework: '', // <-- Paste Homework 7 URL here
     title: 'Translating Tech & QA Risks for Non-Technical Stakeholders',
     scenario: 'Explaining complex bugs, edge cases, or quality trade-offs clearly to managers and clients—without getting lost in jargon.',
     rescue: 'Rescue Drill: Using analogies and "In plain English..." / "In a nutshell..." when a technical term slips your mind.',
@@ -624,6 +661,7 @@ const LESSONS = [
   {
     n: 8, p: 3, cat: 'Business English',
     url: '', // <-- Paste Lesson 8 URL here
+    homework: '', // <-- Paste Homework 8 URL here
     title: 'Giving Constructive Feedback, Mentoring & Difficult Talks',
     scenario: 'Delivering honest feedback to peers or juniors, addressing missed expectations, and handling tense moments with tact.',
     rescue: 'Rescue Drill: Framing criticism constructively ("One area worth tightening up...", "What worked well was...").',
@@ -634,6 +672,7 @@ const LESSONS = [
   {
     n: 9, p: 3, cat: 'Negotiation',
     url: '', // <-- Paste Lesson 9 URL here
+    homework: '', // <-- Paste Homework 9 URL here
     title: 'Persuasive Pitching, Defending Ideas & Tough Q&A',
     scenario: 'Pitching a new initiative, handling skeptical questions on the spot, and holding your ground under pressure.',
     rescue: 'Rescue Drill: Buying 5 seconds during tough Q&A ("That\'s a fair challenge—let\'s unpack that...", "Off the top of my head...").',
@@ -644,6 +683,7 @@ const LESSONS = [
   {
     n: 10, p: 3, cat: 'C1 Capstone',
     url: '', // <-- Paste Lesson 10 URL here
+    homework: '', // <-- Paste Homework 10 URL here
     title: 'Full C1 Fluency Simulation: Boardroom to Casual Dinner',
     scenario: 'An unscripted 50-minute simulation shifting from an interview/negotiation straight into relaxed social conversation.',
     rescue: 'Rescue Drill: Zero-freeze rapid-fire speaking roulette pulling from all 50 mind-map chunks.',
@@ -655,7 +695,7 @@ const LESSONS = [
 
 /* ---------------- 1 THE 10-LESSON ROADMAP ---------------- */
 (() => {
-  const b = task(1, '🗺️', '1. 10-Lesson Roadmap', 'The 10-Lesson C1 Fluency Roadmap', 'Alternating between business, negotiation, leading interviews, and everyday social English. Paste lesson links into the code as you create them.');
+  const b = task(1, '🗺️', '1. 10-Lesson Roadmap', 'The 10-Lesson C1 Fluency Roadmap', 'Alternating between business, negotiation, leading interviews, and everyday social English. Paste lesson and homework links into the code as you create them.');
 
   reg(LESSONS.length);
 
@@ -675,23 +715,31 @@ const LESSONS = [
     listWrap.innerHTML = '';
     LESSONS.filter(l => filter === 'all' || String(l.p) === filter).forEach(l => {
       const hasUrl = Boolean(l.url && l.url.trim() !== '' && l.url.trim() !== '#');
+      const hasHw = Boolean(l.homework && l.homework.trim() !== '' && l.homework.trim() !== '#');
       const card = h('div', `lcard p${l.p}` + (completedLessons.has(l.n) ? ' completed' : ''));
 
       const titleHTML = hasUrl
         ? `<a class="ltitle" href="${l.url}" target="_blank" rel="noopener">${l.title}</a>`
         : `<span class="ltitle">${l.title}</span>`;
 
-      const btnHTML = hasUrl
+      const lessonBtnHTML = hasUrl
         ? `<a class="lopen" href="${l.url}" target="_blank" rel="noopener">Open Lesson ↗</a>`
         : `<span class="lopen soon">⏳ Coming Soon</span>`;
+
+      const hwBtnHTML = hasHw
+        ? `<a class="lhw" href="${l.homework}" target="_blank" rel="noopener">📝 Homework ↗</a>`
+        : `<span class="lhw soon">📝 HW Soon</span>`;
 
       card.innerHTML = `
         <div class="lhead">
           <span class="lbadge">Lesson ${l.n}</span>
           <span class="lcat">${l.cat}</span>
           ${titleHTML}
-          ${btnHTML}
-          <label class="lcheck"><input type="checkbox" ${completedLessons.has(l.n) ? 'checked' : ''}> Done</label>
+          <div class="lactions">
+            ${lessonBtnHTML}
+            ${hwBtnHTML}
+            <label class="lcheck"><input type="checkbox" ${completedLessons.has(l.n) ? 'checked' : ''}> Done</label>
+          </div>
         </div>
         <div class="lscenario">📍 <b>Focus:</b> ${l.scenario}</div>
         <div class="rescue-hint">💡 ${l.rescue}</div>
