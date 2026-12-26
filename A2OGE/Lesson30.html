@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 30: B1-B2 | Global Issues</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--coral); }
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; }
+
+.hero { max-width: 960px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--teal); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: 1.05; margin: 10px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.1rem; max-width: 720px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 60px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.5rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.05rem; }
+
+/* RICH CARDS */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card-emoji { font-size: 2.2rem; margin-bottom: 10px; display: block; }
+
+/* MINDMAP */
+.mindmap { display: flex; flex-direction: column; gap: 16px; align-items: center; margin-bottom: 20px; padding: 20px; background: var(--goldsoft); border-radius: 20px; border: 2px dashed var(--gold); }
+.mm-core { background: var(--ink); color: #fff; font-family: 'Fraunces', serif; font-size: 1.8rem; padding: 12px 24px; border-radius: 30px; font-weight: 800; z-index: 2; position: relative; }
+.mm-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+.mm-branch { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
+.mm-branch h4 { color: var(--teal); margin-bottom: 8px; font-family: 'Nunito', sans-serif; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
+.mm-branch ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mm-branch li { background: var(--bg); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; border: 1px solid var(--line); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.05rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* VOCAB FLIP CARDS */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.vcard { position: relative; height: 185px; cursor: pointer; }
+.vocab-front, .vocab-def { position: absolute; inset: 0; border-radius: 16px; padding: 14px; transition: opacity .25s; display: flex; flex-direction: column; justify-content: center; border: 2px solid var(--line); }
+.vocab-front { background: #fff; opacity: 1; align-items: center; text-align: center; gap: 4px; }
+.vocab-def { background: var(--tealsoft); opacity: 0; font-size: .9rem; overflow: auto; align-items: center; text-align: center; gap: 4px; border-color: var(--teal); font-weight: 600; }
+.vcard:hover .vocab-front, .vcard.flip .vocab-front { opacity: 0; }
+.vcard:hover .vocab-def, .vcard.flip .vocab-def { opacity: 1; }
+.en { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.4rem; color: var(--coral); }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.25rem; min-width: 145px; }
+.pron .ipa { color: var(--mute); min-width: 140px; font-family: monospace; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+
+/* GAP FILL & TOOLKIT */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.05rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.05rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 6px 10px; margin: 4px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.05rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.1rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 1rem; font-weight: 600; position: relative; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--teal); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.75rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--tealsoft); }
+
+/* TRANSLATION TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 12px; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; }
+th { background: var(--tealsoft); color: var(--teal); font-weight: 800; }
+td { background: #fff; font-weight: 600; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.1rem; color: var(--coral); }
+td.def { color: var(--mute); }
+.hide-en td.en:not(.peek), .hide-def td.def:not(.peek), .hide-ua td.ua:not(.peek) { filter: blur(6px); cursor: pointer; background: var(--line); color: transparent; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 800; color: var(--coral); margin-bottom: 12px; line-height: 1.2; }
+textarea { width: 100%; min-height: 130px; resize: vertical; margin-bottom: 8px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* UA HOVER */
+.ua-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ua-hover:hover { background: var(--tealsoft); }
+.ua-hover .ua-tooltip { content: attr(data-ua); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(10px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.9rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ua-hover .ua-tooltip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border-width: 6px; border-style: solid; border-color: var(--ink) transparent transparent transparent; }
+.ua-hover:hover .ua-tooltip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 600px) { .match { grid-template-columns: 1fr; } .mm-branches { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="bar"><b>L30</b><div id="nav"></div><div class="score">⭐ <span id="score">0 / 0</span></div></div>
+
+<div class="hero">
+  <span class="tag">LESSON 30 · B1–B2</span>
+  <h1>Global Issues</h1>
+  <p>Master high-level vocabulary for world challenges, complete a full <b>Review of Conditionals</b> (0, 1st, 2nd, 3rd &amp; Mixed), and revise the <b>Past Perfect Continuous</b>.</p>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 30 · Global Issues · Keep your stars — try to beat your score next time ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\b(the|a|an)\b/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.85; speechSynthesis.speak(u); } catch(e) {} }
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+/* MCQ Function */
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* Flip Cards Function */
+function flip(front, def) {
+  const c = h('div', 'vcard');
+  c.innerHTML = `<div class="vocab-front">${front}</div><div class="vocab-def">${def}</div>`;
+  c.onclick = () => c.classList.toggle('flip');
+  return c;
+}
+
+/* ---------------- 1 WARM-UP ---------------- */
+(() => {
+  const b = task(1, '🌍', 'Warm-up & Global Outlook', 'Discuss these big-picture questions with your teacher, then try the quick-fire check.');
+
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">🌡️</span>
+      <h4 style="margin-top:0">Most Urgent Crisis</h4>
+      <p style="margin:0; color:var(--mute)">In your opinion, what is the single most urgent global issue today: climate change, economic inequality, or geopolitical instability?</p>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🤝</span>
+      <h4 style="margin-top:0">Global Cooperation</h4>
+      <p style="margin:0; color:var(--mute)">If world leaders had cooperated more effectively 30 years ago, how different would our planet look right now?</p>
+    </div>
+  `;
+  b.appendChild(g);
+
+  mcq(b, [
+    { q: 'What does <b>mitigation</b> mean in the context of climate change?', o: ['Reducing the severity or impact of a problem', 'Ignoring a problem until it disappears', 'Measuring the exact temperature of the ocean'] },
+    { q: 'If a resource is experiencing <b>scarcity</b>, it means...', o: ['there is not enough of it to meet demand.', 'it is being exported to every country.', 'it has been replaced by renewable energy.'] }
+  ], 'q1_');
+})();
+
+/* ---------------- 2 VOCAB MINDMAP ---------------- */
+(() => {
+  const b = task(2, '🧠', 'Vocabulary Mindmap', 'Explore B1–B2 vocabulary grouped by global themes.');
+
+  const mm = h('div', 'mindmap');
+  mm.innerHTML = `
+    <div class="mm-core">Global Issues (B1–B2)</div>
+    <div class="mm-branches">
+      <div class="mm-branch" style="border-color: var(--teal)">
+        <h4>Environment &amp; Climate</h4>
+        <ul>
+          <li><b>Carbon Footprint:</b> Total greenhouse gases emitted by a person or industry.</li>
+          <li><b>Biodiversity:</b> The variety of plant and animal life in an ecosystem.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--coral)">
+        <h4>Socio-Economic Pressures</h4>
+        <ul>
+          <li><b>Inequality:</b> An unfair gap in wealth, rights, or opportunities.</li>
+          <li><b>Scarcity:</b> A severe shortage of essential resources like water or food.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--plum)">
+        <h4>Diplomacy &amp; Governance</h4>
+        <ul>
+          <li><b>Geopolitical:</b> Relating to politics influenced by geography and borders.</li>
+          <li><b>Treaty:</b> A formal, legally binding agreement between nations.</li>
+        </ul>
+      </div>
+      <div class="mm-branch" style="border-color: var(--gold)">
+        <h4>Action &amp; Solutions</h4>
+        <ul>
+          <li><b>Sustainability:</b> Meeting today's needs without harming future generations.</li>
+          <li><b>Mitigation:</b> Actions taken to reduce the severity of a crisis.</li>
+        </ul>
+      </div>
+    </div>
+  `;
+  b.appendChild(mm);
+})();
+
+/* ---------------- 3 SAY IT RIGHT ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right', 'Press 🔊, listen, then click the <b>stressed syllable</b> of these B2 global terms.');
+  const P = [
+    ['sustainability', '/səˌsteɪnəˈbɪləti/', ['sus', 'tain', 'a', 'bil', 'i', 'ty'], 3, 'Main stress on BIL.'],
+    ['biodiversity', '/ˌbaɪəʊdaɪˈvɜːsəti/', ['bi', 'o', 'di', 'ver', 'si', 'ty'], 3, 'Main stress on VER.'],
+    ['inequality', '/ˌɪnɪˈkwɒləti/', ['in', 'e', 'qual', 'i', 'ty'], 2, 'Main stress on QUAL.'],
+    ['geopolitical', '/ˌdʒiːəʊpəˈlɪtɪkəl/', ['ge', 'o', 'po', 'lit', 'i', 'cal'], 3, 'Main stress on LIT.'],
+    ['catastrophe', '/kəˈtæstrəfi/', ['ca', 'tas', 'tro', 'phe'], 1, 'Stress on TAS; final "e" is pronounced "ee".']
+  ];
+
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 VOCAB FLIP CARDS ---------------- */
+(() => {
+  const b = task(4, '🎴', 'Concept Check', 'Tap to flip each card and test your recall.');
+
+  const V = [
+    ['Scarcity', 'A state of being in short supply; a critical shortage of food, water, or energy.'],
+    ['Mitigation', 'The action of reducing the severity, seriousness, or painfulness of a crisis.'],
+    ['Treaty', 'A formally concluded and ratified agreement between sovereign states.'],
+    ['Biodiversity', 'The variety of life in the world or in a particular habitat or ecosystem.']
+  ];
+
+  const g = h('div', 'cards');
+  V.forEach(v => {
+    const f = `<div class="en">${v[0]}</div><button class="say" title="Listen">🔊</button><small style="color:var(--mute); margin-top:6px;">tap to flip</small>`;
+    const d = `<div>${v[1]}</div>`;
+    const c = flip(f, d);
+    c.querySelector('.say').onclick = e => { e.stopPropagation(); say(v[0]); };
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 5 MATCH IT ---------------- */
+(() => {
+  const b = task(5, '🧩', 'Match the Context', 'Click the vocabulary word on the left, then its matching sentence on the right.');
+
+  const pairs = [
+    ['Carbon Footprint', 'Flying frequently significantly increases your personal ...'],
+    ['Inequality', 'Economic ... widens when wages stay flat while housing costs soar.'],
+    ['Geopolitical', 'Rising ... tensions disrupted global grain and energy supply chains.'],
+    ['Sustainability', 'True ... requires balancing economic growth with environmental protection.'],
+    ['Treaty', 'Over 190 nations signed the international ... to cut emissions.']
+  ];
+
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 6 GRAMMAR 1: REVIEW OF CONDITIONALS ---------------- */
+(() => {
+  const b = task(6, '⚖️', 'Grammar: Review of Conditionals', 'All five conditional patterns at a glance.');
+
+  const nb = h('div', 'note');
+  nb.innerHTML = `
+    <ul style="margin:0; padding-left: 20px; line-height: 1.8;">
+      <li><b>Zero (Facts):</b> If + Present Simple, Present Simple.<br><i>If global temperatures <b>rise</b>, glaciers <b>melt</b>.</i></li>
+      <li><b>1st (Real Future):</b> If + Present Simple, will + V.<br><i>If we <b>sign</b> the treaty, emissions <b>will drop</b>.</i></li>
+      <li><b>2nd (Unreal Present/Future):</b> If + Past Simple, would + V.<br><i>If nations <b>invested</b> more in solar, we <b>would reduce</b> scarcity.</i></li>
+      <li><b>3rd (Unreal Past):</b> If + Past Perfect, would have + V3.<br><i>If they <b>had acted</b> in 1990, we <b>would have avoided</b> this crisis.</i></li>
+      <li><b>Mixed (Past Cause → Present Result):</b> If + Past Perfect, would + V (now).<br><i>If we <b>had protected</b> the forests, biodiversity <b>would be</b> richer today.</i></li>
+    </ul>
+  `;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 7 CONDITIONALS GAP-FILL ---------------- */
+(() => {
+  const b = task(7, '📝', 'Conditionals Gap-Fill', 'Select the verb form that matches the exact conditional type.');
+
+  const bank = ['melts', 'will face', 'would invest', 'had signed', 'would be'];
+  const G = [
+    ['(Zero) If permafrost thaws, it ___ and releases methane.', 'melts'],
+    ['(1st) Unless we cut waste, coastal cities ___ severe flooding.', 'will face'],
+    ['(2nd) If I were a world leader, I ___ heavily in clean water.', 'would invest'],
+    ['(3rd) If all nations ___ the treaty earlier, the crisis would have been smaller.', 'had signed'],
+    ['(Mixed) If they had funded green tech decades ago, our air ___ cleaner today.', 'would be']
+  ];
+
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('g'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+})();
+
+/* ---------------- 8 READING ---------------- */
+(() => {
+  const b = task(8, '🎙️', 'Reading: Global Summit Keynote', 'Hover over the dotted phrases for Ukrainian translations. Notice both Conditionals and Past Perfect Continuous.');
+
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+
+  rc.innerHTML = `
+    <p>
+      "Before the Geneva Climate Accord was finally signed, <span class="ua-hover" data-ua="дипломати вели переговори місяцями">diplomats <strong>had been negotiating</strong> for months</span> without a breakthrough. 
+      Scientists <span class="ua-hover" data-ua="попереджали про дефіцит води десятиліттями"><strong>had been warning</strong> about water <strong>scarcity</strong> for decades</span>, yet action remained slow."
+    </p>
+    <p style="margin-top: 14px;">
+      "If governments <span class="ua-hover" data-ua="інвестували б у пом'якшення наслідків раніше"><strong>had invested</strong> in <strong>mitigation</strong> earlier</span>, many coastal regions <span class="ua-hover" data-ua="були б у безпеці сьогодні"><strong>would be</strong> safer today</span>. 
+      However, if we <span class="ua-hover" data-ua="зменшимо наш вуглецевий слід зараз"><strong>reduce</strong> our <strong>carbon footprint</strong> now</span>, we <span class="ua-hover" data-ua="збережемо біорізноманіття для майбутніх поколінь"><strong>will preserve</strong> <strong>biodiversity</strong> for future generations</span>."
+    </p>
+  `;
+  b.appendChild(rc);
+})();
+
+/* ---------------- 9 COMPREHENSION ---------------- */
+(() => {
+  const b = task(9, '🔎', 'Comprehension Check', 'Based on the keynote transcript, decide if each statement is True or False.');
+
+  tf(b, [
+    ['Diplomats reached an agreement on the Geneva Climate Accord in just a few days.', false, 'They had been negotiating for months.'],
+    ['The speaker uses a Mixed Conditional to connect past inaction to present danger.', true, '"If governments had invested earlier, coastal regions would be safer today."'],
+    ['The speaker believes it is completely too late to protect biodiversity.', false, 'They say if we reduce our carbon footprint now, we will preserve biodiversity.']
+  ], 'r_');
+})();
+
+/* ---------------- 10 REVISION: PAST PERFECT CONTINUOUS ---------------- */
+(() => {
+  const b = task(10, '⏳', 'Revision: Past Perfect Continuous', 'Review how to describe duration or cause before another past event.');
+
+  const nb = h('div', 'note');
+  nb.style.background = 'var(--tealsoft)';
+  nb.innerHTML = `
+    <h3 style="margin-top:0; color:var(--teal); font-family:Nunito,sans-serif;">had been + V(-ing)</h3>
+    <ul style="margin:8px 0 0; padding-left: 20px; line-height: 1.7;">
+      <li><b>Duration before a past event:</b> <i>Activists <b>had been campaigning</b> for five years before the law passed.</i></li>
+      <li><b>Cause of a past result:</b> <i>The negotiators were exhausted because they <b>had been debating</b> all night.</i></li>
+      <li><b>Watch out:</b> Do not use it with stative verbs like <i>know, believe, own</i> (use Past Perfect Simple: <i>had known</i>).</li>
+    </ul>
+  `;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 11 ORDERER ---------------- */
+(() => {
+  const b = task(11, '🧩', 'Sentence Builder', 'Put the words in the right order to form a Past Perfect Continuous sentence.');
+
+  const seq = ['Scientists', 'had', 'been', 'tracking', 'the', 'glacier', 'for', 'years', 'before', 'it', 'collapsed.'];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check syntax'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Perfect syntax!' : ' Green = right place.';
+    if(all) ok('ord1');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 12 ERROR SPY ---------------- */
+(() => {
+  const b = task(12, '🔍', 'Error Spy', 'Each sentence hides ONE mistake in Conditionals or Past Perfect Continuous. Click the wrong word, then type the fix.');
+
+  const E = [
+    ['If the treaty [would] pass tomorrow, global emissions will [drop] [significantly].', 0, ['passes']],
+    ['They [have] been [protesting] for hours before the minister [arrived].', 0, ['had']],
+    ['If we had [cut] waste in 2000, the oceans [would] have been cleaner [today].', 1, ['would be']],
+    ['The delegates were [tired] because they had been [negotiate] all [night].', 1, ['negotiating']],
+    ['If I [am] the UN Secretary-General, I would prioritize [water] [scarcity].', 0, ['were', 'was']]
+  ];
+
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 13 CHAT ROLEPLAY ---------------- */
+(() => {
+  const b = task(13, '📱', 'Role-Play: Summit Briefing', 'Read the dialogue between two delegates after a late-night policy session.');
+
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Delegate Elena</div>
+        <div>You look exhausted! How long <b>had you been working</b> on that climate resolution before the vote?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>We <b>had been drafting</b> amendments since 6 AM. If we <b>hadn't compromised</b> on funding, the treaty <b>would have failed</b>.</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Delegate Elena</div>
+        <div>That's a huge win. If every country <b>honors</b> its pledge, we <b>will see</b> real progress on sustainability.</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You</div>
+        <div>True—and if we <b>had started</b> this mitigation plan twenty years ago, we <b>wouldn't be</b> in such a rush now!</div>
+      </div>
+    </div>
+  `;
+})();
+
+/* ---------------- 14 TRANSLATION HUB ---------------- */
+(() => {
+  const b = task(14, '🌍', 'Translation Hub', 'Your Global Issues glossary. Tick a box to blur a column, then tap a cell to peek.');
+
+  const T = [
+    ['Carbon Footprint', 'Total greenhouse gases emitted by a person or industry', 'вуглецевий слід'],
+    ['Biodiversity', 'The variety of plant and animal life in an ecosystem', 'біорізноманіття'],
+    ['Inequality', 'An unfair gap in wealth, rights, or opportunities', 'нерівність'],
+    ['Scarcity', 'A severe shortage of essential resources', 'дефіцит (брак ресурсів)'],
+    ['Geopolitical', 'Relating to politics influenced by geography', 'геополітичний'],
+    ['Treaty', 'A formal, legally binding agreement between nations', 'міжнародний договір'],
+    ['Sustainability', 'Meeting present needs without harming the future', 'сталий розвиток (екологічність)'],
+    ['Mitigation', 'Actions taken to reduce the severity of a crisis', 'пом’якшення наслідків']
+  ];
+
+  const ctl = h('div'); ctl.style.margin = '0 0 12px';
+  const tb = h('table');
+  ctl.innerHTML = ['en:Hide English', 'def:Hide Definition', 'ua:Hide Ukrainian'].map(x => { const [k, l] = x.split(':'); return `<label style="margin-right:14px; font-weight: 700;"><input type="checkbox" data-k="${k}"> ${l}</label>`; }).join('');
+  ctl.querySelectorAll('input').forEach(i => i.onchange = () => { tb.classList.toggle('hide-' + i.dataset.k, i.checked); tb.querySelectorAll('.peek').forEach(c => c.classList.remove('peek')); });
+
+  tb.innerHTML = '<tr><th>English</th><th>Definition</th><th>Українська</th></tr>' + T.map(r => `<tr><td class="en">${r[0]}</td><td class="def">${r[1]}</td><td class="ua">${r[2]}</td></tr>`).join('');
+  tb.onclick = e => { if(e.target.tagName === 'TD') e.target.classList.toggle('peek'); };
+
+  const cp = h('button', 'btn alt', '📋 Copy for Quizlet'), fb = h('span', 'fb');
+  cp.onclick = () => {
+    const txt = T.map(r => `${r[0]}\t${r[2]}`).join('\n');
+    const done2 = () => fb.textContent = ' Copied! Paste into Quizlet → Import.';
+    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(done2, () => {});
+    else { const t = h('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done2(); }
+  };
+
+  b.append(ctl, tb, cp, fb);
+})();
+
+/* ---------------- 15 SPINBOX & WRITING ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Global Summit Roulette & Writing Log', 'Spin to get a debate prompt. Speak for 60 seconds, then write a concise policy statement.');
+
+  const CH = [
+    'If you had been in charge of global energy policy in 1990, what would you have done differently?',
+    'Should rich nations pay for climate mitigation in developing countries? Use at least two conditionals.',
+    'Describe a global problem that scientists had been warning us about long before politicians acted.',
+    'If water scarcity becomes the biggest crisis of 2050, how will geopolitics change?',
+    'Can individual choices (reducing your carbon footprint) ever matter as much as international treaties?'
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN</div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 10px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').style.fontSize = '1.5rem';
+    $('#spOrg').style.fontFamily = 'Nunito, sans-serif';
+    $('#spOrg').style.fontWeight = '700';
+    $('#spOrg').style.color = 'var(--ink)';
+    $('#spOrg').textContent = c;
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+
+  b.appendChild(h('h3', null, '✍️ Writing log')); b.lastChild.style.margin = '20px 0 8px';
+  b.appendChild(h('p', 'instr', 'Write 6–8 sentences answering your prompt. Include at least <b>3</b> target words and <b>1</b> conditional or Past Perfect Continuous sentence.'));
+
+  const W = ['carbon footprint', 'biodiversity', 'inequality', 'scarcity', 'geopolitical', 'treaty', 'sustainability', 'mitigation', 'had been', 'would have'];
+  const ta = h('textarea'); ta.placeholder = 'If world leaders had prioritized sustainability decades ago...';
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target items used`;
+    if(n >= 3 && wc >= 40) ok('write');
+  };
+  ta.oninput = upd2; b.append(ta, wd, cnt); upd2();
+})();
+</script>
+</body>
+</html>
