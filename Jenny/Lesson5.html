@@ -1,0 +1,1014 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 5: B1.2 | Effortless Small Talk &amp; Keeping Conversations Alive</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<style>
+:root {
+    --bg: #fbf6ee;
+    --ink: #2b2a33;
+    --mute: #6d6a75;
+    --card: #fff;
+    --coral: #ef6f5e;
+    --coralsoft: #fde8e5;
+    --teal: #1f9d8f;
+    --tealsoft: #e3f4f1;
+    --gold: #f2b33d;
+    --goldsoft: #fdf2d6;
+    --plum: #7a4fa3;
+    --plumsoft: #f0e6f7;
+    --line: #eadfce;
+    --ok: #2e9d5b;
+    --oksoft: #dcf3e5;
+    --bad: #d64545;
+    --badsoft: #fbe0e0;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
+
+/* TOP BAR */
+.bar { position: sticky; top: 0; z-index: 30; background: rgba(251,246,238,.96); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 14px; display: flex; gap: 10px; align-items: center; }
+.bar b { font-family: 'Fraunces', serif; color: var(--plum); white-space: nowrap; }
+#nav { display: flex; gap: 5px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
+#nav::-webkit-scrollbar { height: 4px; }
+#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .82rem; transition: background 0.2s; }
+#nav a:hover { background: var(--gold); }
+.bar-actions { display: flex; gap: 6px; align-items: center; flex: none; }
+.pill-btn { background: #fff; border: 2px solid var(--line); color: var(--ink); border-radius: 20px; padding: 4px 12px; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit; display: flex; align-items: center; gap: 5px; transition: all 0.2s; }
+.pill-btn:hover { border-color: var(--teal); background: var(--tealsoft); }
+.pill-btn.live-on { border-color: var(--ok); background: var(--oksoft); color: #1E6038; }
+.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 13px; font-weight: 800; font-size: 0.88rem; }
+
+/* LIVE BOARD DRAWER */
+.drawer-backdrop { position: fixed; inset: 0; background: rgba(43,42,51,0.28); z-index: 40; display: none; }
+.drawer-backdrop.open { display: block; }
+.drawer { position: fixed; top: 0; right: -440px; width: min(420px, 94vw); height: 100vh; background: var(--card); border-left: 2px solid var(--line); z-index: 50; display: flex; flex-direction: column; box-shadow: -8px 0 30px rgba(0,0,0,0.1); transition: right 0.25s ease; }
+.drawer.open { right: 0; }
+.drawer-head { padding: 16px 18px; border-bottom: 1px solid var(--line); background: var(--bg); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.drawer-body { padding: 16px 18px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.sync-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 800; padding: 3px 10px; border-radius: 12px; background: var(--goldsoft); color: var(--ink); }
+.sync-badge.connected { background: var(--oksoft); color: #1E6038; }
+.board-label { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--plum); margin-bottom: 4px; display: block; }
+.board-ta { width: 100%; min-height: 110px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; font-family: inherit; font-size: 0.96rem; background: var(--bg); resize: vertical; }
+.board-ta:focus { border-color: var(--teal); background: #fff; outline: none; }
+
+/* SYNC MODAL */
+.modal-bg { position: fixed; inset: 0; background: rgba(43,42,51,0.45); z-index: 60; display: none; place-items: center; padding: 16px; }
+.modal-bg.open { display: grid; }
+.modal { background: #fff; border: 2px solid var(--line); border-radius: 20px; max-width: 500px; width: 100%; padding: 22px; box-shadow: 0 12px 40px rgba(0,0,0,0.18); }
+.modal h3 { margin-bottom: 8px; color: var(--plum); }
+.modal p { font-size: 0.92rem; color: var(--mute); margin: 0 0 12px; }
+.modal label { display: block; font-weight: 800; font-size: 0.85rem; margin: 10px 0 4px; }
+.modal input { width: 100%; }
+
+/* HERO & MAIN */
+.hero { max-width: 960px; margin: 26px auto 8px; padding: 0 16px; text-align: center; }
+.hero .tag { display: inline-block; background: var(--plum); color: #fff; font-weight: 800; border-radius: 20px; padding: 3px 14px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 10px; }
+.hero h1 { font-size: clamp(2rem, 5.5vw, 3.2rem); line-height: 1.08; margin: 8px 0; color: var(--ink); }
+.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.06rem; max-width: 740px; }
+.goal-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; max-width: 928px; margin: 16px auto 0; text-align: left; }
+.goal-chip { background: #fff; border: 1px solid var(--line); border-left: 5px solid var(--teal); border-radius: 14px; padding: 10px 14px; font-size: 0.92rem; font-weight: 700; }
+.goal-chip:nth-child(2) { border-left-color: var(--coral); }
+.goal-chip:nth-child(3) { border-left-color: var(--plum); }
+.goal-chip small { display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); margin-bottom: 2px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 16px 64px; }
+.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 64px; }
+.thead { display: flex; gap: 12px; align-items: center; }
+.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.15rem; }
+.task:nth-of-type(3n+2) .num { background: var(--coral); }
+.task:nth-of-type(3n) .num { background: var(--plum); }
+.thead h2 { font-size: 1.45rem; }
+.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.02rem; }
+
+/* INLINE LIVE TEACHER-STUDENT NOTE BOX */
+.live-note-wrap { margin-top: 14px; background: var(--tealsoft); border: 2px dashed var(--teal); border-radius: 14px; padding: 12px 14px; }
+.live-note-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 0.82rem; font-weight: 800; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+.live-note-ta { width: 100%; min-height: 64px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 0.96rem; background: #fff; resize: vertical; }
+.live-note-ta:focus { border-color: var(--teal); outline: none; }
+
+/* RICH CARDS & STARTING PHRASES */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+.card-emoji { font-size: 1.85rem; margin-bottom: 6px; display: block; }
+.starter-box { margin-top: 12px; padding: 10px 12px; background: #fff; border-left: 4px solid var(--plum); border-radius: 8px; font-size: 0.92rem; }
+.starter-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--plum); margin-bottom: 4px; }
+.starter-phrase { display: block; font-weight: 700; color: var(--ink); margin-top: 3px; }
+
+/* VOCAB SKILL TREE */
+.tree-wrap { background: radial-gradient(circle at 1px 1px, #e6d6b8 1.5px, transparent 1.5px) 0 0 / 22px 22px, var(--goldsoft); border: 2px dashed var(--gold); border-radius: 22px; padding: 8px; overflow: hidden; }
+.tree-svg { width: 100%; height: auto; display: block; }
+.tline { fill: none; stroke-width: 3.5; stroke-linecap: round; opacity: .3; transition: opacity .3s; }
+.tline.hubline { stroke-width: 4.5; opacity: .55; }
+.tline.on { opacity: 1; }
+.node { cursor: pointer; outline: none; }
+.node rect { fill: #fff; stroke: var(--c); stroke-width: 3; transition: all .2s; }
+.node text { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13.5px; fill: var(--ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.node.locked rect { stroke-dasharray: 7 4; }
+.node:hover rect, .node:focus-visible rect { stroke-width: 5; fill: var(--goldsoft); }
+.node.done rect { fill: var(--c); stroke-dasharray: none; }
+.node.done text { fill: #fff; }
+.node.sel rect { stroke-width: 6; }
+.hub { cursor: default; }
+.hub text { font-family: 'Fraunces', serif; font-size: 14.5px; }
+.ccirc { fill: var(--ink); transition: fill .4s; }
+.ccirc.win { fill: var(--ok); }
+.ctext { fill: #fff; font-family: 'Fraunces', serif; font-weight: 800; font-size: 14px; text-anchor: middle; }
+.csub { fill: var(--gold); font-weight: 800; font-size: 19px; text-anchor: middle; font-family: 'Nunito', sans-serif; }
+.tpanel { margin-top: 14px; background: #fff; border: 2px solid var(--c, var(--line)); border-left-width: 8px; border-radius: 16px; padding: 14px 18px; }
+.tp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.tp-word { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.6rem; color: var(--c, var(--coral)); }
+.tp-ipa { color: var(--mute); font-family: monospace; }
+.tp-tag { margin-left: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 20px; padding: 2px 12px; font-weight: 800; font-size: .8rem; }
+.tp-def { margin: 8px 0 2px; font-weight: 700; }
+.tp-ru { margin: 2px 0; color: var(--teal); font-weight: 700; }
+.tp-ex { margin: 6px 0; color: var(--mute); }
+
+/* MCQ & BUTTONS */
+.q { border-top: 1px dashed var(--line); padding: 12px 0; }
+.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.03rem; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font-family: inherit; }
+.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
+.opt:hover, .btn:hover { border-color: var(--teal); }
+.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+.btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
+.btn:disabled { opacity: .7; cursor: default; }
+.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
+.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
+.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+
+/* PRONUNCIATION */
+.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
+.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; min-width: 155px; }
+.pron .ipa { color: var(--mute); min-width: 145px; font-family: monospace; font-size: 0.92rem; }
+.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+
+/* GAP FILL, NOTES, TABLES */
+.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
+.note.plum { background: var(--plumsoft); border-left: 4px solid var(--plum); }
+.note.teal { background: var(--tealsoft); border-left: 4px solid var(--teal); }
+.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.02rem; }
+select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
+select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+
+/* MATCH IT */
+.match { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; }
+.mcol { display: flex; flex-direction: column; gap: 8px; }
+.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.94rem; }
+.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+
+/* ERROR SPY */
+.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.03rem; }
+.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
+.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
+.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
+.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* ORDERER */
+.order { padding-left: 0; list-style: none; margin: 10px 0; }
+.oitem { display: flex; gap: 8px; align-items: center; padding: 8px 12px; margin: 5px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.02rem; }
+.oitem span { flex: 1; }
+.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.05rem; font-weight: 800; }
+
+/* CHAT */
+.chat-container { background: #fff; border-radius: 16px; padding: 18px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.chat-msg { max-width: 86%; padding: 10px 16px; border-radius: 16px; font-size: 0.98rem; font-weight: 600; }
+.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.chat-msg.sent { background: var(--plum); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-name { font-size: 0.74rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
+.chat-msg.sent .chat-name { text-align: right; color: var(--plumsoft); }
+
+/* TABLE */
+table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin: 12px 0; }
+th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+th { background: var(--plumsoft); color: var(--plum); font-weight: 800; }
+td { background: #fff; font-weight: 600; font-size: 0.95rem; }
+td.en { font-family: 'Fraunces', serif; font-size: 1.02rem; color: var(--coral); }
+
+/* BUILDER CHIPS */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+.chip { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 5px 14px; font-weight: 700; font-size: 0.9rem; cursor: pointer; transition: all 0.15s; }
+.chip.on { background: var(--teal); color: #fff; border-color: var(--teal); }
+.preview-box { background: #fff; border: 2px solid var(--plum); border-radius: 14px; padding: 14px 16px; font-weight: 700; font-size: 1.02rem; margin-top: 10px; }
+
+/* SPINBOX & WRITING */
+.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 22px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
+.big { font-family: 'Fraunces', serif; font-size: 1.45rem; font-weight: 800; color: var(--ink); margin-bottom: 10px; line-height: 1.3; }
+.spin-starter { background: #fff; border: 2px solid var(--plum); color: var(--plum); border-radius: 12px; padding: 8px 14px; display: inline-block; font-weight: 800; margin-bottom: 14px; font-size: 0.96rem; }
+textarea { width: 100%; min-height: 100px; resize: vertical; margin-bottom: 6px; }
+.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
+.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+
+/* RU HOVER */
+.ru-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
+.ru-hover:hover { background: var(--tealsoft); }
+.ru-hover::after { content: attr(data-ru); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(6px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.86rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
+.ru-hover:hover::after { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
+@media(max-width: 640px) { .match { grid-template-columns: 1fr; } .node text { font-size: 16px; } .tp-tag { margin-left: 0; } }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <b>L05 · B1.2</b>
+  <div id="nav"></div>
+  <div class="bar-actions">
+    <button class="pill-btn" id="openBoardBtn" title="Open Live Teacher-Student Board">📝 Live Board</button>
+    <button class="pill-btn" id="openSyncBtn" title="Connect Live Sync">🔗 Sync</button>
+    <div class="score">⭐ <span id="score">0 / 0</span></div>
+  </div>
+</div>
+
+<!-- LIVE BOARD DRAWER -->
+<div class="drawer-backdrop" id="drawerBg"></div>
+<aside class="drawer" id="boardDrawer" aria-label="Live Teacher-Student Board">
+  <div class="drawer-head">
+    <div>
+      <h3 style="font-size:1.2rem;">📝 Live Class Board</h3>
+      <span class="sync-badge" id="syncStatusBadge">💾 Local / Same-Browser Sync</span>
+    </div>
+    <button class="pill-btn" id="closeBoardBtn">✕ Close</button>
+  </div>
+  <div class="drawer-body">
+    <p style="margin:0; font-size:0.88rem; color:var(--mute);">Anything typed here or inside any dashed teal box in the lesson saves automatically and syncs live between teacher and student when connected to a Firebase room.</p>
+    <div>
+      <label class="board-label" for="board_vocab">✨ New Small-Talk &amp; Reaction Phrases</label>
+      <textarea id="board_vocab" class="board-ta sync-field" data-key="board_vocab" placeholder="Type live icebreakers, follow-up questions, or natural reactions..."></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_fixes">🔧 Gentle Present Perfect Fixes (End of Lesson)</label>
+      <textarea id="board_fixes" class="board-ta sync-field" data-key="board_fixes" placeholder="Example: Did you ever been to Belgium? -> Have you ever been to Belgium?"></textarea>
+    </div>
+    <div>
+      <label class="board-label" for="board_hw">🎯 Homework &amp; Practice Notes</label>
+      <textarea id="board_hw" class="board-ta sync-field" data-key="board_hw" placeholder="Practice 3 'Answer + Add + Ask' turns aloud before Lesson 6..."></textarea>
+    </div>
+  </div>
+</aside>
+
+<!-- FIREBASE LIVE SYNC MODAL -->
+<div class="modal-bg" id="syncModal">
+  <div class="modal">
+    <h3>🔗 Live Teacher ↔ Student Sync</h3>
+    <p>Connect your Firebase Realtime Database so everything you write inside Lesson 5 appears instantly on your student's screen (and vice versa).</p>
+    <label for="fbUrlInput">Firebase Realtime Database URL</label>
+    <input type="text" id="fbUrlInput" placeholder="https://your-project-default-rtdb.firebaseio.com">
+    <label for="roomInput">Lesson Room ID</label>
+    <input type="text" id="roomInput" placeholder="rehab-lesson-5">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:16px;">
+      <button class="btn" id="connectSyncBtn">Connect Live Sync</button>
+      <button class="btn alt" id="copyLinkBtn">📋 Copy Student Link</button>
+      <button class="btn alt" id="closeSyncBtn" style="margin-left:auto;">Close</button>
+    </div>
+    <div id="syncMsg" style="margin-top:10px; font-size:0.88rem; font-weight:700; color:var(--teal);"></div>
+  </div>
+</div>
+
+<div class="hero">
+  <span class="tag">BELGIUM PREP · LESSON 05 · B1.2 SPEAKING</span>
+  <h1>Effortless Small Talk &amp; Keeping Conversations Alive</h1>
+  <p>Chat naturally during coffee breaks with doctors from France, Germany, and the Netherlands using the "Answer + Add + Ask" technique and Present Perfect for travel and experience.</p>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>🗣️ Speaking Goal</small>The "Answer + Add + Ask" technique so conversations never die after 2 sentences.</div>
+    <div class="goal-chip"><small>🔧 Grammar Focus</small>Present Perfect for travel &amp; experience (Have you been to Belgium before?)</div>
+    <div class="goal-chip"><small>🗺️ Mind Map Focus</small>Intro &amp; Small Talk branch (Icebreakers, Reactions &amp; Keeping It Going)</div>
+  </div>
+</div>
+
+<main id="tasks"></main>
+<footer>Lesson 05 · Effortless Small Talk &amp; Keeping Conversations Alive · B1.2 Belgium Rehab Prep ⭐</footer>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
+const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\s+/g, ' ').trim();
+
+let total = 0; const done = new Set();
+const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
+const reg = (n = 1) => { total += n; upd(); };
+const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
+function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.88; speechSynthesis.speak(u); } catch(e) {} }
+
+/* ---------------- LIVE TEACHER-STUDENT SYNC ENGINE ---------------- */
+const STORAGE_PREFIX = 'rehab_l5_';
+let fbRef = null;
+const syncElements = new Map();
+
+function saveLocal(key, val) { try { localStorage.setItem(STORAGE_PREFIX + key, val); } catch(e) {} }
+function loadLocal(key) { try { return localStorage.getItem(STORAGE_PREFIX + key) || ''; } catch(e) { return ''; } }
+
+function registerSyncField(el, key) {
+  syncElements.set(key, el);
+  el.value = loadLocal(key);
+  let timer = null;
+  el.addEventListener('input', () => {
+    const val = el.value;
+    saveLocal(key, val);
+    if(fbRef) {
+      clearTimeout(timer);
+      timer = setTimeout(() => { fbRef.child(key).set(val); }, 180);
+    }
+  });
+}
+
+window.addEventListener('storage', e => {
+  if(!e.key || !e.key.startsWith(STORAGE_PREFIX)) return;
+  const k = e.key.slice(STORAGE_PREFIX.length);
+  const el = syncElements.get(k);
+  if(el && el.value !== (e.newValue || '')) el.value = e.newValue || '';
+});
+
+function connectFirebase(dbUrl, roomId) {
+  if(!dbUrl || !roomId) return;
+  try {
+    const cleanUrl = dbUrl.trim().replace(/\/+$/, '');
+    const cleanRoom = roomId.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+    if(!window.firebase) { $('#syncMsg').textContent = 'Firebase SDK unavailable offline. Using local sync.'; return; }
+    const app = firebase.initializeApp({ databaseURL: cleanUrl }, 'rehabL5_' + Date.now());
+    fbRef = app.database().ref('lessons/' + cleanRoom);
+    fbRef.on('value', snap => {
+      const data = snap.val() || {};
+      syncElements.forEach((el, k) => {
+        if(data[k] !== undefined && document.activeElement !== el) {
+          el.value = data[k];
+          saveLocal(k, data[k]);
+        }
+      });
+    });
+    localStorage.setItem('rehab_fb_url', cleanUrl);
+    localStorage.setItem('rehab_fb_room_l5', cleanRoom);
+    $('#syncStatusBadge').textContent = '🟢 Live Synced · Room: ' + cleanRoom;
+    $('#syncStatusBadge').classList.add('connected');
+    $('#openSyncBtn').classList.add('live-on');
+    $('#openSyncBtn').textContent = '🟢 Live';
+    $('#syncMsg').textContent = 'Connected! Any text typed by teacher or student now updates live.';
+  } catch(err) {
+    $('#syncMsg').textContent = 'Connection error: ' + err.message;
+  }
+}
+
+const toggleDrawer = open => { $('#boardDrawer').classList.toggle('open', open); $('#drawerBg').classList.toggle('open', open); };
+$('#openBoardBtn').onclick = () => toggleDrawer(true);
+$('#closeBoardBtn').onclick = () => toggleDrawer(false);
+$('#drawerBg').onclick = () => toggleDrawer(false);
+
+$('#openSyncBtn').onclick = () => {
+  $('#fbUrlInput').value = localStorage.getItem('rehab_fb_url') || '';
+  $('#roomInput').value = localStorage.getItem('rehab_fb_room_l5') || 'rehab-lesson-5';
+  $('#syncModal').classList.add('open');
+};
+$('#closeSyncBtn').onclick = () => $('#syncModal').classList.remove('open');
+$('#connectSyncBtn').onclick = () => connectFirebase($('#fbUrlInput').value, $('#roomInput').value);
+$('#copyLinkBtn').onclick = () => {
+  const url = $('#fbUrlInput').value.trim();
+  const room = $('#roomInput').value.trim() || 'rehab-lesson-5';
+  const shareUrl = `${location.origin}${location.pathname}?db=${encodeURIComponent(url)}&room=${encodeURIComponent(room)}`;
+  navigator.clipboard?.writeText(shareUrl);
+  $('#syncMsg').textContent = 'Link copied! Send it to your student so they join the exact same live room.';
+};
+document.querySelectorAll('.sync-field').forEach(el => registerSyncField(el, el.dataset.key));
+
+function liveNoteBox(box, key, label, placeholder) {
+  const wrap = h('div', 'live-note-wrap');
+  wrap.innerHTML = `<div class="live-note-head"><span>📝 ${label}</span><span>Live Teacher ↔ Student Box</span></div>`;
+  const ta = h('textarea', 'live-note-ta');
+  ta.placeholder = placeholder;
+  registerSyncField(ta, key);
+  wrap.appendChild(ta);
+  box.appendChild(wrap);
+}
+
+const main = $('#tasks');
+function task(n, icon, title, instr) {
+  const s = h('section', 'task'); s.id = 't' + n;
+  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
+  const b = h('div'); s.appendChild(b); main.appendChild(s);
+  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
+  return b;
+}
+
+function mcq(box, items, key) {
+  items.forEach((it, i) => {
+    reg();
+    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
+    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
+    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
+    if(!it.fixed) ops = shuffle(ops);
+    ops.forEach(op => {
+      const b = h('button', 'opt', op.t);
+      b.onclick = () => {
+        if(solved) return;
+        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
+        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
+      };
+      o.appendChild(b);
+    });
+    q.append(o, fb); box.appendChild(q);
+  });
+}
+const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
+
+/* ---------------- 1 WARM-UP DISCUSSION ---------------- */
+(() => {
+  const b = task(1, '☕', 'Warm-Up: The Art of Coffee-Break Small Talk', 'Discuss these 3 prompts aloud. Remember: grab a starter phrase and keep talking without translating!');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">😬</span>
+      <h4>The 10-Second Silence</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You introduce yourself to a doctor from Germany, they say "Nice to meet you!" — and then there is a pause. What usually goes through your mind?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• When a conversation pauses, I usually feel...</span>
+        <span class="starter-phrase">• The easiest topic to restart a chat is...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🌍</span>
+      <h4>Small Talk Across Cultures</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">In Israel, people warm up very quickly and ask personal questions. In Northern Europe (Belgium, Germany, the Netherlands), people start a bit more gently. Have you noticed this when traveling?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• I have noticed that in Europe, people usually...</span>
+        <span class="starter-phrase">• In Israel, it is completely normal to ask about...</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">✨</span>
+      <h4>Your Favorite Safe Topics</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">Besides medicine, what 2 or 3 light topics do you genuinely enjoy chatting about (travel, food, cities, family, weekend plans)?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Outside of work, I love talking about...</span>
+        <span class="starter-phrase">• I have always enjoyed hearing about other people's...</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t1', 'Teacher Live Notes (Warm-Up)', 'Write her favorite small-talk topics and natural phrases from the warm-up...');
+})();
+
+/* ---------------- 2 VOCAB SKILL TREE (SMALL TALK & KEEPING IT ALIVE) ---------------- */
+(() => {
+  const b = task(2, '🗺️', 'Vocab Skill Tree: Small Talk & Keeping Conversations Alive', 'Twelve high-frequency networking chunks. Tap each node to listen, check the Russian hint, say the starter aloud, and unlock it.');
+  const BR = [
+    { name: 'Icebreakers', icon: '🧊', color: '#1f9d8f', ang: -135, words: [
+      { w: 'mind if I join you', ipa: '/maɪnd ɪf aɪ dʒɔɪn juː/', def: 'A warm, effortless way to walk up to a coffee table or lunch table.', ru: 'вы не против, если я присоединюсь', ex: 'Hi! Mind if I join you? The coffee smells great.', st: 'Hi there! Mind if I join you for a few minutes?' },
+      { w: 'how are you finding', ipa: '/haʊ ɑː juː ˈfaɪndɪŋ/', def: 'A natural way to ask for someone\'s impression of the course, city, or speakers.', ru: 'как вам (впечатления от)...', ex: 'How are you finding the workshops so far?', st: 'How are you finding the course / Brussels so far?' },
+      { w: 'have you been to', ipa: '/hæv juː biːn tuː/', def: 'The #1 travel small-talk question using Present Perfect.', ru: 'вы когда-нибудь бывали в', ex: 'Have you been to Belgium before, or is this your first time?', st: 'Have you been to ... before? I have never visited...' }
+    ]},
+    { name: 'Warm Reactions', icon: '😊', color: '#ef6f5e', ang: -45, words: [
+      { w: 'that sounds fascinating', ipa: '/ðæt saʊndz ˈfæsɪneɪtɪŋ/', def: 'Shows genuine curiosity and encourages the other doctor to keep talking.', ru: 'звучит потрясающе / очень интересно', ex: 'That sounds fascinating — how long have you been doing that?', st: 'That sounds fascinating! What do you enjoy most about it?' },
+      { w: 'what a coincidence', ipa: '/wɒt ə kəʊˈɪnsɪdəns/', def: 'Used when you discover a shared city, specialty, or experience.', ru: 'какое совпадение', ex: 'Oh, you studied in Amsterdam? What a coincidence — I visited last year!', st: 'What a coincidence! I have actually...' },
+      { w: 'I can imagine', ipa: '/aɪ kæn ɪˈmædʒɪn/', def: 'A warm, empathetic reaction when someone shares a busy or funny story.', ru: 'могу себе представить', ex: 'A 5 AM train? I can imagine how tired you must be!', st: 'I can imagine! In my clinic, we also...' }
+    ]},
+    { name: 'Keep It Going', icon: '🔄', color: '#c98a10', ang: 45, words: [
+      { w: 'speaking of which', ipa: '/ˈspiːkɪŋ əv wɪtʃ/', def: 'A smooth bridge to connect what they just said to a related topic.', ru: 'кстати об этом / раз уж зашла речь', ex: 'Speaking of which, have you tried any good restaurants near the venue?', st: 'Speaking of which, have you ever...?' },
+      { w: 'by the way', ipa: '/baɪ ðə weɪ/', def: 'A casual, natural way to introduce a new question or ask someone\'s name again.', ru: 'кстати', ex: 'By the way, I am sorry, I didn\'t catch your name earlier.', st: 'By the way, are you staying near the city center?' },
+      { w: 'how does it compare', ipa: '/haʊ dʌz ɪt kəmˈpeə/', def: 'A great professional follow-up to compare clinics, cities, or health systems.', ru: 'как это соотносится / отличается', ex: 'How does rehab in the Netherlands compare to what we just heard?', st: 'How does that compare to how things work in...?' }
+    ]},
+    { name: 'Warm Exits', icon: '👋', color: '#7a4fa3', ang: 135, words: [
+      { w: 'it was lovely chatting', ipa: '/ɪt wɒz ˈlʌvli ˈtʃætɪŋ/', def: 'A polite, warm way to end a coffee-break conversation before the next session.', ru: 'было очень приятно поболтать', ex: 'It was lovely chatting with you — I should grab a seat before the talk starts!', st: 'It was lovely chatting with you! I am going to grab a quick coffee...' },
+      { w: 'catch you later', ipa: '/kætʃ juː ˈleɪtə/', def: 'A friendly, relaxed way to say "see you later today".', ru: 'увидимся позже', ex: 'I will catch you later at the afternoon workshop!', st: 'Let us catch up later at lunch — catch you later!' },
+      { w: 'let us keep in touch', ipa: '/let ʌs kiːp ɪn tʌtʃ/', def: 'The natural way to exchange LinkedIn, email, or WhatsApp.', ru: 'давайте оставаться на связи', ex: 'Let us keep in touch — are you on LinkedIn?', st: 'I have really enjoyed talking to you — let us keep in touch!' }
+    ]}
+  ];
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for(const k in a) e.setAttribute(k, a[k]); if(p) p.appendChild(e); return e; };
+  const wrap = h('div', 'tree-wrap');
+  const svg = el('svg', { viewBox: '0 0 920 620', class: 'tree-svg', role: 'group', 'aria-label': 'Small talk vocabulary skill tree' });
+  wrap.appendChild(svg);
+  const panel = h('div', 'tpanel', '<b>👆 Tap any node on the map to inspect the chunk, listen, and say the starter aloud.</b>');
+  b.append(wrap, panel);
+  reg(12);
+
+  const cx = 460, cy = 310;
+  const unlocked = new Set(); let cur = null;
+  const pos = (rx, ry, deg) => [cx + rx * Math.cos(deg * Math.PI / 180), cy + ry * Math.sin(deg * Math.PI / 180)];
+  const curve = (x1, y1, x2, y2) => {
+    const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1;
+    return `M${x1.toFixed(1)} ${y1.toFixed(1)} Q${(mx - dy / l * 18).toFixed(1)} ${(my + dx / l * 18).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  };
+  const lines = el('g', {}, svg), nodes = el('g', {}, svg);
+  const center = el('g', {}, nodes);
+  const circ = el('circle', { cx, cy, r: 60, class: 'ccirc' }, center);
+  const ct1 = el('text', { x: cx, y: cy - 8, class: 'ctext' }, center); ct1.textContent = 'SMALL TALK';
+  const ct2 = el('text', { x: cx, y: cy + 18, class: 'csub' }, center); ct2.textContent = '0 / 12';
+
+  const refresh = () => {
+    ct2.textContent = unlocked.size + ' / 12';
+    if(unlocked.size === 12) { ct1.textContent = 'READY!'; circ.classList.add('win'); }
+  };
+
+  function show(bi, wi) {
+    const br = BR[bi], w = br.words[wi], k = bi * 3 + wi;
+    if(cur) cur.g.classList.remove('sel');
+    cur = w; w.g.classList.add('sel');
+    panel.style.setProperty('--c', br.color);
+    panel.innerHTML = `
+      <div class="tp-head"><span class="tp-word">${w.w}</span><button class="say" title="Listen">🔊</button><span class="tp-ipa">${w.ipa}</span><span class="tp-tag">${br.icon} ${br.name}</span></div>
+      <p class="tp-def">${w.def}</p>
+      <p class="tp-ru">🇷🇺 ${w.ru}</p>
+      <p class="tp-ex">💬 ${w.ex}</p>
+      <div class="starter-box"><span class="starter-label">Say It Aloud Right Now</span><span class="starter-phrase">• ${w.st}</span></div>`;
+    panel.querySelector('.say').onclick = () => say(w.w);
+    const isDone = unlocked.has(k);
+    const btn = h('button', 'btn', isDone ? 'Unlocked ✔' : '🔓 Unlock this chunk');
+    btn.style.marginTop = '12px'; btn.disabled = isDone;
+    btn.onclick = () => {
+      unlocked.add(k); w.g.classList.remove('locked'); w.g.classList.add('done');
+      w.t.textContent = '✓ ' + w.w; w.path.classList.add('on'); ok('v' + k);
+      if(br.words.every((x, i) => unlocked.has(bi * 3 + i))) { br.hub.classList.add('done'); }
+      refresh(); show(bi, wi);
+    };
+    panel.appendChild(btn);
+  }
+
+  BR.forEach((br, bi) => {
+    const [hx, hy] = pos(175, 115, br.ang);
+    el('path', { d: curve(cx, cy, hx, hy), stroke: br.color, class: 'tline hubline' }, lines);
+    const hub = el('g', { class: 'node hub', style: `--c:${br.color}` }, nodes);
+    el('rect', { x: hx - 94, y: hy - 24, width: 188, height: 48, rx: 24 }, hub);
+    const ht = el('text', { x: hx, y: hy }, hub); ht.textContent = br.icon + ' ' + br.name;
+    br.hub = hub;
+    br.words.forEach((w, wi) => {
+      const [lx, ly] = pos(375, 248, br.ang + [-27, 0, 27][wi]);
+      w.path = el('path', { d: curve(hx, hy, lx, ly), stroke: br.color, class: 'tline' }, lines);
+      const g = el('g', { class: 'node leaf locked', style: `--c:${br.color}`, tabindex: 0, role: 'button' }, nodes);
+      const wd = Math.min(210, Math.max(115, w.w.length * 9.2 + 34));
+      el('rect', { x: lx - wd / 2, y: ly - 19, width: wd, height: 38, rx: 19 }, g);
+      w.t = el('text', { x: lx, y: ly }, g); w.t.textContent = w.w;
+      w.g = g;
+      g.addEventListener('click', () => show(bi, wi));
+    });
+  });
+})();
+
+/* ---------------- 3 PRONUNCIATION ---------------- */
+(() => {
+  const b = task(3, '🗣️', 'Say It Right: Small-Talk & Experience Stress', 'Press 🔊, listen carefully, and click the <b>stressed syllable</b>.');
+  const P = [
+    ['experience', '/ɪkˈspɪəriəns/', ['ex', 'pe', 'ri', 'ence'], 1, 'Stress on PE.'],
+    ['coincidence', '/kəʊˈɪnsɪdəns/', ['co', 'in', 'ci', 'dence'], 1, 'Stress on IN.'],
+    ['international', '/ˌɪntəˈnæʃənəl/', ['in', 'ter', 'na', 'tio', 'nal'], 2, 'Main stress on NA.'],
+    ['atmosphere', '/ˈætməsfɪə/', ['at', 'mos', 'phere'], 0, 'Stress on AT.'],
+    ['networking', '/ˈnetwɜːkɪŋ/', ['net', 'work', 'ing'], 0, 'Stress on NET.'],
+    ['enthusiastic', '/ɪnˌθjuːziˈæstɪk/', ['en', 'thu', 'si', 'as', 'tic'], 3, 'Main stress on AS.']
+  ];
+  P.forEach((p, k) => {
+    reg(); const r = h('div', 'pron');
+    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
+    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
+    const fb = h('span', 'fb'); let wrong = false, solved = false;
+    p[2].forEach((t, i) => {
+      const y = h('button', 'syl', t);
+      y.onclick = () => {
+        if(solved) return;
+        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
+        else { wrong = true; y.classList.add('bad'); }
+      };
+      r.appendChild(y);
+    });
+    r.appendChild(fb); b.appendChild(r);
+  });
+})();
+
+/* ---------------- 4 CONVERSATION KILLER VS. CONVERSATION KEEPER (MATCH) ---------------- */
+(() => {
+  const b = task(4, '🧩', 'Conversation Killers vs. "Answer + Add + Ask"', 'Short 2-word answers accidentally kill small talk. Match each dead-end answer on the left with a warm "Answer + Add + Ask" upgrade on the right.');
+  const pairs = [
+    ['"Yes, I have been here."', 'Yes, I have been to Belgium once before — I loved Ghent! Have you visited any other Belgian cities?'],
+    ['"The lecture was good."', 'I really enjoyed it, especially the gait-analysis videos. How are you finding the course so far?'],
+    ['"I am from Israel."', 'I am based in Israel, near Tel Aviv. What about you — did you travel far to get here?'],
+    ['"No, I haven\'t tried waffles."', 'Not yet, though I have heard the ones near Grand Place are amazing! Have you found a good cafe nearby?'],
+    ['"Okay, goodbye."', 'It was lovely chatting with you! I should grab a seat before the next talk — catch you later!']
+  ];
+  reg(pairs.length);
+  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
+  const mk = (txt, id, side) => {
+    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
+    btn.onclick = () => {
+      if(btn.classList.contains('good')) return;
+      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
+      btn.classList.add('sel');
+      if(sl && sr) {
+        const a = sl, c = sr; sl = sr = null;
+        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
+        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
+      }
+    }; return btn;
+  };
+  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
+  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
+  w.append(L, R); b.appendChild(w);
+})();
+
+/* ---------------- 5 GRAMMAR: PRESENT PERFECT FOR TRAVEL & EXPERIENCE ---------------- */
+(() => {
+  const b = task(5, '🔧', 'Grammar Focus: Present Perfect for Travel & Experience', 'Present Perfect is the #1 tense for conference small talk! Use it to ask about life experiences (<b>no exact date</b>), then switch to <b>Past Simple</b> when you give a specific time.');
+  const tb = h('table');
+  tb.innerHTML = `
+    <tr><th>Use</th><th>Formula</th><th>Coffee-Break Examples</th></tr>
+    <tr>
+      <td class="en">Asking about experience</td>
+      <td><b>Have you (ever) + V3...?</b></td>
+      <td><b>Have you been</b> to Belgium before?<br><b>Have you ever attended</b> this conference?<br><b>Have you tried</b> Belgian chocolate yet?</td>
+    </tr>
+    <tr>
+      <td class="en">Sharing experience (no date)</td>
+      <td><b>I have (I've) / haven't + V3</b></td>
+      <td>I <b>have visited</b> Amsterdam twice.<br>I <b>haven't had</b> time to explore the city yet.</td>
+    </tr>
+    <tr>
+      <td class="en">Duration up to now</td>
+      <td><b>have / has + V3 + for / since</b></td>
+      <td>I <b>have worked</b> in rehabilitation <b>for</b> 8 years.<br>I <b>have been</b> in Brussels <b>since</b> Monday.</td>
+    </tr>
+    <tr>
+      <td class="en">Switch to Past Simple!</td>
+      <td>Specific time (yesterday, last year, in 2024) → <b>V2</b></td>
+      <td>✅ Have you been to Paris? — Yes, I <b>went</b> there <b>last summer</b>!</td>
+    </tr>
+  `;
+  b.appendChild(tb);
+
+  const nb = h('div', 'note teal');
+  nb.innerHTML = `<b>The #1 Russian/Hebrew Interference Trap:</b><br>
+  ❌ I <b>am working</b> in rehab <b>for</b> 8 years. → ✅ I <b>have worked</b> in rehab <b>for</b> 8 years.<br>
+  ❌ I <b>have been</b> to Germany <b>last year</b>. → ✅ I <b>went</b> to Germany <b>last year</b>.<br>
+  💡 Shortcut: <b>"Have you been to...?"</b> (general life) → <b>"I went there in..."</b> (specific detail)!`;
+  b.appendChild(nb);
+})();
+
+/* ---------------- 6 GAP FILL: PRESENT PERFECT VS. PAST SIMPLE ---------------- */
+(() => {
+  const b = task(6, '📝', 'Precision Check: Travel & Experience', 'Choose the right form, then read all 5 sentences aloud smoothly.');
+  const G = [
+    ['___ to Belgium before, or is this your first visit?', ['Have you been', 'Did you been', 'Are you been'], 'Have you been'],
+    ['I ___ in physical rehabilitation for over seven years.', ['have worked', 'am working', 'work'], 'have worked'],
+    ['Yes, I have visited Paris — I ___ there for a congress in 2024.', ['went', 'have gone', 'have been'], 'went'],
+    ['I ___ tried Belgian waffles yet, but I plan to tonight!', ['haven\'t', 'didn\'t', 'am not'], 'haven\'t'],
+    ['How long ___ you been in Brussels?', ['have', 'are', 'did'], 'have']
+  ];
+  G.forEach((g, i) => {
+    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
+    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(g[1]).map(w => `<option>${w}</option>`).join('');
+    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[2]) { s.className = 'good'; ok('gf'+i); } else s.className = 'bad'; };
+    d.append(parts[0], s, parts[1]); b.appendChild(d);
+  });
+
+  const sp = h('div', 'starter-box');
+  sp.innerHTML = `
+    <span class="starter-label">Say 3 True Sentences About Yourself Aloud</span>
+    <span class="starter-phrase">• I have worked in rehabilitation for...</span>
+    <span class="starter-phrase">• I have visited ..., and I went there in...</span>
+    <span class="starter-phrase">• I have never been to ..., so I would love to...</span>
+  `;
+  b.appendChild(sp);
+})();
+
+/* ---------------- 7 READING: COFFEE BREAK IN BRUSSELS ---------------- */
+(() => {
+  const b = task(7, '📖', 'Dialogue Study: Coffee Break With Doctors From France & the Netherlands', 'Read aloud with your teacher. Hover over the dotted teal phrases for Russian support. Notice how every turn uses Answer + Add + Ask!');
+  const rc = h('div', 'rich-card');
+  rc.style.borderTop = '5px solid var(--teal)';
+  rc.innerHTML = `
+    <p><b>Doctor (You):</b> Hi! <span class="ru-hover" data-ru="Вы не против, если я присоединюсь?">Mind if I join you?</span> <span class="ru-hover" data-ru="Как вам">How are you finding</span> the morning sessions so far?</p>
+    <p style="margin-top:8px;"><b>Dr. Claire (France):</b> Please join us! I have really enjoyed them — especially the neurorehab case studies. <span class="ru-hover" data-ru="Вы бывали в">Have you been to</span> this course before?</p>
+    <p style="margin-top:8px;"><b>Doctor (You):</b> No, it is my first time here, and my first time in Belgium too! I arrived yesterday from Israel. <span class="ru-hover" data-ru="Кстати">By the way</span>, how long have you worked in neurorehab?</p>
+    <p style="margin-top:8px;"><b>Dr. Pieter (Netherlands):</b> Claire has been in Paris for six years, and I have worked in Utrecht since 2019. <span class="ru-hover" data-ru="Кстати об этом">Speaking of which</span>, have you ever visited the Netherlands?</p>
+    <p style="margin-top:8px;"><b>Doctor (You):</b> Yes, I have! I went to Amsterdam three years ago and loved the canals. <span class="ru-hover" data-ru="Как это соотносится">How does rehab in Utrecht compare</span> to what we heard today?</p>
+  `;
+  b.appendChild(rc);
+
+  tf(b, [
+    ['The doctor from Israel uses Present Perfect ("Have you been...") and then switches to Past Simple ("I went to Amsterdam three years ago").', true, 'Textbook-perfect natural English!'],
+    ['The conversation dies after 2 sentences because nobody asks follow-up questions.', false, 'Every speaker adds 1 detail and passes the ball back with a question.'],
+    ['Dr. Pieter uses "since 2019" with Present Perfect to show duration up to now.', true]
+  ], 'r7_');
+})();
+
+/* ---------------- 8 ERROR SPY ---------------- */
+(() => {
+  const b = task(8, '🔍', 'Error Spy: Fix the Small-Talk & Present Perfect Slips', 'Each sentence hides ONE classic mistake. Click the wrong bracketed phrase, then type the fix.');
+  const E = [
+    ['[Did] you ever [been] to [Belgium] before?', 0, ['have']],
+    ['I [have been] to [Berlin] [last] summer for a workshop.', 0, ['went']],
+    ['I [am working] in physical [rehabilitation] [for] six years.', 0, ['have worked']],
+    ['Have you ever [try] [Belgian] [waffles]?', 0, ['tried']],
+    ['That [sound] fascinating! How [does] your clinic [organize] it?', 0, ['sounds']]
+  ];
+  E.forEach((e, k) => {
+    reg(); const d = h('div', 'spyrow'); let idx = 0;
+    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
+    d.innerHTML = `<div>${html}</div>`;
+    const fix = h('div', 'fix-box'); d.appendChild(fix);
+    d.querySelectorAll('.spy').forEach(sp => {
+      sp.onclick = () => {
+        if(sp.classList.contains('found')) return;
+        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
+        sp.classList.add('wrong');
+        fix.innerHTML = '';
+        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
+        const c = h('button', 'btn', 'Fix');
+        c.onclick = () => {
+          if(e[2].map(norm).includes(norm(inp.value))) {
+            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
+            fix.innerHTML = '<span class="fb">✔ Great catch!</span>'; ok('e8_'+k);
+          } else { inp.className = 'bad'; }
+        };
+        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
+        fix.append(inp, c); inp.focus();
+      };
+    });
+    b.appendChild(d);
+  });
+})();
+
+/* ---------------- 9 INTERACTIVE "ANSWER + ADD + ASK" BUILDER ---------------- */
+(() => {
+  const b = task(9, '🔁', 'Answer + Add + Ask Builder', 'A German doctor asks: <i>"Have you been to Belgium before?"</i> Click one chip from each row to build a natural 3-part reply, then say it aloud smoothly!');
+  reg(1);
+  const GROUPS = [
+    { label: '1. ANSWER', opts: ['No, this is actually my first time!', 'Yes, I have been here once before!', 'Not to Brussels, no —'] },
+    { label: '2. ADD (1 quick detail)', opts: ['I arrived last night and already love the architecture.', 'I have always wanted to visit Ghent and Bruges.', 'I have been so busy with lectures that I haven\'t explored yet!'] },
+    { label: '3. ASK (pass the ball back!)', opts: ['Have you been to Belgium many times?', 'What about you — did you take the train from Germany?', 'Have you found any nice cafes near the venue?'] }
+  ];
+  const chosen = ['No, this is actually my first time!', 'I arrived last night and already love the architecture.', 'Have you been to Belgium many times?'];
+  const preview = h('div', 'preview-box');
+
+  function updatePreview() {
+    preview.innerHTML = `🗣️ "<b>${chosen[0]}</b> ${chosen[1]} <b>${chosen[2]}</b>"`;
+  }
+
+  GROUPS.forEach((gr, gi) => {
+    const lbl = h('div', null, `<b>${gr.label}:</b>`);
+    lbl.style.fontSize = '0.9rem'; lbl.style.color = 'var(--plum)';
+    const row = h('div', 'chip-row');
+    gr.opts.forEach(opt => {
+      const ch = h('button', 'chip' + (chosen[gi] === opt ? ' on' : ''), opt);
+      ch.onclick = () => {
+        row.querySelectorAll('.chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        chosen[gi] = opt;
+        updatePreview();
+        ok('aaa9');
+      };
+      row.appendChild(ch);
+    });
+    b.append(lbl, row);
+  });
+
+  updatePreview();
+  b.appendChild(preview);
+  liveNoteBox(b, 'note_t9', 'Your Own "Answer + Add + Ask" Ideas', 'Teacher can jot down custom follow-up questions she loves using...');
+})();
+
+/* ---------------- 10 DISCUSSION ARENA: COFFEE-BREAK MOMENTS ---------------- */
+(() => {
+  const b = task(10, '💬', 'Discussion Arena: Real Networking Moments', 'Discuss each scenario aloud for 1–2 minutes. Focus on warm tone and keeping the conversation moving!');
+  const g = h('div', 'card-grid');
+  g.innerHTML = `
+    <div class="rich-card" style="border-top: 4px solid var(--teal)">
+      <span class="card-emoji">👥</span>
+      <h4>Joining a Group of 3 Doctors</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You see three doctors from France and Belgium chatting by the coffee machine. How do you walk up and join naturally without feeling awkward?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Hi! Mind if I join you?</span>
+        <span class="starter-phrase">• How are you all finding the course so far?</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--coral)">
+      <span class="card-emoji">🤫</span>
+      <h4>The Shy Colleague</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You sit next to a doctor who also looks a bit nervous about speaking English. What easy, friendly questions can you ask to make them feel comfortable?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Have you traveled far to get here?</span>
+        <span class="starter-phrase">• What part of the program are you most excited about?</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--gold)">
+      <span class="card-emoji">🌉</span>
+      <h4>Switching From Medicine to Casual Talk</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">You have been talking about stroke rehab for 10 minutes and want to relax over coffee. How do you smoothly bridge to travel or food?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• Speaking of taking a break, have you tried...?</span>
+        <span class="starter-phrase">• By the way, do you have any plans for this evening?</span>
+      </div>
+    </div>
+    <div class="rich-card" style="border-top: 4px solid var(--plum)">
+      <span class="card-emoji">🚪</span>
+      <h4>Exiting Politely Before the Next Talk</h4>
+      <p style="margin:6px 0 0; color:var(--mute)">The bell rings for the afternoon workshop, or you just need 5 minutes to recharge alone. How do you leave a chat warmly?</p>
+      <div class="starter-box">
+        <span class="starter-label">Starting Phrases</span>
+        <span class="starter-phrase">• It was lovely chatting with you! I should...</span>
+        <span class="starter-phrase">• Let us keep in touch — catch you later!</span>
+      </div>
+    </div>
+  `;
+  b.appendChild(g);
+  liveNoteBox(b, 'note_t10', 'Teacher Live Notes (Discussion Arena)', 'Jot down great natural phrases she used + 1–2 Present Perfect reminders...');
+})();
+
+/* ---------------- 11 SENTENCE BUILDER ---------------- */
+(() => {
+  const b = task(11, '🏗️', 'Smooth Small-Talk Sentence Builder', 'Arrange the chunks to form a warm, flowing coffee-break turn.');
+  const seq = [
+    'I have never been',
+    'to Belgium before,',
+    'but I have already',
+    'fallen in love with',
+    'the architecture —',
+    'have you explored yet?'
+  ];
+  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
+  const list = h('ol', 'order');
+  const draw = () => {
+    list.innerHTML = '';
+    cur.forEach((t, i) => {
+      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
+      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
+      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
+      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
+      li.append(u, d); list.appendChild(li);
+    });
+  };
+  draw();
+  const btn = h('button', 'btn', 'Check order'), fb = h('span', 'fb');
+  btn.onclick = () => {
+    let all = true;
+    [...list.children].forEach((li, i) => {
+      const g = cur[i] === seq[i];
+      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
+      if(!g) all = false;
+    });
+    fb.textContent = all ? ' ✔ Effortless flow! Say it aloud once!' : ' Green = right spot.';
+    if(all) ok('ord11');
+  };
+  b.append(list, btn, fb);
+})();
+
+/* ---------------- 12 LIVE ROLE-PLAY CHAT: COFFEE BREAK WITH A GERMAN DOCTOR ---------------- */
+(() => {
+  const b = task(12, '📱', 'Role-Play: Coffee Break With a Colleague From Germany', 'Act out this exchange with your teacher, then continue live for 4 more turns using Answer + Add + Ask!');
+  b.innerHTML += `
+    <div class="chat-container">
+      <div class="chat-msg received">
+        <div class="chat-name">Dr. Stefan (Germany — Teacher)</div>
+        <div>That morning lecture was intense! Have you ever used that robotic gait device in your clinic?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Doctor from Israel)</div>
+        <div>We haven't tried that exact model yet, though we have used similar systems for stroke patients. How about in Germany — do you have it in your hospital?</div>
+      </div>
+      <div class="chat-msg received">
+        <div class="chat-name">Dr. Stefan (Germany — Teacher)</div>
+        <div>Yes, we have had it for two years in Munich. By the way, have you ever been to Munich?</div>
+      </div>
+      <div class="chat-msg sent">
+        <div class="chat-name">You (Doctor from Israel)</div>
+        <div>[Answer + Add 1 travel detail + Ask Stefan about Israel or Belgium!]</div>
+      </div>
+    </div>
+    <div class="starter-box" style="margin-top:14px;">
+      <span class="starter-label">Continue Live for 4 More Turns</span>
+      <span class="starter-phrase">• Speaking of travel, have you ever visited...?</span>
+      <span class="starter-phrase">• That sounds fascinating! How does it compare to...?</span>
+      <span class="starter-phrase">• It was lovely chatting — let us keep in touch!</span>
+    </div>
+  `;
+  liveNoteBox(b, 'note_t12', 'Live Coffee-Break Scratchpad', 'Type new phrases or follow-up questions live during the role-play...');
+})();
+
+/* ---------------- 13 FAST-PACED 4-COLLEAGUE COFFEE-BREAK ROLE-PLAY ---------------- */
+(() => {
+  const b = task(13, '🏃‍♀️', 'Fast-Paced Role-Play: 4 European Colleagues', 'Your teacher plays 4 different doctors during the coffee break. Use <b>Answer + Add + Ask</b> on every single turn (30–45 seconds each), then tick them off!');
+  const COLLEAGUES = [
+    { icon: '🇫🇷', name: '1. Dr. Sophie (France)', line: '"Bonjour! Have you been to any other European rehab courses before this one?"', starter: 'Answer -> Add 1 detail -> Ask Sophie about her experience.' },
+    { icon: '🇩🇪', name: '2. Dr. Lukas (Germany)', line: '"Hi! How are you finding the weather and food in Belgium so far?"', starter: 'Answer -> Add 1 detail -> Ask Lukas what he has tried.' },
+    { icon: '🇳🇱', name: '3. Dr. Emma (Netherlands)', line: '"Hello! I have never been to Israel — what is the best time of year to visit?"', starter: 'Answer -> Add 1 recommendation -> Ask Emma about the Netherlands.' },
+    { icon: '🇧🇪', name: '4. Dr. Marc (Belgium)', line: '"Welcome to Brussels! Have you had a chance to walk around the old town yet?"', starter: 'Answer -> Add 1 plan -> Ask Marc for a local tip.' }
+  ];
+
+  reg(COLLEAGUES.length);
+  const g = h('div', 'card-grid');
+  COLLEAGUES.forEach((p, idx) => {
+    const c = h('div', 'rich-card');
+    c.style.borderTop = '4px solid var(--coral)';
+    c.innerHTML = `
+      <span class="card-emoji">${p.icon}</span>
+      <h4>${p.name}</h4>
+      <p style="margin:6px 0 0; color:var(--ink); font-weight:600;">${p.line}</p>
+      <div class="starter-box"><span class="starter-label">Your Flow</span><span class="starter-phrase">• ${p.starter}</span></div>
+    `;
+    const btn = h('button', 'btn alt', 'Chatted ✔');
+    btn.style.marginTop = '10px';
+    btn.onclick = () => { btn.classList.add('good'); btn.textContent = 'Chatted ✔'; ok('col_' + idx); };
+    c.appendChild(btn);
+    g.appendChild(c);
+  });
+  b.appendChild(g);
+})();
+
+/* ---------------- 14 QUICK-FIRE PRESENT PERFECT VS. PAST SIMPLE (MCQ) ---------------- */
+(() => {
+  const b = task(14, '✨', 'Present Perfect vs. Past Simple Check (MCQ)', 'Choose the grammatically natural sentence for each coffee-break moment.');
+  mcq(b, [
+    { q: 'You want to ask a Dutch doctor if they have ever visited Israel:', o: ['Have you ever been to Israel?', 'Did you ever been to Israel?', 'Were you ever been to Israel?'], w: 'Life experience (no exact date) = Have you ever been...?' },
+    { q: 'You want to mention a congress you attended two years ago:', o: ['I attended a great congress in Vienna two years ago.', 'I have attended a great congress in Vienna two years ago.', 'I am attending a congress two years ago.'], w: 'Specific past time ("two years ago") = Past Simple (attended).' },
+    { q: 'You want to say how long you have worked at your current clinic:', o: ['I have worked at my clinic for five years.', 'I work at my clinic since five years.', 'I am working at my clinic for five years.'], w: 'Duration from past up to now = Present Perfect + for.' }
+  ], 'pp14_');
+})();
+
+/* ---------------- 15 COFFEE-BREAK FLUENCY ROULETTE ---------------- */
+(() => {
+  const b = task(15, '🎤', 'Small-Talk Roulette: 60-Second Zero-Translation Challenge', 'Spin for a spontaneous coffee-break prompt. Start speaking within 3 seconds and finish with a question back!');
+  const CH = [
+    { q: 'Walk up to two doctors from France and the Netherlands during the morning coffee break and start a conversation.', s: 'Starter: Hi! Mind if I join you? How are you finding...?' },
+    { q: 'Tell a colleague about two European cities you have visited and one city you have always wanted to see.', s: 'Starter: I have been to ... and ..., and I have always wanted to visit...' },
+    { q: 'A colleague says "I have worked in sports rehab for 12 years." React warmly, share your background, and ask a follow-up.', s: 'Starter: That sounds fascinating! I have worked in ... for ... How does...?' },
+    { q: 'You realize you forgot the name of a doctor you met 20 minutes ago. Ask again warmly without feeling embarrassed!', s: 'Starter: By the way, I am so sorry — I didn\'t catch your name earlier...' },
+    { q: 'The bell rings for the next session. Wrap up a great 5-minute chat warmly and suggest connecting later.', s: 'Starter: It was lovely chatting with you! Let us keep in touch...' },
+    { q: 'Ask a Belgian colleague what they recommend doing in Brussels on a free evening, and share what you have seen so far.', s: 'Starter: I haven\'t had much time to explore yet — what do you recommend...?' }
+  ];
+
+  const sb = h('div', 'spinbox');
+  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN for a Coffee-Break Small-Talk Scenario</div><div class="spin-starter" id="spStart" style="display:none;"></div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 8px;"></div>';
+  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
+  let iv = null;
+  spin.onclick = () => {
+    const c = shuffle(CH)[0];
+    $('#spOrg').textContent = c.q;
+    $('#spStart').textContent = c.s;
+    $('#spStart').style.display = 'inline-block';
+    $('#spT').textContent = ''; clearInterval(iv);
+  };
+  tm.onclick = () => {
+    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
+    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! Effortless small talk! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
+  };
+  sb.append(spin, tm); b.appendChild(sb);
+})();
+
+/* ---------------- 16 FINAL MESSAGE & LIVE TEACHER FEEDBACK ---------------- */
+(() => {
+  const b = task(16, '✍️', 'Final Polish: LinkedIn / WhatsApp Follow-Up & Live Feedback', 'Write a short, warm message to a colleague you met during a coffee break in Belgium (mention what you enjoyed chatting about + 1 Present Perfect sentence + suggest keeping in touch). Activate at least <b>4</b> target chunks below!');
+
+  const W = ['lovely chatting', 'have enjoyed', 'fascinating', 'keep in touch', 'by the way', 'have been', 'compare', 'coffee'];
+  const ta = h('textarea');
+  ta.placeholder = 'Hi Claire! It was lovely chatting with you during the coffee break today. I have really enjoyed hearing about your clinic in Paris...';
+  registerSyncField(ta, 'final_smalltalk_msg');
+
+  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
+  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
+
+  const upd2 = () => {
+    const t = ta.value.toLowerCase(); let n = 0;
+    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
+    const wc = (ta.value.trim().match(/\S+/g) || []).length;
+    cnt.textContent = `${wc} words · ${n} target chunks used`;
+    if(n >= 4 && wc >= 25) ok('write16');
+  };
+  ta.addEventListener('input', upd2);
+  b.append(ta, wd, cnt);
+  upd2();
+
+  liveNoteBox(b, 'teacher_final_feedback', 'Teacher\'s Final Feedback & Phase 1 Wrap-Up', 'Celebrate finishing Phase 1 (Lessons 1–5)! Write 3 big wins + what we will unlock in Phase 2 (Lesson 6: Explaining Physical Rehabilitation)...');
+})();
+
+/* Auto-connect if URL has ?db=...&room=... or saved in localStorage */
+(() => {
+  const params = new URLSearchParams(location.search);
+  const urlDb = params.get('db') || localStorage.getItem('rehab_fb_url');
+  const urlRoom = params.get('room') || localStorage.getItem('rehab_fb_room_l5');
+  if(urlDb && urlRoom) {
+    connectFirebase(urlDb, urlRoom);
+  }
+})();
+</script>
+</body>
+</html>
+'''
+
+output_path = "Lesson_5_B1_2_Effortless_Small_Talk.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
