@@ -3,646 +3,484 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Final Review · Lessons 21–30</title>
+<title>A2 Final Progress Test · Lessons 21–30</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
-    --bg: #fbf6ee;
-    --ink: #2b2a33;
-    --mute: #6d6a75;
-    --card: #fff;
-    --coral: #ef6f5e;
-    --teal: #1f9d8f;
-    --tealsoft: #e3f4f1;
-    --gold: #f2b33d;
-    --goldsoft: #fdf2d6;
-    --plum: #7a4fa3;
-    --plumsoft: #f0e6f7;
-    --line: #eadfce;
-    --ok: #2e9d5b;
-    --oksoft: #dcf3e5;
-    --bad: #d64545;
-    --badsoft: #fbe0e0;
+  --bg: #fbf6ee;
+  --ink: #2b2a33;
+  --mute: #6d6a75;
+  --card: #ffffff;
+  --coral: #ef6f5e;
+  --teal: #1f9d8f;
+  --tealsoft: #e3f4f1;
+  --gold: #f2b33d;
+  --goldsoft: #fdf2d6;
+  --plum: #7a4fa3;
+  --line: #eadfce;
+  --ok: #2e9d5b;
+  --oksoft: #dcf3e5;
+  --bad: #d64545;
+  --badsoft: #fbe0e0;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.55; font-size: 16px; scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Nunito', system-ui, sans-serif; line-height: 1.6; font-size: 16px; }
 h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; margin: 0; }
 
-.bar { position: sticky; top: 0; z-index: 20; background: rgba(251,246,238,.95); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; gap: 12px; align-items: center; }
-.bar b { font-family: 'Fraunces', serif; color: var(--coral); }
-#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; }
-#nav::-webkit-scrollbar { height: 4px; }
-#nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
-#nav a { flex: none; text-decoration: none; background: #fff; border: 1px solid var(--line); color: var(--ink); width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: .85rem; transition: background 0.2s; }
-#nav a:hover { background: var(--gold); }
-.score { flex: none; background: var(--ink); color: #fff; border-radius: 20px; padding: 4px 14px; font-weight: 800; }
+/* TOP EXAM BAR */
+.bar { position: sticky; top: 0; z-index: 50; background: rgba(251,246,238,.96); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.bar-brand { font-family: 'Fraunces', serif; font-weight: 800; color: var(--coral); font-size: 1.15rem; }
+.bar-meta { display: flex; align-items: center; gap: 12px; }
+.pill { background: var(--card); border: 2px solid var(--line); border-radius: 20px; padding: 4px 14px; font-weight: 800; font-size: 0.9rem; }
+.pill.timer { border-color: var(--coral); color: var(--coral); }
+.pill.timer.urgent { background: var(--bad); color: #fff; border-color: var(--bad); }
 
-.hero { max-width: 960px; margin: 28px auto 8px; padding: 0 16px; text-align: center; }
-.hero .tag { display: inline-block; background: var(--coral); color: #fff; font-weight: 800; border-radius: 20px; padding: 4px 16px; letter-spacing: .05em; font-size: 0.85rem; margin-bottom: 12px; }
-.hero h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: 1.05; margin: 10px 0; color: var(--ink); }
-.hero p { color: var(--mute); margin: 0 auto 14px; font-size: 1.1rem; max-width: 740px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 28px 18px 80px; }
 
-main { max-width: 960px; margin: 0 auto; padding: 0 16px 60px; }
-.task { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 22px; box-shadow: 0 4px 0 var(--line); scroll-margin-top: 60px; }
-.thead { display: flex; gap: 12px; align-items: center; }
-.num { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--teal); color: #fff; display: grid; place-items: center; font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; }
-.task:nth-of-type(3n+2) .num { background: var(--coral); }
-.task:nth-of-type(3n) .num { background: var(--plum); }
-.thead h2 { font-size: 1.5rem; }
-.instr { color: var(--mute); margin: 8px 0 14px; font-size: 1.05rem; }
+/* SCREENS */
+.screen { display: none; }
+.screen.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
-.rich-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
-.card-emoji { font-size: 2.2rem; margin-bottom: 10px; display: block; }
+/* WELCOME CARD */
+.welcome-card { background: var(--card); border: 1px solid var(--line); border-radius: 26px; padding: 40px 32px; text-align: center; box-shadow: 0 6px 0 var(--line); margin-top: 20px; }
+.tag { display: inline-block; background: var(--teal); color: #fff; font-weight: 800; border-radius: 20px; padding: 4px 16px; font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 14px; }
+.welcome-card h1 { font-size: clamp(2.1rem, 5vw, 3.2rem); margin-bottom: 10px; }
+.welcome-card p { color: var(--mute); max-width: 600px; margin: 0 auto 24px; font-size: 1.05rem; }
+.rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 24px 0 30px; text-align: left; }
+.rule-box { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.rule-box b { display: block; color: var(--teal); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.name-input { width: 100%; max-width: 380px; padding: 13px 18px; border: 2px solid var(--line); border-radius: 14px; font-size: 1.05rem; font-family: inherit; font-weight: 700; outline: none; margin-bottom: 16px; }
+.name-input:focus { border-color: var(--teal); }
 
-.mindmap { display: flex; flex-direction: column; gap: 16px; align-items: center; margin-bottom: 20px; padding: 20px; background: var(--goldsoft); border-radius: 20px; border: 2px dashed var(--gold); }
-.mm-core { background: var(--ink); color: #fff; font-family: 'Fraunces', serif; font-size: 1.7rem; padding: 12px 24px; border-radius: 30px; font-weight: 800; text-align: center; }
-.mm-branches { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
-.mm-branch { background: #fff; border: 2px solid var(--line); border-radius: 16px; padding: 16px; }
-.mm-branch h4 { color: var(--teal); margin-bottom: 8px; font-family: 'Nunito', sans-serif; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 1px; }
-.mm-branch ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.mm-branch li { background: var(--bg); padding: 6px 12px; border-radius: 8px; font-weight: 700; font-size: 0.92rem; border: 1px solid var(--line); }
-
-.q { border-top: 1px dashed var(--line); padding: 12px 0; }
-.qt { font-weight: 700; margin-bottom: 8px; font-size: 1.05rem; }
-.opts { display: flex; flex-wrap: wrap; gap: 8px; }
-button { font-family: inherit; }
-.opt, .btn { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 14px; cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--ink); transition: border 0.2s; }
-.opt:hover, .btn:hover { border-color: var(--teal); }
-.btn { background: var(--teal); color: #fff; border-color: var(--teal); }
+/* BUTTONS */
+.btn { background: var(--teal); color: #fff; border: 2px solid var(--teal); border-radius: 14px; padding: 12px 26px; font-family: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; transition: all 0.2s; }
+.btn:hover { background: #178276; border-color: #178276; transform: translateY(-2px); }
+.btn.coral { background: var(--coral); border-color: var(--coral); }
+.btn.coral:hover { background: #d95645; border-color: #d95645; }
 .btn.alt { background: #fff; color: var(--ink); border-color: var(--line); }
-.good { background: var(--oksoft) !important; border-color: var(--ok) !important; color: #1E6038 !important; }
-.bad { background: var(--badsoft) !important; border-color: var(--bad) !important; color: #7F1D1D !important; }
-.fb { color: var(--ok); font-size: .9rem; margin-left: 8px; font-weight: 700; }
+.btn.alt:hover { border-color: var(--ink); }
 
-.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
-.vcard { position: relative; height: 185px; cursor: pointer; }
-.vocab-front, .vocab-def { position: absolute; inset: 0; border-radius: 16px; padding: 14px; transition: opacity .25s; display: flex; flex-direction: column; justify-content: center; border: 2px solid var(--line); }
-.vocab-front { background: #fff; opacity: 1; align-items: center; text-align: center; gap: 4px; }
-.vocab-def { background: var(--tealsoft); opacity: 0; font-size: .88rem; overflow: auto; align-items: center; text-align: center; gap: 4px; border-color: var(--teal); font-weight: 600; }
-.vcard:hover .vocab-front, .vcard.flip .vocab-front { opacity: 0; }
-.vcard:hover .vocab-def, .vcard.flip .vocab-def { opacity: 1; }
-.en { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.35rem; color: var(--coral); }
-.say { background: none; border: none; cursor: pointer; font-size: 1.2rem; }
+/* TEST SECTIONS */
+.part { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px; margin-bottom: 24px; box-shadow: 0 4px 0 var(--line); }
+.part-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 2px solid var(--bg); padding-bottom: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.part-head h2 { font-size: 1.55rem; color: var(--ink); }
+.pts-badge { background: var(--goldsoft); color: var(--ink); border: 1px solid var(--gold); border-radius: 20px; padding: 3px 12px; font-weight: 800; font-size: 0.85rem; }
+.part-instr { color: var(--mute); margin: 0 0 18px; font-size: 0.98rem; }
 
-.pron { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; border-top: 1px dashed var(--line); padding: 12px 0; }
-.pron .w { font-family: 'Fraunces', serif; font-weight: 800; font-size: 1.2rem; min-width: 140px; }
-.pron .ipa { color: var(--mute); min-width: 140px; font-family: monospace; }
-.syl { background: #fff; border: 2px solid var(--line); border-radius: 10px; padding: 4px 12px; cursor: pointer; font-weight: 700; }
+/* QUESTIONS */
+.q-item { padding: 14px 0; border-top: 1px dashed var(--line); }
+.q-item:first-of-type { border-top: none; padding-top: 0; }
+.q-text { font-weight: 700; margin-bottom: 10px; font-size: 1.05rem; }
+.q-num { color: var(--coral); font-weight: 800; margin-right: 6px; }
+.q-tag { font-size: 0.78rem; background: var(--bg); border: 1px solid var(--line); color: var(--mute); padding: 1px 8px; border-radius: 10px; margin-left: 6px; font-weight: 700; }
 
-.note { background: var(--goldsoft); border-radius: 12px; padding: 14px 18px; margin: 10px 0; font-size: .95rem; }
-.gap { padding: 10px 0; border-top: 1px dashed var(--line); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 1.05rem; }
-select, input[type=text], textarea { font-family: inherit; font-size: 1rem; border: 2px solid var(--line); border-radius: 10px; padding: 6px 10px; background: #fff; outline: none; }
-select:focus, input[type=text]:focus, textarea:focus { border-color: var(--teal); }
+.mc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.mc-opt { display: flex; align-items: center; gap: 8px; background: var(--bg); border: 2px solid var(--line); border-radius: 12px; padding: 10px 14px; cursor: pointer; font-weight: 700; transition: all 0.15s; }
+.mc-opt:hover { border-color: var(--teal); background: #fff; }
+.mc-opt input { accent-color: var(--teal); width: 17px; height: 17px; cursor: pointer; }
+.mc-opt.selected { border-color: var(--teal); background: var(--tealsoft); }
 
-.match { display: grid; grid-template-columns: 1fr 1.35fr; gap: 14px; }
-.mcol { display: flex; flex-direction: column; gap: 8px; }
-.mitem { background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 8px 12px; text-align: left; cursor: pointer; font-weight: 600; font-size: 0.95rem; }
-.mitem.sel { border-color: var(--gold); background: var(--goldsoft); }
+.gap-select, .gap-input { font-family: inherit; font-size: 1rem; font-weight: 700; padding: 6px 12px; border: 2px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); outline: none; margin: 0 4px; }
+.gap-select:focus, .gap-input:focus { border-color: var(--teal); }
+.gap-input { width: 170px; }
 
-.spyrow { padding: 14px 0; border-top: 1px dashed var(--line); font-size: 1.05rem; }
-.spy { background: var(--goldsoft); border-radius: 6px; padding: 1px 6px; cursor: pointer; font-weight: 700; border: 1px solid var(--gold); }
-.spy.wrong { background: var(--badsoft); border-color: var(--bad); }
-.spy.found { background: var(--oksoft); border-color: var(--ok); color: #1E6038; }
-.fix-box { margin-top: 8px; display: flex; gap: 8px; align-items: center; }
+.reading-box { background: var(--tealsoft); border-left: 5px solid var(--teal); border-radius: 14px; padding: 18px 22px; margin-bottom: 18px; font-size: 1.02rem; line-height: 1.7; }
+.reading-box p { margin: 0 0 12px; }
+.reading-box p:last-child { margin-bottom: 0; }
 
-.order { padding-left: 0; list-style: none; margin: 10px 0; }
-.oitem { display: flex; gap: 8px; align-items: center; padding: 6px 10px; margin: 4px 0; border: 2px solid var(--line); border-radius: 10px; background: #fff; font-weight: 600; font-size: 1.05rem; }
-.oitem span { flex: 1; }
-.mini { background: #fff; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; padding: 2px 8px; font-size: 1.1rem; font-weight: 800; }
+.err-word { background: var(--badsoft); color: var(--bad); padding: 1px 7px; border-radius: 6px; font-weight: 800; text-decoration: line-through; }
 
-.chat-container { background: #fff; border-radius: 16px; padding: 20px; border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
-.chat-msg { max-width: 85%; padding: 10px 16px; border-radius: 16px; font-size: 1rem; font-weight: 600; position: relative; }
-.chat-msg.received { background: var(--bg); color: var(--ink); align-self: flex-start; border-bottom-left-radius: 4px; border: 1px solid var(--line); }
-.chat-msg.sent { background: var(--teal); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
-.chat-name { font-size: 0.75rem; font-weight: 800; margin-bottom: 2px; color: var(--mute); }
-.chat-msg.sent .chat-name { text-align: right; color: var(--tealsoft); }
+.submit-bar { text-align: center; margin-top: 30px; padding: 24px; background: var(--goldsoft); border: 2px dashed var(--gold); border-radius: 20px; }
 
-table { border-collapse: collapse; width: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 12px; }
-th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; }
-th { background: var(--tealsoft); color: var(--teal); font-weight: 800; }
-td { background: #fff; font-weight: 600; }
-td.en { font-family: 'Fraunces', serif; font-size: 1.05rem; color: var(--coral); }
-td.def { color: var(--mute); }
-.hide-en td.en:not(.peek), .hide-def td.def:not(.peek), .hide-ua td.ua:not(.peek) { filter: blur(6px); cursor: pointer; background: var(--line); color: transparent; }
+/* RESULTS */
+.res-header { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 32px; text-align: center; box-shadow: 0 5px 0 var(--line); margin-bottom: 24px; }
+.res-score { font-family: 'Fraunces', serif; font-size: 3.6rem; font-weight: 800; color: var(--teal); line-height: 1.1; margin: 10px 0; }
+.res-badge { display: inline-block; padding: 6px 18px; border-radius: 20px; font-weight: 800; font-size: 0.95rem; margin-top: 6px; }
+.res-badge.pass { background: var(--oksoft); color: var(--ok); }
+.res-badge.mid { background: var(--goldsoft); color: #9a6700; }
+.res-badge.low { background: var(--badsoft); color: var(--bad); }
 
-.spinbox { background: var(--goldsoft); border-radius: 16px; padding: 20px; text-align: center; margin-bottom: 14px; border: 2px dashed var(--gold); }
-.big { font-family: 'Fraunces', serif; font-size: 1.8rem; font-weight: 800; color: var(--coral); margin-bottom: 12px; line-height: 1.2; }
-textarea { width: 100%; min-height: 130px; resize: vertical; margin-bottom: 8px; }
-.words { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-.words span { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 2px 10px; font-size: .85rem; font-weight: 700; color: var(--mute); }
-.words span.on { background: var(--oksoft); color: #1E6038; border-color: var(--ok); }
+.breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 22px; }
+.bd-item { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.bd-item small { display: block; color: var(--mute); font-weight: 700; font-size: 0.8rem; }
+.bd-item b { font-size: 1.25rem; color: var(--ink); }
 
-.ua-hover { position: relative; cursor: help; border-bottom: 2px dotted var(--teal); font-weight: 700; color: var(--teal); transition: all 0.2s; }
-.ua-hover:hover { background: var(--tealsoft); }
-.ua-hover .ua-tooltip { content: attr(data-ua); position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%) translateY(10px); background: var(--ink); color: #fff; padding: 6px 12px; border-radius: 8px; font-size: 0.9rem; font-family: 'Nunito', sans-serif; white-space: nowrap; opacity: 0; visibility: hidden; transition: all 0.2s; font-weight: 600; pointer-events: none; z-index: 100; box-shadow: 0 10px 25px rgba(0,0,0,0.15); }
-.ua-hover .ua-tooltip::after { content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%); border-width: 6px; border-style: solid; border-color: var(--ink) transparent transparent transparent; }
-.ua-hover:hover .ua-tooltip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+.rev-item { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
+.rev-item.ok { border-left-color: var(--ok); background: #f4fcf7; }
+.rev-item.bad { border-left-color: var(--bad); background: #fff6f6; }
+.rev-q { font-weight: 700; margin-bottom: 4px; }
+.rev-ans { font-size: 0.92rem; font-weight: 700; }
 
-footer { text-align: center; color: var(--mute); padding: 30px 16px; font-weight: 700; font-size: 0.9rem; }
-@media(max-width: 600px) { .match { grid-template-columns: 1fr; } .mm-branches { grid-template-columns: 1fr; } }
+.res-actions { display: flex; justify-content: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .welcome-card { padding: 26px 18px; }
+  .part { padding: 18px; }
+  .gap-input { width: 140px; }
+}
 </style>
 </head>
 <body>
-<div class="bar"><b>A2 FINALE</b><div id="nav"></div><div class="score">⭐ <span id="score">0 / 0</span></div></div>
 
-<div class="hero">
-  <span class="tag">GRAND REVIEW · LESSONS 21–30</span>
-  <h1>Finishing A2 Level</h1>
-  <p>A complete review of <b>Communication, Daily Routines, Disasters, History, Future &amp; Sci-Fi, Volunteering, Transport 2.0, Happiness, Travel Disasters, and Global Issues</b>—plus every grammar rule from the block.</p>
+<div class="bar">
+  <div class="bar-brand">A2 Final Test · L21–30</div>
+  <div class="bar-meta">
+    <span class="pill" id="progressPill">0 / 40 answered</span>
+    <span class="pill timer" id="timerPill">⏱ 30:00</span>
+  </div>
 </div>
 
-<main id="tasks"></main>
-<footer>A2 Graduation Review · Lessons 21–30 · Collect all stars to unlock B1! ⭐</footer>
+<div class="wrap">
+
+  <!-- SCREEN 1: WELCOME -->
+  <section id="scr-welcome" class="screen active">
+    <div class="welcome-card">
+      <span class="tag">End-of-Level Assessment</span>
+      <h1>A2 Final Progress Test</h1>
+      <p>This test checks your mastery of <b>Lessons 21–30</b> before moving on to B1. Complete all 5 sections carefully—you will receive an instant score and a downloadable PDF report.</p>
+
+      <div class="rules-grid">
+        <div class="rule-box"><b>Total Score</b>40 Points (5 Parts)</div>
+        <div class="rule-box"><b>Time Limit</b>30 Minutes</div>
+        <div class="rule-box"><b>Pass Mark</b>70% (28 / 40)</div>
+        <div class="rule-box"><b>Topics Covered</b>Lessons 21–30</div>
+      </div>
+
+      <input type="text" id="studentName" class="name-input" placeholder="Enter your full name..." autocomplete="off"><br>
+      <button class="btn" onclick="startTest()">Start A2 Final Test →</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: TEST -->
+  <section id="scr-test" class="screen">
+    <div id="testContainer"></div>
+
+    <div class="submit-bar">
+      <h3 style="margin-bottom: 8px;">Ready to finish?</h3>
+      <p style="color: var(--mute); margin: 0 0 16px;">Double-check your answers before submitting. Unanswered questions count as 0 points.</p>
+      <button class="btn coral" onclick="submitTest(false)">Submit Test &amp; See Results</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: RESULTS -->
+  <section id="scr-results" class="screen">
+    <div id="pdfArea" style="background: var(--bg); padding: 10px;">
+      <div class="res-header">
+        <span class="tag">Official Test Report</span>
+        <h1 id="resStudent">Student Name</h1>
+        <div class="res-score" id="resScore">0 / 40</div>
+        <div id="resPercent" style="font-weight: 800; color: var(--mute); font-size: 1.1rem;">0%</div>
+        <div id="resBadge" class="res-badge"></div>
+        <div id="resMeta" style="font-size: 0.88rem; color: var(--mute); margin-top: 10px;"></div>
+        <div class="breakdown" id="resBreakdown"></div>
+      </div>
+
+      <h2 style="margin: 0 0 14px 4px;">Detailed Answer Review</h2>
+      <div id="resReview"></div>
+    </div>
+
+    <div class="res-actions">
+      <button class="btn" onclick="downloadPDF()">💾 Download PDF Report</button>
+      <button class="btn alt" onclick="location.reload()">🔄 Retake Test</button>
+    </div>
+  </section>
+
+</div>
 
 <script>
-const $ = (s, r = document) => r.querySelector(s);
-const h = (t, c, html) => { const e = document.createElement(t); if(c) e.className = c; if(html != null) e.innerHTML = html; return e; };
-const shuffle = a => { a = a.slice(); for(let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const norm = s => s.toLowerCase().replace(/[^a-z0-9\s]/g, '').replace(/\b(the|a|an)\b/g, '').replace(/\s+/g, ' ').trim();
+const norm = s => (s || '').toLowerCase().trim().replace(/['’]/g, "'").replace(/\s+/g, ' ');
 
-let total = 0; const done = new Set();
-const upd = () => { $('#score').textContent = done.size + ' / ' + total; };
-const reg = (n = 1) => { total += n; upd(); };
-const ok = k => { if(!done.has(k)) { done.add(k); upd(); } };
-function say(t, l='en-GB') { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; u.rate = 0.85; speechSynthesis.speak(u); } catch(e) {} }
+/* ── TEST DATA (40 POINTS TOTAL) ── */
+const PART1 = [
+  { id: 'p1_1', tag: 'L21', q: 'Crossing your arms during a conversation is a form of defensive ___.', opts: ['slang', 'body language', 'whisper', 'treaty'], ans: 1 },
+  { id: 'p1_2', tag: 'L22', q: 'My daily ___ to the office takes 45 minutes by train.', opts: ['chore', 'commute', 'habit', 'alarm'], ans: 1 },
+  { id: 'p1_3', tag: 'L23', q: 'Authorities ordered residents to ___ the coastal town before the hurricane arrived.', opts: ['evacuate', 'survive', 'procrastinate', 'donate'], ans: 0 },
+  { id: 'p1_4', tag: 'L24', q: 'The Roman ___ lasted for several centuries and shaped European history.', opts: ['decade', 'empire', 'shelter', 'scarcity'], ans: 1 },
+  { id: 'p1_5', tag: 'L25', q: 'Scientists ___ that autonomous vehicles will replace most human drivers by 2050.', opts: ['predict', 'rescue', 'whisper', 'retire'], ans: 0 },
+  { id: 'p1_6', tag: 'L26', q: 'Our local ___ is collecting winter coats and blankets for homeless families.', opts: ['charity', 'congestion', 'monument', 'gesture'], ans: 0 },
+  { id: 'p1_7', tag: 'L27', q: 'Heavy traffic ___ in the city center makes driving during rush hour a nightmare.', opts: ['scarcity', 'congestion', 'altruism', 'biodiversity'], ans: 1 },
+  { id: 'p1_8', tag: 'L28', q: 'Helping others gave her a deeply ___ sense of purpose.', opts: ['stranded', 'fulfilling', 'destitute', 'delayed'], ans: 1 },
+  { id: 'p1_9', tag: 'L29', q: 'After the airline cancelled our flight, we were left ___ at the airport overnight.', opts: ['stranded', 'grateful', 'ancient', 'autonomous'], ans: 0 },
+  { id: 'p1_10', tag: 'L30', q: 'Reducing our ___ is essential if we want to slow down global warming.', opts: ['carbon footprint', 'missed connection', 'posture', 'fundraiser'], ans: 0 }
+];
 
-const main = $('#tasks');
-function task(n, icon, title, instr) {
-  const s = h('section', 'task'); s.id = 't' + n;
-  s.innerHTML = `<div class="thead"><span class="num">${icon}</span><h2>${title}</h2></div><p class="instr">${instr}</p>`;
-  const b = h('div'); s.appendChild(b); main.appendChild(s);
-  const a = h('a', null, n); a.href = '#t' + n; $('#nav').appendChild(a);
-  return b;
+const PART2 = [
+  { id: 'p2_1', tag: 'L21 Phrasal Verbs', q: 'Please don\'t ___ me when I am trying to explain my idea.', opts: ['talk over', 'speak up', 'bring up', 'get across'], ans: 0 },
+  { id: 'p2_2', tag: 'L21 Question Tags', q: 'I am next on the presentation schedule, ___?', opts: ['am not I', "aren't I", "don't I", "isn't it"], ans: 1 },
+  { id: 'p2_3', tag: 'L22 Time Preps', q: 'The CEO always plans her entire week ___ Monday morning.', opts: ['in', 'on', 'at', 'under'], ans: 1 },
+  { id: 'p2_4', tag: 'L23 Place Preps', q: 'During an earthquake, you should drop and hide ___ a sturdy desk.', opts: ['on', 'at', 'under', 'between'], ans: 2 },
+  { id: 'p2_5', tag: 'L24 Make vs Do', q: 'The archaeologists had to ___ extensive research before starting the dig.', opts: ['make', 'do', 'create', 'have'], ans: 1 },
+  { id: 'p2_6', tag: 'L25 Future Cont.', q: 'This time next year, we ___ in a smart, solar-powered apartment.', opts: ['will living', 'will be living', 'are live', 'would be live'], ans: 1 },
+  { id: 'p2_7', tag: 'L26 Both/Either/Neither', q: '___ of the two shelters has enough heating for the winter.', opts: ['Both', 'Neither', 'Either', 'All'], ans: 1 },
+  { id: 'p2_8', tag: 'L27 Quantifiers', q: 'There isn\'t ___ space on the train for everyone\'s luggage.', opts: ['many', 'a few', 'enough', 'several'], ans: 2 },
+  { id: 'p2_9', tag: 'L28 -ed / -ing', q: 'After a 14-hour flight delay, all the passengers felt completely ___.', opts: ['exhausting', 'exhausted', 'exhaust', 'exhaustion'], ans: 1 },
+  { id: 'p2_10', tag: 'L30 Conditionals', q: 'If governments ___ in clean energy earlier, the climate crisis would be smaller today.', opts: ['invest', 'invested', 'had invested', 'would invest'], ans: 2 }
+];
+
+const PART3 = [
+  { id: 'p3_1', tag: 'L21', before: 'You didn\'t forget to set your alarm,', after: '?', opts: ['did you', "didn't you", 'do you'], ans: 'did you' },
+  { id: 'p3_2', tag: 'L22', before: 'The emergency train departs', after: '6:15 AM sharp.', opts: ['in', 'on', 'at'], ans: 'at' },
+  { id: 'p3_3', tag: 'L24', before: 'She finally managed to', after: 'a difficult decision about her career.', opts: ['make', 'do'], ans: 'make' },
+  { id: 'p3_4', tag: 'L26', before: 'You can', after: 'donate money online or drop off clothes at the shelter.', opts: ['both', 'either', 'neither'], ans: 'either' },
+  { id: 'p3_5', tag: 'L27', before: 'Only', after: 'electric buses were running during the snowstorm.', opts: ['a few', 'a little', 'much'], ans: 'a few' },
+  { id: 'p3_6', tag: 'L28', before: 'Watching the documentary about ancient Egypt was truly', after: '.', opts: ['fascinated', 'fascinating'], ans: 'fascinating' },
+  { id: 'p3_7', tag: 'L29', before: 'They', after: 'waiting at the gate for four hours before the flight was cancelled.', opts: ['have been', 'had been', 'were been'], ans: 'had been' },
+  { id: 'p3_8', tag: 'L30', before: 'Unless we cut emissions now, coastal cities', after: 'severe flooding.', opts: ['will face', 'would face', 'faced'], ans: 'will face' }
+];
+
+const PART4 = [
+  { id: 'p4_1', tag: 'L22/23', sentence: 'The rescue helicopter arrived <span class="err-word">in</span> midnight.', ans: ['at'] },
+  { id: 'p4_2', tag: 'L24', sentence: 'I need to <span class="err-word">make</span> my homework before watching the documentary.', ans: ['do'] },
+  { id: 'p4_3', tag: 'L25', sentence: 'At 8 PM tomorrow, I will be <span class="err-word">work</span> in the virtual office.', ans: ['working'] },
+  { id: 'p4_4', tag: 'L26', sentence: 'Both of the volunteers <span class="err-word">is</span> handing out hot soup.', ans: ['are'] },
+  { id: 'p4_5', tag: 'L27', sentence: 'How <span class="err-word">much</span> passengers were stranded at the station?', ans: ['many'] },
+  { id: 'p4_6', tag: 'L29', sentence: 'She was exhausted because she had been <span class="err-word">travel</span> for 20 hours.', ans: ['travelling', 'traveling'] }
+];
+
+const PART5 = [
+  { id: 'p5_1', q: 'Why was Maya exhausted when she arrived at the station?', opts: ['She had been travelling for 18 hours after a storm.', 'She had been running a marathon.', 'She forgot her passport at home.'], ans: 0 },
+  { id: 'p5_2', q: 'How many trains were able to leave the station when she arrived?', opts: ['Both trains left on time.', 'Only one train left.', 'Neither of the two trains could leave.'], ans: 2 },
+  { id: 'p5_3', q: 'What was the volunteer doing at the station?', opts: ['Selling train tickets.', 'Handing out hot tea and blankets.', 'Repairing the railway tracks.'], ans: 1 },
+  { id: 'p5_4', q: 'How did Maya feel about the volunteer\'s work?', opts: ['She found it inspiring.', 'She found it frustrating.', 'She found it boring.'], ans: 0 },
+  { id: 'p5_5', q: 'What does the volunteer predict about transport by 2040?', opts: ['People will stop travelling completely.', 'Everyone will be using autonomous, green transport.', 'Trains will be replaced by horses.'], ans: 1 },
+  { id: 'p5_6', q: 'According to the text, what would be different today if cities had invested in flood mitigation earlier?', opts: ['Travel disasters would be much rarer today.', 'Tickets would be free.', 'There would be no winter storms.'], ans: 0 }
+];
+
+let studentName = '';
+let timeLeft = 30 * 60;
+let timerId = null;
+let tabSwitches = 0;
+let testActive = false;
+
+/* ── RENDER TEST ── */
+function buildTest() {
+  const c = document.getElementById('testContainer');
+  c.innerHTML = '';
+
+  // PART 1
+  let html = `<div class="part">
+    <div class="part-head"><h2>Part 1 · Vocabulary in Context</h2><span class="pts-badge">10 Points</span></div>
+    <p class="part-instr">Choose the best word to complete each sentence (Lessons 21–30).</p>`;
+  PART1.forEach((item, idx) => {
+    html += `<div class="q-item">
+      <div class="q-text"><span class="q-num">${idx + 1}.</span> ${item.q} <span class="q-tag">${item.tag}</span></div>
+      <div class="mc-grid">` +
+      item.opts.map((o, i) => `<label class="mc-opt"><input type="radio" name="${item.id}" value="${i}" onchange="markSel(this)"> ${o}</label>`).join('') +
+      `</div></div>`;
+  });
+  html += `</div>`;
+
+  // PART 2
+  html += `<div class="part">
+    <div class="part-head"><h2>Part 2 · Grammar Mastery</h2><span class="pts-badge">10 Points</span></div>
+    <p class="part-instr">Select the grammatically correct option for each sentence.</p>`;
+  PART2.forEach((item, idx) => {
+    html += `<div class="q-item">
+      <div class="q-text"><span class="q-num">${idx + 11}.</span> ${item.q} <span class="q-tag">${item.tag}</span></div>
+      <div class="mc-grid">` +
+      item.opts.map((o, i) => `<label class="mc-opt"><input type="radio" name="${item.id}" value="${i}" onchange="markSel(this)"> ${o}</label>`).join('') +
+      `</div></div>`;
+  });
+  html += `</div>`;
+
+  // PART 3
+  html += `<div class="part">
+    <div class="part-head"><h2>Part 3 · Open Cloze (Dropdowns)</h2><span class="pts-badge">8 Points</span></div>
+    <p class="part-instr">Choose the exact word or phrase to complete each sentence.</p>`;
+  PART3.forEach((item, idx) => {
+    html += `<div class="q-item">
+      <div class="q-text"><span class="q-num">${idx + 21}.</span> ${item.before}
+        <select class="gap-select" id="${item.id}" onchange="updateProgress()">
+          <option value="">— select —</option>
+          ${item.opts.map(o => `<option value="${o}">${o}</option>`).join('')}
+        </select>
+        ${item.after} <span class="q-tag">${item.tag}</span>
+      </div></div>`;
+  });
+  html += `</div>`;
+
+  // PART 4
+  html += `<div class="part">
+    <div class="part-head"><h2>Part 4 · Error Correction</h2><span class="pts-badge">6 Points</span></div>
+    <p class="part-instr">Type the single correct word to replace the crossed-out mistake in each sentence.</p>`;
+  PART4.forEach((item, idx) => {
+    html += `<div class="q-item">
+      <div class="q-text"><span class="q-num">${idx + 29}.</span> ${item.sentence} <span class="q-tag">${item.tag}</span></div>
+      <div>Correction: <input type="text" class="gap-input" id="${item.id}" placeholder="Type correct word..." oninput="updateProgress()"></div>
+    </div>`;
+  });
+  html += `</div>`;
+
+  // PART 5
+  html += `<div class="part">
+    <div class="part-head"><h2>Part 5 · Reading Comprehension</h2><span class="pts-badge">6 Points</span></div>
+    <p class="part-instr">Read the short passage carefully and answer questions 35–40.</p>
+    <div class="reading-box">
+      <p><b>Stranded on the Way to the Summit</b></p>
+      <p>Last Tuesday, Maya arrived at the central train station feeling completely exhausted. She had been travelling for 18 hours after a severe flood hit the southern coast. When she checked the departure board, she realized there wasn't enough staff to manage the crowds, and neither of the two evening trains could leave.</p>
+      <p>While waiting, Maya met a local NGO volunteer who was handing out hot tea and blankets to stranded passengers. Maya found the volunteer's altruism truly inspiring. As they talked, the volunteer said, "By 2040, everyone will be using autonomous, green transport. If cities had invested in flood mitigation twenty years ago, travel disasters like this would be much rarer today—wouldn't they?"</p>
+    </div>`;
+  PART5.forEach((item, idx) => {
+    html += `<div class="q-item">
+      <div class="q-text"><span class="q-num">${idx + 35}.</span> ${item.q}</div>
+      <div class="mc-grid">` +
+      item.opts.map((o, i) => `<label class="mc-opt"><input type="radio" name="${item.id}" value="${i}" onchange="markSel(this)"> ${o}</label>`).join('') +
+      `</div></div>`;
+  });
+  html += `</div>`;
+
+  c.innerHTML = html;
 }
 
-function mcq(box, items, key) {
-  items.forEach((it, i) => {
-    reg();
-    const q = h('div', 'q'); q.innerHTML = `<div class="qt">${it.q}</div>`;
-    const o = h('div', 'opts'), fb = h('div', 'fb'); let wrong = false, solved = false;
-    let ops = it.o.map((t, j) => ({ t, c: j === (it.a || 0) }));
-    if(!it.fixed) ops = shuffle(ops);
-    ops.forEach(op => {
-      const b = h('button', 'opt', op.t);
-      b.onclick = () => {
-        if(solved) return;
-        if(op.c) { solved = true; b.classList.add('good'); if(!wrong) ok(key + i); if(it.w) fb.textContent = it.w; }
-        else { wrong = true; b.classList.add('bad'); b.disabled = true; }
-      };
-      o.appendChild(b);
-    });
-    q.append(o, fb); box.appendChild(q);
-  });
-}
-const tf = (box, items, key) => mcq(box, items.map(x => ({ q: x[0], o: ['True', 'False'], a: x[1] ? 0 : 1, fixed: true, w: x[2] })), key);
-
-function flip(front, def) {
-  const c = h('div', 'vcard');
-  c.innerHTML = `<div class="vocab-front">${front}</div><div class="vocab-def">${def}</div>`;
-  c.onclick = () => c.classList.toggle('flip');
-  return c;
+function markSel(radio) {
+  document.querySelectorAll(`input[name="${radio.name}"]`).forEach(r => r.parentElement.classList.remove('selected'));
+  radio.parentElement.classList.add('selected');
+  updateProgress();
 }
 
-/* ---------------- 1 WARM-UP ---------------- */
-(() => {
-  const b = task(1, '🏆', 'Warm-up & Block Reflection', 'Look back at Lessons 21–30 with your teacher, then warm up with a quick-fire quiz.');
+function updateProgress() {
+  let count = 0;
+  [...PART1, ...PART2, ...PART5].forEach(it => { if (document.querySelector(`input[name="${it.id}"]:checked`)) count++; });
+  PART3.forEach(it => { if (document.getElementById(it.id)?.value) count++; });
+  PART4.forEach(it => { if (document.getElementById(it.id)?.value.trim()) count++; });
+  document.getElementById('progressPill').textContent = `${count} / 40 answered`;
+}
 
-  const g = h('div', 'card-grid');
-  g.innerHTML = `
-    <div class="rich-card" style="border-top: 4px solid var(--teal)">
-      <span class="card-emoji">🌟</span>
-      <h4 style="margin-top:0">Favorite Topic</h4>
-      <p style="margin:0; color:var(--mute)">Out of all 10 lessons (Communication, Sci-Fi, Volunteering, Travel Disasters, Global Issues...), which one sparked the best conversation?</p>
-    </div>
-    <div class="rich-card" style="border-top: 4px solid var(--coral)">
-      <span class="card-emoji">🧩</span>
-      <h4 style="margin-top:0">Grammar Level-Up</h4>
-      <p style="margin:0; color:var(--mute)">Which grammar rule feels completely natural now, and which one (Quantifiers, Make vs. Do, Conditionals, Past Perfect Continuous) still needs practice?</p>
-    </div>
-  `;
-  b.appendChild(g);
+/* ── START & TIMER ── */
+function startTest() {
+  const inp = document.getElementById('studentName').value.trim();
+  if (!inp) { alert('Please enter your full name to begin.'); return; }
+  studentName = inp;
+  buildTest();
+  testActive = true;
+  document.getElementById('scr-welcome').classList.remove('active');
+  document.getElementById('scr-test').classList.add('active');
+  window.scrollTo(0, 0);
 
-  mcq(b, [
-    { q: 'Which phrasal verb means <b>to communicate an idea clearly</b>? (L21)', o: ['get across', 'talk over', 'put off'] },
-    { q: 'Which adjective describes how a <b>person feels</b>? (L28)', o: ['exhausted (-ed)', 'exhausting (-ing)', 'both are identical'] },
-    { q: 'Which tense describes an action <b>in progress at a specific future time</b>? (L25)', o: ['Future Continuous', 'Past Perfect Continuous', 'Present Simple'] }
-  ], 'q1_');
-})();
+  timerId = setInterval(() => {
+    timeLeft--;
+    const m = String(Math.floor(timeLeft / 60)).padStart(2, '0');
+    const s = String(timeLeft % 60).padStart(2, '0');
+    const pill = document.getElementById('timerPill');
+    pill.textContent = `⏱ ${m}:${s}`;
+    if (timeLeft <= 120) pill.classList.add('urgent');
+    if (timeLeft <= 0) {
+      clearInterval(timerId);
+      alert('Time is up! Submitting your test automatically.');
+      submitTest(true);
+    }
+  }, 1000);
+}
 
-/* ---------------- 2 VOCABULARY MINDMAP ---------------- */
-(() => {
-  const b = task(2, '🧠', 'Master Vocabulary Mindmap (L21–30)', 'Review key vocabulary across all 10 lessons grouped into four pillars.');
+document.addEventListener('visibilitychange', () => {
+  if (testActive && document.hidden) tabSwitches++;
+});
 
-  const mm = h('div', 'mindmap');
-  mm.innerHTML = `
-    <div class="mm-core">Lessons 21–30 · Master Map</div>
-    <div class="mm-branches">
-      <div class="mm-branch" style="border-color: var(--teal)">
-        <h4>People &amp; Daily Life (L21, 22, 28)</h4>
-        <ul>
-          <li><b>Communication:</b> body language, gesture, slang, whisper</li>
-          <li><b>Routines:</b> commute, chore, procrastinate, burn out</li>
-          <li><b>Happiness:</b> grateful, fulfilling, overwhelmed, thrilled</li>
-        </ul>
-      </div>
-      <div class="mm-branch" style="border-color: var(--coral)">
-        <h4>Travel &amp; Crises (L23, 27, 29)</h4>
-        <ul>
-          <li><b>Disasters:</b> earthquake, flood, evacuate, rescue</li>
-          <li><b>Transport 2.0:</b> autonomous, high-speed rail, congestion, fare</li>
-          <li><b>Travel Disasters:</b> delayed, missed connection, lost luggage, stranded</li>
-        </ul>
-      </div>
-      <div class="mm-branch" style="border-color: var(--plum)">
-        <h4>Time &amp; Innovation (L24, 25)</h4>
-        <ul>
-          <li><b>History:</b> ancient, empire, century, monument</li>
-          <li><b>Future &amp; Sci-Fi:</b> sentient, interstellar, foresee, immersive</li>
-        </ul>
-      </div>
-      <div class="mm-branch" style="border-color: var(--gold)">
-        <h4>Society &amp; The World (L26, 30)</h4>
-        <ul>
-          <li><b>Volunteering:</b> charity, NGO, philanthropy, grassroots</li>
-          <li><b>Global Issues:</b> carbon footprint, scarcity, treaty, sustainability</li>
-        </ul>
-      </div>
-    </div>
-  `;
-  b.appendChild(mm);
-})();
+/* ── GRADE & RESULTS ── */
+function submitTest(timeExpired) {
+  if (!timeExpired && !confirm('Are you sure you want to submit your test?')) return;
+  testActive = false;
+  clearInterval(timerId);
 
-/* ---------------- 3 SAY IT RIGHT ---------------- */
-(() => {
-  const b = task(3, '🗣️', 'Say It Right: Pronunciation Check', 'Press 🔊, listen, then click the <b>stressed syllable</b>.');
-  const P = [
-    ['evacuate', '/ɪˈvækjueɪt/', ['e', 'vac', 'u', 'ate'], 1, 'L23 · Stress on VAC.'],
-    ['commute', '/kəˈmjuːt/', ['com', 'mute'], 1, 'L22 · Stress on MUTE.'],
-    ['autonomous', '/ɔːˈtɒnəməs/', ['au', 'ton', 'o', 'mous'], 1, 'L25/27 · Stress on TON.'],
-    ['philanthropy', '/fɪˈlænθrəpi/', ['phi', 'lan', 'thro', 'py'], 1, 'L26 · Stress on LAN.'],
-    ['sustainability', '/səˌsteɪnəˈbɪləti/', ['sus', 'tain', 'a', 'bil', 'i', 'ty'], 3, 'L30 · Main stress on BIL.']
-  ];
+  let s1 = 0, s2 = 0, s3 = 0, s4 = 0, s5 = 0;
+  const review = [];
 
-  P.forEach((p, k) => {
-    reg(); const r = h('div', 'pron');
-    r.innerHTML = `<span class="w">${p[0]}</span><span class="ipa">${p[1]}</span>`;
-    const s = h('button', 'say', '🔊'); s.onclick = () => say(p[0]); r.appendChild(s);
-    const fb = h('span', 'fb'); let wrong = false, solved = false;
-    p[2].forEach((t, i) => {
-      const y = h('button', 'syl', t);
-      y.onclick = () => {
-        if(solved) return;
-        if(i === p[3]) { solved = true; y.classList.add('good'); y.textContent = t.toUpperCase(); if(!wrong) ok('p'+k); fb.textContent = p[4]; }
-        else { wrong = true; y.classList.add('bad'); }
-      };
-      r.appendChild(y);
-    });
-    r.appendChild(fb); b.appendChild(r);
-  });
-})();
-
-/* ---------------- 4 FLIP CARDS ---------------- */
-(() => {
-  const b = task(4, '🎴', 'Quick-Recall Flip Cards', 'Tap each card to check definitions from Lessons 27–30 and earlier.');
-
-  const V = [
-    ['Congestion (L27)', 'Extreme overcrowding of vehicles on roads, causing slow traffic.'],
-    ['Stranded (L29)', 'Left without the means to move from somewhere (e.g., stuck at an airport).'],
-    ['Fulfilling (L28)', 'Making someone satisfied or happy through developing their abilities.'],
-    ['Scarcity (L30)', 'A critical shortage of essential resources like clean water or food.']
-  ];
-
-  const g = h('div', 'cards');
-  V.forEach(v => {
-    const f = `<div class="en">${v[0]}</div><button class="say" title="Listen">🔊</button><small style="color:var(--mute); margin-top:6px;">tap to flip</small>`;
-    const d = `<div>${v[1]}</div>`;
-    const c = flip(f, d);
-    c.querySelector('.say').onclick = e => { e.stopPropagation(); say(v[0].split(' (')[0]); };
-    g.appendChild(c);
-  });
-  b.appendChild(g);
-})();
-
-/* ---------------- 5 MATCH IT ---------------- */
-(() => {
-  const b = task(5, '🧩', 'Match It: Cross-Topic Vocabulary', 'Match each word on the left to the sentence where it fits best.');
-
-  const pairs = [
-    ['Procrastinate (L22)', 'Stop trying to ... and finish your report before the deadline.'],
-    ['Monument (L24)', 'The Great Sphinx is an ancient ... that has stood for millennia.'],
-    ['Grassroots (L26)', 'A ... initiative started by local residents opened a winter shelter.'],
-    ['Stranded (L29)', 'When the flight was cancelled, 200 passengers were left ... overnight.'],
-    ['Mitigation (L30)', 'Coastal cities are investing in flood ... to reduce storm damage.']
-  ];
-
-  reg(pairs.length);
-  const w = h('div', 'match'), L = h('div', 'mcol'), R = h('div', 'mcol'); let sl = null, sr = null;
-  const mk = (txt, id, side) => {
-    const btn = h('button', 'mitem', txt); btn.dataset.id = id;
-    btn.onclick = () => {
-      if(btn.classList.contains('good')) return;
-      if(side === 'L') { if(sl) sl.classList.remove('sel'); sl = btn; } else { if(sr) sr.classList.remove('sel'); sr = btn; }
-      btn.classList.add('sel');
-      if(sl && sr) {
-        const a = sl, c = sr; sl = sr = null;
-        if(a.dataset.id === c.dataset.id) { [a, c].forEach(x => { x.classList.remove('sel'); x.classList.add('good'); }); ok('m' + a.dataset.id); }
-        else { [a, c].forEach(x => x.classList.add('bad')); setTimeout(() => [a, c].forEach(x => x.classList.remove('bad', 'sel')), 600); }
-      }
-    }; return btn;
-  };
-  shuffle(pairs.map((p, i) => [p[0], i])).forEach(x => L.appendChild(mk(x[0], x[1], 'L')));
-  shuffle(pairs.map((p, i) => [p[1], i])).forEach(x => R.appendChild(mk(x[0], x[1], 'R')));
-  w.append(L, R); b.appendChild(w);
-})();
-
-/* ---------------- 6 GRAMMAR 1: PHRASAL VERBS, QUESTION TAGS & PREPOSITIONS ---------------- */
-(() => {
-  const b = task(6, '📐', 'Grammar Review 1: L21–23', 'Phrasal Verbs, Question Tags, and Prepositions of Time & Place.');
-
-  const bank = ['speak up', "aren't I", 'at', 'under', 'on'];
-  const G = [
-    ['(L21 Phrasal Verb) Could you please ___? The microphone is too quiet.', 'speak up'],
-    ['(L21 Question Tag) I am the next speaker on the schedule, ___?', "aren't I"],
-    ['(L22 Time) Our daily stand-up meeting starts ___ 8:30 AM sharp.', 'at'],
-    ['(L22 Time) We usually plan our whole week ___ Monday morning.', 'on'],
-    ['(L23 Place) During an earthquake, drop and take cover ___ a sturdy desk.', 'under']
-  ];
-
-  G.forEach((g, i) => {
-    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
-    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
-    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('g1_'+i); } else s.className = 'bad'; };
-    d.append(parts[0], s, parts[1]); b.appendChild(d);
-  });
-})();
-
-/* ---------------- 7 GRAMMAR 2: MAKE VS DO & BOTH/EITHER/NEITHER ---------------- */
-(() => {
-  const b = task(7, '⚖️', 'Grammar Review 2: L24 & L26', 'Choose between Make/Do and Both/Either/Neither.');
-
-  const bank = ['make', 'do', 'Both', 'either', 'Neither'];
-  const G = [
-    ['(L24) The archaeologists had to ___ extensive research before excavating.', 'do'],
-    ['(L24) She finally managed to ___ a breakthrough in renewable energy.', 'make'],
-    ['(L26) ___ of the two NGOs are raising funds for winter shelters.', 'Both'],
-    ['(L26) You can ___ donate online or drop off warm coats at the station.', 'either'],
-    ['(L26) ___ of the two trains was running on time because of the storm.', 'Neither']
-  ];
-
-  G.forEach((g, i) => {
-    reg(); const d = h('div', 'gap'); const parts = g[0].split('___');
-    const s = h('select'); s.innerHTML = '<option value="">…</option>' + shuffle(bank).map(w => `<option>${w}</option>`).join('');
-    s.onchange = () => { if(!s.value) { s.className = ''; return; } if(s.value === g[1]) { s.className = 'good'; ok('g2_'+i); } else s.className = 'bad'; };
-    d.append(parts[0], s, parts[1]); b.appendChild(d);
-  });
-})();
-
-/* ---------------- 8 GRAMMAR 3: QUANTIFIERS & -ED / -ING ADJECTIVES ---------------- */
-(() => {
-  const b = task(8, '✨', 'Grammar Review 3: L27 & L28', 'Test your accuracy with Quantifiers (much/many/a few/a little/enough) and -ed vs. -ing adjectives.');
-
-  mcq(b, [
-    { q: '(L27) There is too ___ traffic congestion in the city center at rush hour.', o: ['much', 'many', 'a few'] },
-    { q: '(L27) Only ___ electric buses were operating during the snowstorm.', o: ['a few', 'a little', 'much'] },
-    { q: '(L27) Do we have ___ time to catch the high-speed train?', o: ['enough', 'many', 'a few'] },
-    { q: '(L28) After a 12-hour flight delay, all the passengers felt completely ___.', o: ['exhausted', 'exhausting', 'exhaust'] },
-    { q: '(L28) Volunteering at the community kitchen was a truly ___ experience.', o: ['fulfilling', 'fulfilled', 'fulfill'] }
-  ], 'g3_');
-})();
-
-/* ---------------- 9 READING INTEGRATION ---------------- */
-(() => {
-  const b = task(9, '📖', 'Reading: A Journey Through 2030', 'Hover over the dotted phrases for Ukrainian translations. Spot all 10 grammar topics in action!');
-
-  const rc = h('div', 'rich-card');
-  rc.style.borderTop = '5px solid var(--teal)';
-
-  rc.innerHTML = `
-    <p>
-      "Last Friday, I arrived <span class="ua-hover" data-ua="на станції швидкісних поїздів"><strong>at</strong> the high-speed rail station</span> feeling completely <span class="ua-hover" data-ua="виснаженим"><strong>exhausted</strong></span>. 
-      I <span class="ua-hover" data-ua="чекав три години"><strong>had been waiting</strong> for three hours</span> because a sudden flood had damaged the tracks. 
-      There wasn't <span class="ua-hover" data-ua="достатньо інформації"><strong>enough</strong> information</span> on the boards, and <span class="ua-hover" data-ua="жоден із двох поїздів не міг відправитися"><strong>neither</strong> of the two trains could depart</span>."
-    </p>
-    <p style="margin-top: 14px;">
-      "While stranded, I met a volunteer who was trying to <span class="ua-hover" data-ua="донести свою ідею"><strong>get her point across</strong></span> about climate <span class="ua-hover" data-ua="пом'якшення наслідків"><strong>mitigation</strong></span>. 
-      She said, 'This time next decade, we <span class="ua-hover" data-ua="будемо користуватися автономним транспортом"><strong>will be using</strong> autonomous transport</span> everywhere. 
-      If cities <span class="ua-hover" data-ua="інвестували б у сталий розвиток раніше"><strong>had invested</strong> in sustainability earlier</span>, travel disasters <span class="ua-hover" data-ua="були б рідкісними сьогодні"><strong>would be</strong> rare today</span>—<span class="ua-hover" data-ua="чи не так?"><strong>wouldn't they?</strong></span>'"
-    </p>
-  `;
-  b.appendChild(rc);
-})();
-
-/* ---------------- 10 COMPREHENSION ---------------- */
-(() => {
-  const b = task(10, '🔎', 'Comprehension Check', 'Decide if each statement about the passage is True or False.');
-
-  tf(b, [
-    ['The narrator had been waiting for three hours because of a flood.', true],
-    ['One of the two trains at the station was able to depart on time.', false, 'Neither of the two trains could depart.'],
-    ['The volunteer used a Mixed Conditional to link past underinvestment to present travel disasters.', true]
-  ], 'r_');
-})();
-
-/* ---------------- 11 GRAMMAR 4: FUTURE CONT, PAST PERF CONT & CONDITIONALS ---------------- */
-(() => {
-  const b = task(11, '⏳', 'Grammar Review 4: L25, L29 & L30', 'Rebuild the sentence to review Past Perfect Continuous and Conditionals.');
-
-  const nb = h('div', 'note');
-  nb.style.background = 'var(--tealsoft)';
-  nb.innerHTML = `
-    <ul style="margin:0; padding-left: 20px; line-height: 1.7;">
-      <li><b>Future Continuous (L25):</b> <i>will be + V-ing</i> (ongoing at a future time)</li>
-      <li><b>Past Perfect Continuous (L29):</b> <i>had been + V-ing</i> (duration/cause before a past event)</li>
-      <li><b>Conditionals (L30):</b> 0 (facts), 1st (real future), 2nd (unreal present), 3rd (unreal past), Mixed (past → now)</li>
-    </ul>
-  `;
-  b.appendChild(nb);
-
-  b.appendChild(h('h4', null, 'Order the sentence:'));
-  b.lastChild.style.margin = '12px 0 6px';
-
-  const seq = ['If', 'we', 'had', 'checked', 'the', 'forecast,', 'we', 'would', 'not', 'be', 'stranded', 'now.'];
-  reg(1); let cur = shuffle(seq); while(cur.join() === seq.join()) cur = shuffle(seq);
-  const list = h('ol', 'order');
-  const draw = () => {
-    list.innerHTML = '';
-    cur.forEach((t, i) => {
-      const li = h('li', 'oitem'); li.innerHTML = `<span>${t}</span>`;
-      const u = h('button', 'mini', '↑'), d = h('button', 'mini', '↓');
-      u.onclick = () => { if(i > 0) { [cur[i-1], cur[i]] = [cur[i], cur[i-1]]; draw(); } };
-      d.onclick = () => { if(i < cur.length - 1) { [cur[i+1], cur[i]] = [cur[i], cur[i+1]]; draw(); } };
-      li.append(u, d); list.appendChild(li);
+  const checkMC = (arr, startNum, counter) => {
+    arr.forEach((it, idx) => {
+      const sel = document.querySelector(`input[name="${it.id}"]:checked`);
+      const userVal = sel ? Number(sel.value) : -1;
+      const isOk = userVal === it.ans;
+      if (isOk) counter();
+      review.push({
+        num: startNum + idx,
+        q: it.q,
+        user: userVal >= 0 ? it.opts[userVal] : 'No answer',
+        correct: it.opts[it.ans],
+        ok: isOk
+      });
     });
   };
-  draw();
-  const btn = h('button', 'btn', 'Check syntax'), fb = h('span', 'fb');
-  btn.onclick = () => {
-    let all = true;
-    [...list.children].forEach((li, i) => {
-      const g = cur[i] === seq[i];
-      li.classList.toggle('good', g); li.classList.toggle('bad', !g);
-      if(!g) all = false;
+
+  checkMC(PART1, 1, () => s1++);
+  checkMC(PART2, 11, () => s2++);
+
+  PART3.forEach((it, idx) => {
+    const val = document.getElementById(it.id).value;
+    const isOk = val === it.ans;
+    if (isOk) s3++;
+    review.push({
+      num: 21 + idx,
+      q: `${it.before} ___ ${it.after}`,
+      user: val || 'No answer',
+      correct: it.ans,
+      ok: isOk
     });
-    fb.textContent = all ? ' ✔ Perfect Mixed Conditional!' : ' Green = right place.';
-    if(all) ok('ord1');
-  };
-  b.append(list, btn, fb);
-})();
-
-/* ---------------- 12 ERROR SPY ---------------- */
-(() => {
-  const b = task(12, '🔍', 'Grand Error Spy (L21–30)', 'Each sentence hides ONE mistake from the past 10 lessons. Click the wrong word, then type the fix.');
-
-  const E = [
-    ['(L21) You enjoyed the TED talk about body language, [did] [you]?', 0, ["didn't"]],
-    ['(L22) The high-speed train departs [in] 7:15 AM [on] [Friday].', 0, ['at']],
-    ['(L24) The team needs to [make] more research before the [excavation].', 0, ['do']],
-    ['(L25) By 2040, most commuters will [be] [drive] autonomous [cars].', 1, ['driving']],
-    ['(L26) [Neither] of the two shelters [have] enough winter [coats].', 1, ['has']],
-    ['(L27) How [much] passengers were stranded at the [airport]?', 0, ['many']],
-    ['(L28) I was so [exciting] when I heard we finished A2 [level]!', 0, ['excited']],
-    ['(L29) They [have] been walking for hours before the rescue [arrived].', 0, ['had']]
-  ];
-
-  E.forEach((e, k) => {
-    reg(); const d = h('div', 'spyrow'); let idx = 0;
-    const html = e[0].replace(/\[(.+?)\]/g, (m, w) => `<span class="spy" data-i="${idx++}">${w}</span>`);
-    d.innerHTML = `<div>${html}</div>`;
-    const fix = h('div', 'fix-box'); d.appendChild(fix);
-    d.querySelectorAll('.spy').forEach(sp => {
-      sp.onclick = () => {
-        if(sp.classList.contains('found')) return;
-        if(+sp.dataset.i !== e[1]) { sp.classList.add('wrong'); setTimeout(() => sp.classList.remove('wrong'), 600); return; }
-        sp.classList.add('wrong');
-        fix.innerHTML = '';
-        const inp = h('input'); inp.type = 'text'; inp.placeholder = 'Type correction...';
-        const c = h('button', 'btn', 'Fix');
-        c.onclick = () => {
-          if(e[2].map(norm).includes(norm(inp.value))) {
-            sp.classList.remove('wrong'); sp.classList.add('found'); sp.textContent = e[2][0];
-            fix.innerHTML = '<span class="fb">✔ Fixed!</span>'; ok('e'+k);
-          } else { inp.className = 'bad'; }
-        };
-        inp.onkeydown = ev => { if(ev.key === 'Enter') c.click(); };
-        fix.append(inp, c); inp.focus();
-      };
-    });
-    b.appendChild(d);
   });
-})();
 
-/* ---------------- 13 CHAT ROLEPLAY ---------------- */
-(() => {
-  const b = task(13, '📱', 'Role-Play: The A2 Checkpoint', 'Read the dialogue aloud with your teacher, noticing how all the grammar fits together naturally.');
+  PART4.forEach((it, idx) => {
+    const val = document.getElementById(it.id).value.trim();
+    const isOk = it.ans.map(norm).includes(norm(val));
+    if (isOk) s4++;
+    review.push({
+      num: 29 + idx,
+      q: it.sentence,
+      user: val || 'No answer',
+      correct: it.ans[0],
+      ok: isOk
+    });
+  });
 
-  b.innerHTML += `
-    <div class="chat-container">
-      <div class="chat-msg received">
-        <div class="chat-name">Alex</div>
-        <div>You look thrilled! You just finished all 30 lessons of the course, <b>didn't you</b>?</div>
-      </div>
-      <div class="chat-msg sent">
-        <div class="chat-name">You</div>
-        <div>Yes! I <b>had been studying</b> every week for months. It was challenging, but really <b>fulfilling</b>.</div>
-      </div>
-      <div class="chat-msg received">
-        <div class="chat-name">Alex</div>
-        <div>That's amazing. Do you have <b>enough</b> energy to start B1 next week, or do you want a break?</div>
-      </div>
-      <div class="chat-msg sent">
-        <div class="chat-name">You</div>
-        <div>I'll take <b>a few</b> days off, and this time next month I <b>will be tackling</b> B1! If I <b>hadn't practiced</b> consistently, I <b>wouldn't be</b> this confident today.</div>
-      </div>
-    </div>
+  checkMC(PART5, 35, () => s5++);
+
+  const totalScore = s1 + s2 + s3 + s4 + s5;
+  const pct = Math.round((totalScore / 40) * 100);
+
+  document.getElementById('resStudent').textContent = studentName;
+  document.getElementById('resScore').textContent = `${totalScore} / 40`;
+  document.getElementById('resPercent').textContent = `${pct}%`;
+
+  const badge = document.getElementById('resBadge');
+  if (pct >= 85) { badge.textContent = '🌟 Distinction · Ready for B1!'; badge.className = 'res-badge pass'; }
+  else if (pct >= 70) { badge.textContent = '✅ Passed · Ready for B1!'; badge.className = 'res-badge pass'; }
+  else if (pct >= 50) { badge.textContent = '📘 Almost There · Quick Revision Needed'; badge.className = 'res-badge mid'; }
+  else { badge.textContent = '🔁 Needs Review Before B1'; badge.className = 'res-badge low'; }
+
+  const elapsed = 30 * 60 - timeLeft;
+  const em = Math.floor(elapsed / 60), es = elapsed % 60;
+  document.getElementById('resMeta').textContent = `Completed on ${new Date().toLocaleDateString()} · Time used: ${em}m ${es}s · Tab switches: ${tabSwitches}`;
+
+  document.getElementById('resBreakdown').innerHTML = `
+    <div class="bd-item"><small>Part 1 · Vocab</small><b>${s1} / 10</b></div>
+    <div class="bd-item"><small>Part 2 · Grammar</small><b>${s2} / 10</b></div>
+    <div class="bd-item"><small>Part 3 · Cloze</small><b>${s3} / 8</b></div>
+    <div class="bd-item"><small>Part 4 · Errors</small><b>${s4} / 6</b></div>
+    <div class="bd-item"><small>Part 5 · Reading</small><b>${s5} / 6</b></div>
   `;
-})();
 
-/* ---------------- 14 TRANSLATION HUB ---------------- */
-(() => {
-  const b = task(14, '🌍', 'Master Translation Hub (L21–30)', 'Tick a box to blur a column, then tap a cell to peek. Export directly to Quizlet!');
+  document.getElementById('resReview').innerHTML = review.map(r => `
+    <div class="rev-item ${r.ok ? 'ok' : 'bad'}">
+      <div class="rev-q">${r.num}. ${r.q}</div>
+      <div class="rev-ans">Your answer: <span style="color:${r.ok ? 'var(--ok)' : 'var(--bad)'}">${r.user}</span>${!r.ok ? ` &nbsp;|&nbsp; Correct: <span style="color:var(--ok)">${r.correct}</span>` : ' ✔'}</div>
+    </div>
+  `).join('');
 
-  const T = [
-    ['Body language', 'Non-verbal movements showing feelings (L21)', 'мова тіла'],
-    ['Procrastinate', 'To delay doing a necessary task (L22)', 'зволікати / відкладати'],
-    ['Evacuate', 'To leave a dangerous place for safety (L23)', 'евакуюватися'],
-    ['Civilization', 'An advanced, organized human society (L24)', 'цивілізація'],
-    ['Autonomous', 'Functioning independently without human control (L25/27)', 'автономний'],
-    ['Philanthropy', 'Donating money or time for human welfare (L26)', 'філантропія'],
-    ['Congestion', 'Severe overcrowding of traffic (L27)', 'затори (перевантаженість)'],
-    ['Fulfilling', 'Bringing deep satisfaction and happiness (L28)', 'що приносить задоволення'],
-    ['Stranded', 'Stuck somewhere with no way to leave (L29)', 'застряглий (без транспорту)'],
-    ['Sustainability', 'Meeting present needs without harming the future (L30)', 'сталий розвиток']
-  ];
+  document.getElementById('scr-test').classList.remove('active');
+  document.getElementById('scr-results').classList.add('active');
+  window.scrollTo(0, 0);
+}
 
-  const ctl = h('div'); ctl.style.margin = '0 0 12px';
-  const tb = h('table');
-  ctl.innerHTML = ['en:Hide English', 'def:Hide Definition', 'ua:Hide Ukrainian'].map(x => { const [k, l] = x.split(':'); return `<label style="margin-right:14px; font-weight: 700;"><input type="checkbox" data-k="${k}"> ${l}</label>`; }).join('');
-  ctl.querySelectorAll('input').forEach(i => i.onchange = () => { tb.classList.toggle('hide-' + i.dataset.k, i.checked); tb.querySelectorAll('.peek').forEach(c => c.classList.remove('peek')); });
-
-  tb.innerHTML = '<tr><th>English</th><th>Definition</th><th>Українська</th></tr>' + T.map(r => `<tr><td class="en">${r[0]}</td><td class="def">${r[1]}</td><td class="ua">${r[2]}</td></tr>`).join('');
-  tb.onclick = e => { if(e.target.tagName === 'TD') e.target.classList.toggle('peek'); };
-
-  const cp = h('button', 'btn alt', '📋 Copy for Quizlet'), fb = h('span', 'fb');
-  cp.onclick = () => {
-    const txt = T.map(r => `${r[0]}\t${r[2]}`).join('\n');
-    const done2 = () => fb.textContent = ' Copied! Paste into Quizlet → Import.';
-    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(done2, () => {});
-    else { const t = h('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done2(); }
-  };
-
-  b.append(ctl, tb, cp, fb);
-})();
-
-/* ---------------- 15 GRADUATION ROULETTE & WRITING ---------------- */
-(() => {
-  const b = task(15, '🎓', 'Graduation Roulette & Final Writing Log', 'Spin for a cross-topic speaking challenge (60 seconds), then write your A2 graduation reflection.');
-
-  const CH = [
-    'Describe a travel disaster you had (or heard about). Use Past Perfect Continuous and at least two -ed/-ing adjectives.',
-    'What will transport and daily routines look like in 2050? Use Future Continuous and at least two quantifiers.',
-    'If you could launch a grassroots NGO to solve one global issue, what would it do? Use Both/Either/Neither and a Conditional.',
-    'Compare an ancient empire to modern society: what mistakes did they make, and what can we do better?',
-    'What makes a truly fulfilling life? Talk about habits, communication, and happiness.'
-  ];
-
-  const sb = h('div', 'spinbox');
-  sb.innerHTML = '<div class="big" id="spOrg">Press SPIN</div><div id="spT" style="font-size:1.4rem;font-weight:800; color: var(--teal); margin-top: 10px;"></div>';
-  const spin = h('button', 'btn', '🎰 SPIN'), tm = h('button', 'btn alt', '⏱ Start 60 s'); tm.style.marginLeft = '8px';
-  let iv = null;
-  spin.onclick = () => {
-    const c = shuffle(CH)[0];
-    $('#spOrg').style.fontSize = '1.5rem';
-    $('#spOrg').style.fontFamily = 'Nunito, sans-serif';
-    $('#spOrg').style.fontWeight = '700';
-    $('#spOrg').style.color = 'var(--ink)';
-    $('#spOrg').textContent = c;
-    $('#spT').textContent = ''; clearInterval(iv);
-  };
-  tm.onclick = () => {
-    clearInterval(iv); let t = 60; $('#spT').textContent = t + 's';
-    iv = setInterval(() => { t--; $('#spT').textContent = t > 0 ? t + 's' : 'Time! 👏'; if(t <= 0) clearInterval(iv); }, 1000);
-  };
-  sb.append(spin, tm); b.appendChild(sb);
-
-  b.appendChild(h('h3', null, '✍️ Final A2 Writing Log')); b.lastChild.style.margin = '20px 0 8px';
-  b.appendChild(h('p', 'instr', 'Write 6–8 sentences answering your prompt. Try to include at least <b>4</b> highlighted target items below.'));
-
-  const W = ['will be', 'had been', 'both', 'neither', 'enough', 'exhausted', 'fulfilling', 'sustainability', 'commute', 'make', 'do', 'would'];
-  const ta = h('textarea'); ta.placeholder = 'Looking back at everything I have learned, I think that...';
-
-  const wd = h('div', 'words'); wd.innerHTML = W.map(w => `<span>${w}</span>`).join('');
-  const cnt = h('div', 'fb'); cnt.style.color = 'var(--mute)'; reg();
-
-  const upd2 = () => {
-    const t = ta.value.toLowerCase(); let n = 0;
-    [...wd.children].forEach((s, i) => { const on = t.includes(W[i]); s.classList.toggle('on', on); if(on) n++; });
-    const wc = (ta.value.trim().match(/\S+/g) || []).length;
-    cnt.textContent = `${wc} words · ${n} target items used`;
-    if(n >= 4 && wc >= 45) ok('write');
-  };
-  ta.oninput = upd2; b.append(ta, wd, cnt); upd2();
-})();
+function downloadPDF() {
+  const el = document.getElementById('pdfArea');
+  html2pdf().set({
+    margin: 10,
+    filename: `${studentName.replace(/\s+/g, '_')}_A2_Final_Test.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  }).from(el).save();
+}
 </script>
 </body>
 </html>
