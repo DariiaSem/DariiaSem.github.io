@@ -1,0 +1,1296 @@
+html_content = r'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 2 | Leading Meetings, Steering Discussions &amp; Summaries (C1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg: #f4f7fb;
+    --ink: #182032;
+    --mute: #5a657d;
+    --card: #ffffff;
+    --indigo: #4f46e5;
+    --indigosoft: #eef2ff;
+    --emerald: #0d9488;
+    --emeraldsoft: #e6f7f5;
+    --rose: #e11d48;
+    --rosesoft: #fff1f2;
+    --amber: #d97706;
+    --ambersoft: #fef3c7;
+    --sky: #0284c7;
+    --skysoft: #e0f2fe;
+    --line: #dde5f0;
+    --ok: #16a34a;
+    --oksoft: #dcfce7;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    font-size: 16px;
+    scroll-behavior: smooth;
+}
+h1, h2, h3, h4 { font-family: 'Outfit', sans-serif; margin: 0; letter-spacing: -0.01em; }
+
+/* TEACHER HIGHLIGHT & SAVE */
+.highlight {
+    background-color: var(--ambersoft);
+    color: var(--ink);
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border-bottom: 2px solid var(--amber);
+}
+.save-btn {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--indigo);
+    color: #fff;
+    border: 3px solid #fff;
+    padding: 12px 22px;
+    border-radius: 999px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.35);
+    transition: transform 0.2s, background 0.2s;
+    z-index: 1000;
+    font-family: inherit;
+    font-size: 0.84rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.save-btn:hover { transform: translateY(-2px); background: var(--emerald); }
+
+/* TOP NAV BAR */
+.bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 18px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+.bar-brand {
+    font-family: 'Outfit', sans-serif;
+    font-weight: 800;
+    font-size: 0.98rem;
+    color: var(--indigo);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.bar-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--indigo), var(--emerald));
+}
+#nav { display: flex; gap: 6px; overflow-x: auto; flex: 1; scrollbar-width: thin; padding-bottom: 2px; }
+#nav a {
+    flex: none;
+    text-decoration: none;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    color: var(--ink);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.78rem;
+    transition: all 0.2s;
+}
+#nav a:hover { background: var(--indigosoft); border-color: var(--indigo); color: var(--indigo); }
+.score {
+    flex: none;
+    background: linear-gradient(135deg, var(--indigo), var(--sky));
+    color: #fff;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-weight: 800;
+    font-size: 0.84rem;
+    white-space: nowrap;
+}
+
+/* HERO */
+.hero {
+    max-width: 1060px;
+    margin: 24px auto 12px;
+    padding: 36px 28px;
+    background: linear-gradient(135deg, #ffffff 0%, var(--indigosoft) 55%, var(--emeraldsoft) 100%);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    box-shadow: 0 12px 32px rgba(79, 70, 229, 0.06);
+    text-align: center;
+}
+.hero .tag {
+    display: inline-block;
+    background: var(--indigo);
+    color: #fff;
+    font-weight: 800;
+    border-radius: 999px;
+    padding: 5px 16px;
+    letter-spacing: 0.06em;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+.hero h1 { font-size: clamp(1.9rem, 4.5vw, 3rem); line-height: 1.12; margin: 0 0 12px; }
+.hero h1 span { color: var(--indigo); }
+.hero-sub { max-width: 740px; margin: 0 auto 22px; color: var(--mute); font-size: 1.02rem; }
+.goal-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    max-width: 880px;
+    margin: 0 auto;
+    text-align: left;
+}
+.goal-chip {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--indigo);
+    border-radius: 14px;
+    padding: 12px 15px;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+.goal-chip:nth-child(2) { border-left-color: var(--emerald); }
+.goal-chip:nth-child(3) { border-left-color: var(--rose); }
+.goal-chip small {
+    display: block;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--mute);
+    margin-bottom: 2px;
+}
+
+/* SECTIONS */
+main { max-width: 1060px; margin: 0 auto; padding: 0 16px 90px; }
+.section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    padding: 28px;
+    margin-top: 22px;
+    box-shadow: 0 6px 24px rgba(24, 32, 50, 0.04);
+    scroll-margin-top: 72px;
+}
+.shead { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.sbadge {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--indigosoft);
+    color: var(--indigo);
+    display: grid;
+    place-items: center;
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-family: 'Outfit', sans-serif;
+    border: 1px solid #c7d2fe;
+}
+.section:nth-of-type(3n+2) .sbadge { background: var(--emeraldsoft); color: var(--emerald); border-color: #99f6e4; }
+.section:nth-of-type(3n) .sbadge { background: var(--rosesoft); color: var(--rose); border-color: #fecdd3; }
+.shead h2 { font-size: 1.48rem; color: var(--ink); }
+.sdesc { color: var(--mute); margin: 0 0 20px; font-size: 0.96rem; }
+
+/* BUTTONS */
+.btn {
+    background: var(--indigo);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    padding: 9px 17px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn:hover { background: var(--emerald); transform: translateY(-1px); }
+.btn.outline { background: #fff; color: var(--indigo); border: 2px solid var(--indigo); }
+.btn.outline:hover { background: var(--indigosoft); }
+.btn.emerald { background: var(--emerald); }
+.btn.emerald:hover { background: #0f766e; }
+.btn.rose { background: var(--rose); }
+.btn.rose:hover { background: #be123c; }
+
+/* GENERIC GRIDS & CARDS */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+
+.q-card {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-top: 4px solid var(--indigo);
+    border-radius: 18px;
+    padding: 18px;
+    transition: all 0.2s;
+    cursor: pointer;
+}
+.q-card:nth-child(3n+2) { border-top-color: var(--emerald); }
+.q-card:nth-child(3n) { border-top-color: var(--rose); }
+.q-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(24, 32, 50, 0.06); }
+.q-card.discussed { background: var(--oksoft); border-color: var(--ok); border-top-color: var(--ok); }
+.q-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--indigo);
+    background: #fff;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+}
+.q-card h3 { font-size: 1.04rem; margin-bottom: 6px; line-height: 1.35; }
+.q-follow { font-size: 0.87rem; color: var(--mute); font-weight: 600; }
+.q-status { margin-top: 10px; font-size: 0.76rem; font-weight: 800; color: var(--mute); }
+.q-card.discussed .q-status { color: var(--ok); }
+
+/* TASK 2: POLL / THIS OR THAT */
+.poll-card {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.poll-title { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--mute); }
+.poll-opt {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+}
+.poll-opt:hover { border-color: var(--indigo); background: var(--indigosoft); }
+.poll-opt.picked { background: var(--emeraldsoft); border-color: var(--emerald); color: #0f766e; }
+
+/* TASK 3: VOCAB CHUNKS */
+.chunk-card {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: all 0.2s;
+}
+.chunk-card.used { background: var(--emeraldsoft); border-color: var(--emerald); }
+.chunk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chunk-phrase { font-family: 'Outfit', sans-serif; font-size: 1.14rem; font-weight: 800; color: var(--indigo); }
+.say-btn {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: grid;
+    place-items: center;
+    flex: none;
+}
+.say-btn:hover { background: var(--indigosoft); border-color: var(--indigo); }
+.chunk-vibe {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--amber);
+    background: var(--ambersoft);
+    padding: 2px 9px;
+    border-radius: 999px;
+    align-self: flex-start;
+}
+.chunk-def { font-size: 0.88rem; font-weight: 600; color: var(--ink); }
+.chunk-ex { font-size: 0.85rem; color: var(--mute); font-style: italic; background: #fff; padding: 8px 10px; border-radius: 10px; border-left: 3px solid var(--indigo); }
+.chunk-own {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1.5px dashed var(--line);
+    font-family: inherit;
+    font-size: 0.84rem;
+    background: #fff;
+    color: var(--ink);
+}
+.chunk-own:focus { outline: none; border-color: var(--indigo); border-style: solid; }
+.chunk-use-btn {
+    margin-top: auto;
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-family: inherit;
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: var(--ink);
+}
+.chunk-card.used .chunk-use-btn { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+
+/* TASK 4: CLICK-TO-PLACE MATCHING */
+.upgrade-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px;
+    background: var(--indigosoft);
+    border: 2px dashed var(--indigo);
+    border-radius: 16px;
+    margin-bottom: 16px;
+}
+.bank-chip {
+    background: #fff;
+    border: 2px solid var(--indigo);
+    color: var(--indigo);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.86rem;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.bank-chip:hover { background: var(--indigo); color: #fff; }
+.bank-chip.selected { background: var(--rose); border-color: var(--rose); color: #fff; transform: scale(1.04); }
+.bank-chip.done { opacity: 0.35; pointer-events: none; text-decoration: line-through; }
+.upgrade-row {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    line-height: 1.85;
+}
+.drop-slot {
+    display: inline-block;
+    min-width: 155px;
+    padding: 1px 10px;
+    margin: 0 4px;
+    border-radius: 9px;
+    border: 2px dashed var(--indigo);
+    background: #fff;
+    color: var(--indigo);
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+}
+.drop-slot.correct { background: var(--oksoft); border: 2px solid var(--ok); color: var(--ok); cursor: default; }
+.drop-slot.wrong { background: var(--rosesoft); border: 2px solid var(--rose); color: var(--rose); }
+
+/* TASK 5: QUIZ */
+.quiz-card {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+}
+.quiz-q { font-weight: 800; font-size: 0.98rem; margin-bottom: 10px; }
+.quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+.q-opt {
+    background: #fff;
+    border: 2px solid var(--line);
+    border-radius: 11px;
+    padding: 9px 13px;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+    text-align: left;
+    color: var(--ink);
+}
+.q-opt:hover { border-color: var(--indigo); background: var(--indigosoft); }
+.q-opt.right { background: var(--oksoft); border-color: var(--ok); color: #166534; }
+.q-opt.wrong { background: var(--rosesoft); border-color: var(--rose); color: #9f1239; }
+.quiz-fb { margin-top: 8px; font-size: 0.86rem; font-weight: 700; color: var(--emerald); display: none; }
+.quiz-fb.show { display: block; }
+
+/* TASK 6: SIGNPOSTING */
+.sign-card {
+    background: var(--ambersoft);
+    border: 1.5px solid #fcd34d;
+    border-left: 5px solid var(--amber);
+    border-radius: 14px;
+    padding: 14px 16px;
+}
+.sign-phrase { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 1.05rem; color: #92400e; display: flex; justify-content: space-between; align-items: center; }
+.sign-use { font-size: 0.85rem; color: #78350f; margin-top: 4px; font-weight: 600; }
+
+/* TASK 7: FLIP / UPGRADE CARDS */
+.flip-row {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+}
+.blunt { color: var(--rose); font-weight: 800; font-size: 0.96rem; margin-bottom: 8px; }
+.diplomatic {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: var(--emeraldsoft);
+    border-left: 4px solid var(--emerald);
+    border-radius: 10px;
+    font-weight: 700;
+    color: #0f766e;
+    font-size: 0.92rem;
+}
+.diplomatic.show { display: block; }
+
+/* TASK 8 & 10 & 11: SCENARIO BOXES */
+.scenario-box {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-left: 5px solid var(--indigo);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+}
+.scenario-box.rose-left { border-left-color: var(--rose); }
+.scenario-box.emerald-left { border-left-color: var(--emerald); }
+.scenario-quote { font-style: italic; color: var(--ink); font-weight: 600; margin: 6px 0 10px; background: #fff; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); }
+
+/* TASK 9: GRAMMAR TABLE & GAPS */
+.g-table { width: 100%; border-collapse: collapse; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); margin-bottom: 18px; }
+.g-table th { background: var(--indigosoft); color: var(--indigo); padding: 11px 14px; text-align: left; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.g-table td { padding: 12px 14px; border-top: 1px solid var(--line); background: #fff; font-size: 0.92rem; vertical-align: top; }
+.g-table tr:nth-child(even) td { background: var(--bg); }
+.g-table strong { color: var(--indigo); }
+.gap {
+    display: inline-block;
+    min-width: 240px;
+    border-bottom: 2px dashed var(--indigo);
+    background: #fff;
+    color: var(--indigo);
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 8px 8px 0 0;
+    margin-top: 6px;
+}
+.gap:focus { outline: none; border-bottom-color: var(--rose); background: var(--ambersoft); }
+
+/* TASK 12: TABOO */
+.taboo-stage { display: grid; grid-template-columns: 1fr 250px; gap: 18px; align-items: stretch; }
+.taboo-card {
+    background: linear-gradient(145deg, #ffffff, var(--indigosoft));
+    border: 2px solid var(--indigo);
+    border-radius: 20px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+.taboo-cat { background: var(--indigo); color: #fff; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; }
+.taboo-word { font-family: 'Outfit', sans-serif; font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 800; margin: 8px 0 14px; }
+.forbidden-box { background: var(--rosesoft); border: 1.5px solid #fecdd3; border-radius: 14px; padding: 12px 14px; }
+.f-pill { display: inline-block; background: #fff; color: var(--rose); border: 1.5px solid var(--rose); padding: 3px 11px; border-radius: 999px; font-weight: 800; font-size: 0.88rem; margin: 3px 4px 0 0; }
+.timer-panel {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    text-align: center;
+}
+.timer-circle {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    background: #fff;
+    border: 6px solid var(--indigo);
+    display: grid;
+    place-items: center;
+    font-family: 'Outfit', sans-serif;
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--indigo);
+}
+.timer-circle.urgent { border-color: var(--rose); color: var(--rose); }
+
+/* TASK 13: DISCUSSION DECK */
+.vocab-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.vtab {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-weight: 800;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink);
+}
+.vtab.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+.deck-spotlight {
+    background: linear-gradient(135deg, var(--indigosoft), #ffffff);
+    border: 2px solid var(--indigo);
+    border-radius: 18px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+}
+.disc-card {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-left: 6px solid var(--indigo);
+    border-radius: 15px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+}
+.disc-card.cat-steer { border-left-color: var(--emerald); }
+.disc-card.cat-lead { border-left-color: var(--rose); }
+.disc-challenge { display: inline-block; background: var(--ambersoft); color: #92400e; font-size: 0.8rem; font-weight: 800; padding: 3px 11px; border-radius: 999px; margin-top: 6px; }
+
+/* TASK 14: ROLEPLAY */
+.rp-stage { display: grid; grid-template-columns: 1fr 250px; gap: 18px; align-items: stretch; }
+.rp-brief {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-top: 5px solid var(--rose);
+    border-radius: 20px;
+    padding: 22px;
+}
+.check-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cpill {
+    background: #fff;
+    border: 1.5px solid var(--line);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    user-select: none;
+}
+.cpill.hit { background: var(--ok); color: #fff; border-color: var(--ok); }
+
+/* TASK 15: NOTES */
+.notes-area {
+    width: 100%;
+    min-height: 110px;
+    margin-top: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--line);
+    font-family: inherit;
+    font-size: 0.94rem;
+    color: var(--ink);
+    background: #fff;
+    resize: vertical;
+}
+
+footer { text-align: center; color: var(--mute); padding: 20px 16px 50px; font-size: 0.86rem; font-weight: 700; }
+@media(max-width: 760px) {
+    .taboo-stage, .rp-stage { grid-template-columns: 1fr; }
+    .section { padding: 20px 16px; }
+    .hero { padding: 26px 18px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="bar">
+  <div class="bar-brand"><span class="bar-dot"></span> Lesson 2 · Leading Meetings</div>
+  <div id="nav">
+    <a href="#t1">1. Warm-Up</a>
+    <a href="#t2">2. Chair Poll</a>
+    <a href="#t3">3. 10 Chunks</a>
+    <a href="#t4">4. Match</a>
+    <a href="#t5">5. Quiz</a>
+    <a href="#t6">6. Signposting</a>
+    <a href="#t7">7. Interrupting</a>
+    <a href="#t8">8. Steering</a>
+    <a href="#t9">9. Participles</a>
+    <a href="#t10">10. Synthesize</a>
+    <a href="#t11">11. Action Items</a>
+    <a href="#t12">12. Taboo</a>
+    <a href="#t13">13. Discussion</a>
+    <a href="#t14">14. 3-Min Chair</a>
+    <a href="#t15">15. Wrap-Up</a>
+  </div>
+  <div class="score">⭐ <span id="score">0 / 40</span></div>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="tag">Lesson 2 · Business English (C1) · 15 Interactive Tasks</span>
+  <h1>Leading Meetings, <span>Steering Discussions</span> &amp; Summaries</h1>
+  <p class="hero-sub">Open meetings with authority, keep distracted teams on track, interrupt politely, synthesize opposing views, and close with crisp executive summaries.</p>
+  <div class="goal-strip">
+    <div class="goal-chip"><small>💡 Rescue Drill</small>Signposting transitions ("Looping back...", "To put that in perspective...") to buy thinking time.</div>
+    <div class="goal-chip"><small>🔧 C1 Grammar Polish</small>Participle clauses for crisp summaries ("Having reviewed the timeline, we recommend...").</div>
+    <div class="goal-chip"><small>🧠 Mind Map Branch</small>Business &amp; Leadership (10 high-impact C1 chunks).</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- TASK 1: WARM-UP DISCUSSION -->
+  <section class="section" id="t1">
+    <div class="shead">
+      <div class="sbadge">01</div>
+      <h2>Warm-Up: Meeting Pet Peeves &amp; Reality Check</h2>
+    </div>
+    <p class="sdesc">Let's start with honest conversation. Pick 3–4 cards to discuss—click each card once we've talked about it!</p>
+    <div class="grid-3">
+      <div class="q-card" onclick="toggleDiscussed(this, 't1_1')">
+        <span class="q-tag">⏰ Time Traps</span>
+        <h3>What's your #1 pet peeve in international team meetings?</h3>
+        <p class="q-follow">Is it people arriving late, rambling off-topic, or ending with zero clear decisions?</p>
+        <div class="q-status">Tap when discussed ○</div>
+      </div>
+      <div class="q-card" onclick="toggleDiscussed(this, 't1_2')">
+        <span class="q-tag">🎙️ Taking the Floor</span>
+        <h3>How comfortable do you feel opening or chairing a call in English?</h3>
+        <p class="q-follow">Which part feels smoothest: opening, managing the middle, or wrapping up?</p>
+        <div class="q-status">Tap when discussed ○</div>
+      </div>
+      <div class="q-card" onclick="toggleDiscussed(this, 't1_3')">
+        <span class="q-tag">🗣️ Dominant Voices</span>
+        <h3>What happens when one colleague dominates 80% of the call?</h3>
+        <p class="q-follow">How do leaders in your company politely cut in without making it awkward?</p>
+        <div class="q-status">Tap when discussed ○</div>
+      </div>
+      <div class="q-card" onclick="toggleDiscussed(this, 't1_4')">
+        <span class="q-tag">🔇 Silent Cameras</span>
+        <h3>How do you get quiet teammates to speak up on Zoom/Teams?</h3>
+        <p class="q-follow">Do you call on people by name, or ask open questions to the room?</p>
+        <div class="q-status">Tap when discussed ○</div>
+      </div>
+      <div class="q-card" onclick="toggleDiscussed(this, 't1_5')">
+        <span class="q-tag">📧 Email vs. Call</span>
+        <h3>What percentage of your weekly meetings could have been a Slack message?</h3>
+        <p class="q-follow">What actually makes a live meeting worth everyone's calendar time?</p>
+        <div class="q-status">Tap when discussed ○</div>
+      </div>
+      <div class="q-card" onclick="toggleDiscussed(this, 't1_6')">
+        <span class="q-tag">⭐ Role Models</span>
+        <h3>Think of the best meeting facilitator you've ever worked with.</h3>
+        <p class="q-follow">What specific habits or phrases made their meetings feel crisp and energizing?</p>
+        <div class="q-status">Tap when discussed ○</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK 2: CHAIR STYLE POLL -->
+  <section class="section" id="t2">
+    <div class="shead">
+      <div class="sbadge">02</div>
+      <h2>Quickfire Poll: What Kind of Meeting Chair Are You?</h2>
+    </div>
+    <p class="sdesc">Click your preferred style on each card, then defend your choice in 1–2 sentences!</p>
+    <div class="grid-2">
+      <div class="poll-card">
+        <div class="poll-title">1. Opening the Call</div>
+        <button class="poll-opt" onclick="pickPoll(this, 'p1')">☕ 3 minutes of warm small talk first</button>
+        <button class="poll-opt" onclick="pickPoll(this, 'p1')">⚡ Dive straight into the agenda at :01</button>
+      </div>
+      <div class="poll-card">
+        <div class="poll-title">2. Handling Tangents</div>
+        <button class="poll-opt" onclick="pickPoll(this, 'p2')">🛑 Interrupt gently right away to stay on track</button>
+        <button class="poll-opt" onclick="pickPoll(this, 'p2')">⏳ Let them finish, then steer back</button>
+      </div>
+      <div class="poll-card">
+        <div class="poll-title">3. When Two People Disagree</div>
+        <button class="poll-opt" onclick="pickPoll(this, 'p3')">⚖️ Debate it live until we reach alignment</button>
+        <button class="poll-opt" onclick="pickPoll(this, 'p3')">📩 Park it and take it offline after the call</button>
+      </div>
+      <div class="poll-card">
+        <div class="poll-title">4. Closing the Meeting</div>
+        <button class="poll-opt" onclick="pickPoll(this, 'p4')">📋 Read action items &amp; owners aloud before hanging up</button>
+        <button class="poll-opt" onclick="pickPoll(this, 'p4')">💬 Send a quick written recap in chat afterward</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK 3: VOCAB LAB PART 1 (10 CHUNKS) -->
+  <section class="section" id="t3">
+    <div class="shead">
+      <div class="sbadge">03</div>
+      <h2>Vocab Lab I: 10 Business &amp; Leadership Chunks</h2>
+    </div>
+    <p class="sdesc">Explore the 10 target chunks from your Mind Map. Tap 🔊 to hear natural stress, type a quick work example, and mark each one as you use it live!</p>
+    <div class="grid-3" id="chunkGrid"></div>
+  </section>
+
+  <!-- TASK 4: VOCAB LAB PART 2 (CLICK-TO-PLACE) -->
+  <section class="section" id="t4">
+    <div class="shead">
+      <div class="sbadge">04</div>
+      <h2>Vocab Lab II: Drop the Chunk into the Meeting</h2>
+    </div>
+    <p class="sdesc">Click a phrase from the purple bank, then click the matching blank slot to complete each realistic meeting line.</p>
+    <div class="upgrade-bank" id="matchBank"></div>
+    <div id="matchList"></div>
+  </section>
+
+  <!-- TASK 5: VOCAB LAB PART 3 (SCENARIO QUIZ) -->
+  <section class="section" id="t5">
+    <div class="shead">
+      <div class="sbadge">05</div>
+      <h2>Vocab Lab III: Rapid-Fire Meeting Reflex Quiz</h2>
+    </div>
+    <p class="sdesc">Pick the sharpest C1 phrase for each live meeting moment!</p>
+    <div id="quizList"></div>
+  </section>
+
+  <!-- TASK 6: FLUENCY RESCUE DRILL (SIGNPOSTING) -->
+  <section class="section" id="t6">
+    <div class="shead">
+      <div class="sbadge">06</div>
+      <h2>Fluency Rescue Drill: Signposting Transitions</h2>
+    </div>
+    <p class="sdesc">When you lead a meeting and need 3 extra seconds to think, <b>signposting</b> makes you sound ultra-organized instead of hesitant. Listen and practice finishing each starter aloud!</p>
+    <div class="grid-2" id="signGrid"></div>
+  </section>
+
+  <!-- TASK 7: POLITE INTERRUPTION -->
+  <section class="section" id="t7">
+    <div class="shead">
+      <div class="sbadge">07</div>
+      <h2>The Art of Polite Interruption: Upgrade the Bluntness</h2>
+    </div>
+    <p class="sdesc">First, say aloud how <i>you</i> would soften each blunt interruption in a meeting. Then click <b>Reveal C1 Upgrade</b> to compare!</p>
+    <div id="interruptList"></div>
+  </section>
+
+  <!-- TASK 8: STEERING OFF-TOPIC COLLEAGUES -->
+  <section class="section" id="t8">
+    <div class="shead">
+      <div class="sbadge">08</div>
+      <h2>Live Micro-Drills: Steering Off-Topic Colleagues</h2>
+    </div>
+    <p class="sdesc">Your teacher will read the rambling colleague's line aloud. Jump in smoothly using a signposting phrase + a Business chunk (like <i>take it offline</i> or <i>circle back</i>)!</p>
+
+    <div class="scenario-box">
+      <b>1. The Rabbit-Hole Detail (10 mins left on the clock)</b>
+      <div class="scenario-quote">"Actually, before we move on, I noticed the font color on the settings page is slightly lighter than our 2024 brand guide, and I think we should debate which shade of blue..."</div>
+      <div style="font-size:0.88rem; color:var(--mute);"><b>🎯 Your Goal:</b> Validate their eye for detail, park the topic offline, and move to the Q2 timeline.</div>
+    </div>
+
+    <div class="scenario-box rose-left">
+      <b>2. The Endless Storyteller</b>
+      <div class="scenario-quote">"So back at my old company in 2021, we had a vendor who did something similar, and let me tell you the whole backstory of how we switched contracts..."</div>
+      <div style="font-size:0.88rem; color:var(--mute);"><b>🎯 Your Goal:</b> Politely cut in, connect their point back to today's decision, and invite a quiet teammate's input.</div>
+    </div>
+
+    <div class="scenario-box emerald-left">
+      <b>3. The Premature Problem-Solver</b>
+      <div class="scenario-quote">"Why don't we just redesign the entire dashboard right now? I can start sketching it this afternoon!"</div>
+      <div style="font-size:0.88rem; color:var(--mute);"><b>🎯 Your Goal:</b> Acknowledge the energy, check bandwidth, and get alignment on the current scope first.</div>
+    </div>
+  </section>
+
+  <!-- TASK 9: C1 GRAMMAR POLISH (PARTICIPLE CLAUSES) -->
+  <section class="section" id="t9">
+    <div class="shead">
+      <div class="sbadge">09</div>
+      <h2>C1 Grammar Polish: Participle Clauses for Crisp Summaries</h2>
+    </div>
+    <p class="sdesc">Participle clauses let you pack background + decision into one sleek, executive-sounding sentence—perfect for opening or closing a meeting.</p>
+
+    <table class="g-table">
+      <thead>
+        <tr>
+          <th>Pattern</th>
+          <th>Meeting Function</th>
+          <th>Executive Example</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Having + past participle...</strong></td>
+          <td>Summarizing completed work before giving a recommendation.</td>
+          <td>"<strong>Having reviewed</strong> the timeline, we recommend pushing launch by 48 hours."</td>
+        </tr>
+        <tr>
+          <td><strong>Given / Considering + noun...</strong></td>
+          <td>Framing a constraint (budget, bandwidth) diplomatically.</td>
+          <td>"<strong>Considering</strong> our current bandwidth, let's streamline the Q2 scope."</td>
+        </tr>
+        <tr>
+          <td><strong>Moving / Looking ahead...</strong></td>
+          <td>Transitioning cleanly to next steps and ownership.</td>
+          <td>"<strong>Looking ahead</strong> to Friday, Alex will take ownership of the client deck."</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-bottom:12px; font-size:1.1rem;">Your Turn: Combine &amp; Polish (Speak or Type)</h3>
+    <div class="scenario-box emerald-left">
+      <div><b>1. Flat:</b> "We spoke with the design team, and now we are ready to finalize the layout."</div>
+      <div><b>C1 Polish:</b> Having spoken <span class="gap" contenteditable="true">&nbsp;</span></div>
+      <button class="btn outline" style="margin-top:8px; padding:4px 11px; font-size:0.78rem;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="diplomatic">Model: "Having spoken with the design team, we're ready to finalize the layout."</div>
+    </div>
+    <div class="scenario-box emerald-left">
+      <div><b>2. Flat:</b> "Because we have a tight deadline, we should iron out the blockers today."</div>
+      <div><b>C1 Polish:</b> Given our <span class="gap" contenteditable="true">&nbsp;</span></div>
+      <button class="btn outline" style="margin-top:8px; padding:4px 11px; font-size:0.78rem;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="diplomatic">Model: "Given our tight deadline, we should iron out the blockers today."</div>
+    </div>
+    <div class="scenario-box emerald-left">
+      <div><b>3. Flat:</b> "We have identified the bottleneck, so we can loop the backend lead in tomorrow."</div>
+      <div><b>C1 Polish:</b> Having identified <span class="gap" contenteditable="true">&nbsp;</span></div>
+      <button class="btn outline" style="margin-top:8px; padding:4px 11px; font-size:0.78rem;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Model</button>
+      <div class="diplomatic">Model: "Having identified the bottleneck, we'll loop the backend lead in tomorrow."</div>
+    </div>
+  </section>
+
+  <!-- TASK 10: SYNTHESIZING OPPOSING VIEWS -->
+  <section class="section" id="t10">
+    <div class="shead">
+      <div class="sbadge">10</div>
+      <h2>The Bridge-Builder: Synthesizing Two Opposing Views</h2>
+    </div>
+    <p class="sdesc">A great chair doesn't just listen—they summarize both sides fairly in 2 sentences and propose a path forward. Practice synthesizing each clash aloud!</p>
+    <div class="grid-2">
+      <div class="scenario-box">
+        <b>Clash A: Speed vs. Polish</b>
+        <p style="font-size:0.9rem; margin:6px 0;"><b>Sales:</b> "We promised the client a demo on Thursday!"<br><b>Product:</b> "The feature still has two visible glitches—we need until Monday."</p>
+        <div style="font-size:0.84rem; color:var(--indigo); font-weight:700;">💡 Try: "Having heard both sides, it sounds like... To put that in perspective, could we..."</div>
+      </div>
+      <div class="scenario-box rose-left">
+        <b>Clash B: Remote vs. In-Office</b>
+        <p style="font-size:0.9rem; margin:6px 0;"><b>Manager:</b> "In-person brainstorming builds stronger team alignment."<br><b>Team:</b> "Commuting eats 2 hours of our bandwidth every day."</p>
+        <div style="font-size:0.84rem; color:var(--rose); font-weight:700;">💡 Try: "Looping back to both points, we want... Moving forward, what if we..."</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK 11: SPEED-CLOSING & ACTION ITEMS -->
+  <section class="section" id="t11">
+    <div class="shead">
+      <div class="sbadge">11</div>
+      <h2>Speed-Closing: Turning Messy Notes into Action Items</h2>
+    </div>
+    <p class="sdesc">Use the crisp <b>Owner + Deliverable + Deadline</b> formula to close each messy meeting in 20 seconds flat!</p>
+    <div class="grid-2">
+      <div class="scenario-box emerald-left">
+        <b>Messy Notes #1:</b>
+        <p style="font-size:0.9rem; color:var(--mute); margin:6px 0;">• Budget still unclear — Maria to check with finance<br>• Need to tell Sam about the new date<br>• Meet again next Wed?</p>
+        <button class="btn outline" style="padding:4px 11px; font-size:0.78rem;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Crisp Close</button>
+        <div class="diplomatic">"Just to make sure we're on the same page: Maria will take ownership of checking the budget with finance by Tuesday, I'll loop Sam in on the new date today, and we'll circle back next Wednesday at 10."</div>
+      </div>
+      <div class="scenario-box emerald-left">
+        <b>Messy Notes #2:</b>
+        <p style="font-size:0.9rem; color:var(--mute); margin:6px 0;">• Onboarding takes too long (bottleneck = IT approvals)<br>• Dan will draft a shorter checklist<br>• Final review Friday afternoon</p>
+        <button class="btn outline" style="padding:4px 11px; font-size:0.78rem;" onclick="this.nextElementSibling.classList.toggle('show')">👀 See Crisp Close</button>
+        <div class="diplomatic">"Having identified IT approvals as our main bottleneck, Dan will draft a streamlined checklist by Thursday so we can iron out any last details during Friday's review."</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK 12: MEETING TABOO GAME -->
+  <section class="section" id="t12">
+    <div class="shead">
+      <div class="sbadge">12</div>
+      <h2>High-Speed Business Taboo (30-Second Fluency Sprint)</h2>
+    </div>
+    <p class="sdesc">Explain each leadership concept in 30 seconds without saying the 3 forbidden words—great for keeping your brain agile!</p>
+    <div class="taboo-stage">
+      <div class="taboo-card">
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="taboo-cat" id="tabooCat">Meetings</span>
+            <span style="font-weight:800; color:var(--mute); font-size:0.84rem;" id="tabooCounter">Card 1 / 8</span>
+          </div>
+          <div class="taboo-word" id="tabooWord">Bottleneck</div>
+          <div class="forbidden-box">
+            <div style="font-size:0.72rem; font-weight:800; text-transform:uppercase; color:var(--rose); margin-bottom:6px;">🚫 Forbidden Words:</div>
+            <div id="tabooForbidden"></div>
+          </div>
+        </div>
+        <div style="margin-top:16px; display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn emerald" onclick="markTaboo()">✅ Explained It!</button>
+          <button class="btn" onclick="nextTaboo()">Next Card ➔</button>
+        </div>
+      </div>
+      <div class="timer-panel">
+        <div class="timer-circle" id="tabooTimer">30</div>
+        <div style="font-weight:800; color:var(--mute); font-size:0.84rem;">Seconds</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="startTabooTimer()">▶ Start</button>
+          <button class="btn outline" onclick="resetTabooTimer()">🔄</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK 13: DEEP DISCUSSION DECK -->
+  <section class="section" id="t13">
+    <div class="shead">
+      <div class="sbadge">13</div>
+      <h2>Deep Discussion Deck: Leadership &amp; Meeting Culture</h2>
+    </div>
+    <p class="sdesc">Draw a random prompt or filter by topic. Aim for a 90-second answer weaving in the <b>Challenge Chunk</b>!</p>
+    <div class="deck-spotlight">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+        <span class="taboo-cat" id="spotCat">🎲 Random Prompt</span>
+        <button class="btn" onclick="drawPrompt()">🎲 Draw Random Question</button>
+      </div>
+      <div style="font-family:'Outfit',sans-serif; font-size:1.25rem; font-weight:800; margin-bottom:6px;" id="spotQ">Click the button to pull a spontaneous leadership question!</div>
+      <span class="disc-challenge" id="spotChunk" style="display:none;"></span>
+    </div>
+
+    <div class="vocab-tabs">
+      <button class="vtab active" onclick="filterDisc('all', this)">🌐 All 9 Prompts</button>
+      <button class="vtab" onclick="filterDisc('chair', this)">🎙️ Chairing</button>
+      <button class="vtab" onclick="filterDisc('steer', this)">🧭 Steering &amp; Culture</button>
+      <button class="vtab" onclick="filterDisc('lead', this)">💼 Leadership</button>
+    </div>
+    <div id="discList"></div>
+  </section>
+
+  <!-- TASK 14: MAIN EVENT — 3-MINUTE MEETING CHAIR ROLE-PLAY -->
+  <section class="section" id="t14">
+    <div class="shead">
+      <div class="sbadge">14</div>
+      <h2>Main Event: Live 3-Minute Meeting Chair Role-Play</h2>
+    </div>
+    <p class="sdesc">Time to put everything together! You are chairing a high-stakes 3-minute sync. Tap each phrase pill as you successfully use it live!</p>
+    <div class="rp-stage">
+      <div class="rp-brief">
+        <h3 style="font-size:1.2rem; margin-bottom:8px;">🎭 Scenario: The Chaotic Pre-Launch Sync</h3>
+        <p style="font-size:0.93rem; color:var(--mute); margin-bottom:10px;">Your team has a product launch next Tuesday. Your teacher will play two distracted/disagreeing teammates (one wants to add a last-minute feature; the other wants to delay by a week).</p>
+        <ul style="margin:0; padding-left:20px; font-size:0.92rem; font-weight:600;">
+          <li><b>0:00–0:45:</b> Open with authority and state the goal.</li>
+          <li><b>0:45–2:15:</b> Politely interrupt a tangent, park a side detail offline, and synthesize both views.</li>
+          <li><b>2:15–3:00:</b> Close with 1 participle clause + clear action items &amp; owners.</li>
+        </ul>
+        <div style="margin-top:14px; font-size:0.78rem; font-weight:800; text-transform:uppercase; color:var(--indigo);">🎯 Live Phrase Checklist (Click as you hit them!):</div>
+        <div class="check-pills">
+          <span class="cpill" onclick="this.classList.toggle('hit')">Having reviewed...</span>
+          <span class="cpill" onclick="this.classList.toggle('hit')">Looping back to...</span>
+          <span class="cpill" onclick="this.classList.toggle('hit')">Take it offline</span>
+          <span class="cpill" onclick="this.classList.toggle('hit')">Bandwidth</span>
+          <span class="cpill" onclick="this.classList.toggle('hit')">On the same page</span>
+          <span class="cpill" onclick="this.classList.toggle('hit')">Take ownership</span>
+        </div>
+      </div>
+      <div class="timer-panel">
+        <div class="timer-circle" id="rpTimer">3:00</div>
+        <div style="font-weight:800; color:var(--mute); font-size:0.84rem;">Meeting Clock</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn rose" onclick="startRpTimer()">▶ Start 3m</button>
+          <button class="btn outline" onclick="resetRpTimer()">🔄</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TASK 15: WRAP-UP & PERSONAL NOTES -->
+  <section class="section" id="t15">
+    <div class="shead">
+      <div class="sbadge">15</div>
+      <h2>Wrap-Up: Your Next Real Meeting &amp; Live Word Bank</h2>
+    </div>
+    <p class="sdesc">Lock in today's progress! Pick 2 phrases you'll intentionally use in a real meeting this week, and jot down any tricky words from today.</p>
+    <div class="scenario-box">
+      <b>📝 Words That Escaped Me / Teacher Feedback Today:</b>
+      <textarea class="notes-area" placeholder="Type new vocabulary, corrections, or the 2 phrases you'll test in your next real meeting..."></textarea>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Teacher Shortcuts: Select text + <strong>Ctrl/Cmd + H</strong> to highlight · <strong>Ctrl/Cmd + Z</strong> to undo</p>
+  <p>Lesson 2 · Business English (C1): Leading Meetings, Steering Discussions &amp; Summaries</p>
+</footer>
+
+<button onclick="saveDocument()" class="save-btn">💾 Save Lesson</button>
+
+<script>
+// ====== SCORE & AUDIO ======
+const doneSet = new Set();
+const TOTAL_PTS = 40;
+function markPt(id) { doneSet.add(id); document.getElementById('score').textContent = `${doneSet.size} / ${TOTAL_PTS}`; }
+function unmarkPt(id) { doneSet.delete(id); document.getElementById('score').textContent = `${doneSet.size} / ${TOTAL_PTS}`; }
+function say(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-US'; u.rate = 0.92; speechSynthesis.speak(u); } catch(e) {} }
+
+// TASK 1
+function toggleDiscussed(el, id) {
+  const on = el.classList.toggle('discussed');
+  el.querySelector('.q-status').textContent = on ? 'Discussed ✓' : 'Tap when discussed ○';
+  if (on) markPt(id); else unmarkPt(id);
+}
+
+// TASK 2
+function pickPoll(btn, id) {
+  btn.parentElement.querySelectorAll('.poll-opt').forEach(b => b.classList.remove('picked'));
+  btn.classList.add('picked');
+  markPt(id);
+}
+
+// TASK 3: 10 BUSINESS & LEADERSHIP CHUNKS
+const CHUNKS = [
+  { w: "alignment", vibe: "Agreement", def: "Shared understanding and coordination across teams or stakeholders.", ex: "Let's get quick alignment on Q2 priorities before we kick off." },
+  { w: "bandwidth", vibe: "Capacity", def: "Available time, energy, or capacity to take on another task.", ex: "I don't have the bandwidth to lead another project this month." },
+  { w: "loop someone in", vibe: "Communication", def: "Add a colleague to a thread or call so they stay informed.", ex: "Let's loop the product lead in before we finalize the timeline." },
+  { w: "circle back", vibe: "Follow-up", def: "Return to a topic later once more data or context is available.", ex: "Let's circle back to pricing on Thursday once finance replies." },
+  { w: "take it offline", vibe: "Steering", def: "Move a detailed side discussion out of the main meeting to save time.", ex: "To respect everyone's time, let's take that detail offline." },
+  { w: "streamline", vibe: "Efficiency", def: "Make a workflow or process simpler, faster, and smoother.", ex: "We streamlined our weekly sync from 60 minutes down to 25." },
+  { w: "take ownership", vibe: "Leadership", def: "Accept full responsibility for driving a task to completion.", ex: "I'm happy to take ownership of the client recap after this call." },
+  { w: "bottleneck", vibe: "Blockers", def: "A single stage or approval step that slows down an entire process.", ex: "Waiting for legal sign-off has become our biggest bottleneck." },
+  { w: "iron out", vibe: "Problem-Solving", def: "Resolve small remaining details or minor glitches before finishing.", ex: "We just need to iron out a few logistics before Tuesday's launch." },
+  { w: "on the same page", vibe: "Clarity", def: "Sharing the exact same understanding and expectations.", ex: "Let's do a 30-second recap to make sure we're all on the same page." }
+];
+
+const chunkGrid = document.getElementById('chunkGrid');
+CHUNKS.forEach((c, i) => {
+  const card = document.createElement('div');
+  card.className = 'chunk-card';
+  card.innerHTML = `
+    <div class="chunk-top">
+      <span class="chunk-phrase">${c.w}</span>
+      <button class="say-btn" onclick="say('${c.w.replace(/'/g, "\\'")}')">🔊</button>
+    </div>
+    <span class="chunk-vibe">${c.vibe}</span>
+    <div class="chunk-def">${c.def}</div>
+    <div class="chunk-ex">"${c.ex}"</div>
+    <input class="chunk-own" type="text" placeholder="Your own sentence...">
+    <button class="chunk-use-btn" onclick="toggleChunk(this, ${i})">Mark as Used Live ○</button>
+  `;
+  chunkGrid.appendChild(card);
+});
+function toggleChunk(btn, i) {
+  const on = btn.parentElement.classList.toggle('used');
+  btn.textContent = on ? 'Used Live ✓' : 'Mark as Used Live ○';
+  if (on) markPt('ch_' + i); else unmarkPt('ch_' + i);
+}
+
+// TASK 4: CLICK-TO-PLACE MATCHING
+const MATCHES = [
+  { id: 'm1', ans: 'take it offline', before: 'Since this API detail only affects two of us, let\'s ', after: ' right after the call.' },
+  { id: 'm2', ans: 'bandwidth', before: 'I\'d love to help, but I honestly don\'t have the ', after: ' to pick up another audit this week.' },
+  { id: 'm3', ans: 'bottleneck', before: 'Manual approvals have become our biggest ', after: ', delaying every single release.' },
+  { id: 'm4', ans: 'loop someone in', before: 'Before we lock in the budget, should we ', after: ' from the finance team?' },
+  { id: 'm5', ans: 'iron out', before: 'The big strategy is approved—now we just need to ', after: ' a few minor scheduling details.' },
+  { id: 'm6', ans: 'on the same page', before: 'Let\'s recap the deadlines so we\'re all ', after: ' before we hang up.' }
+];
+let selChip = null;
+const mBank = document.getElementById('matchBank'), mList = document.getElementById('matchList');
+[...MATCHES].sort(() => Math.random() - 0.5).forEach(m => {
+  const b = document.createElement('button');
+  b.className = 'bank-chip'; b.textContent = m.ans;
+  b.onclick = () => { document.querySelectorAll('#matchBank .bank-chip').forEach(x => x.classList.remove('selected')); b.classList.add('selected'); selChip = b; };
+  mBank.appendChild(b);
+});
+MATCHES.forEach(m => {
+  const row = document.createElement('div');
+  row.className = 'upgrade-row';
+  row.innerHTML = `${m.before}<span class="drop-slot" data-ans="${m.ans}">[ click to place ]</span>${m.after}`;
+  const slot = row.querySelector('.drop-slot');
+  slot.onclick = () => {
+    if (!selChip || slot.classList.contains('correct')) return;
+    if (selChip.textContent === slot.dataset.ans) {
+      slot.textContent = selChip.textContent;
+      slot.classList.remove('wrong'); slot.classList.add('correct');
+      selChip.classList.remove('selected'); selChip.classList.add('done');
+      selChip = null; markPt(m.id);
+    } else {
+      slot.classList.add('wrong'); slot.textContent = 'Try again!';
+      setTimeout(() => { if (!slot.classList.contains('correct')) { slot.classList.remove('wrong'); slot.textContent = '[ click to place ]'; } }, 850);
+    }
+  };
+  mList.appendChild(row);
+});
+
+// TASK 5: QUIZ
+const QUIZ = [
+  { id: 'q1', q: '1. You want to make a clunky 5-step approval process faster and simpler. Which verb fits best?', opts: ['Streamline', 'Circle back', 'Iron out'], ans: 0, fb: 'Yes! "Streamline" means making a whole workflow leaner and more efficient.' },
+  { id: 'q2', q: '2. You don\'t have the final numbers yet, so you want to revisit the topic next Monday:', opts: ['Let\'s take ownership on Monday.', 'Let\'s circle back to this on Monday.', 'Let\'s streamline this on Monday.'], ans: 1, fb: 'Spot on! "Circle back" is the go-to phrase for returning to a topic later.' },
+  { id: 'q3', q: '3. Two departments have different expectations about a launch. What do you need to create?', opts: ['More bandwidth', 'Better alignment', 'A bigger bottleneck'], ans: 1, fb: 'Exactly! "Alignment" means getting everyone moving in the same direction.' },
+  { id: 'q4', q: '4. Nobody is volunteering to send the follow-up summary, so you step up:', opts: ['I\'ll take ownership of the recap.', 'I\'ll loop in the recap.', 'I\'ll take the recap offline.'], ans: 0, fb: 'Strong leadership phrasing! "Take ownership" shows clear accountability.' },
+  { id: 'q5', q: '5. A colleague is asking detailed questions about a niche edge case with 3 minutes left:', opts: ['Let\'s iron out your bandwidth.', 'Let\'s take this offline so we can wrap up on time.', 'Let\'s get on the same page later.'], ans: 1, fb: 'Polite, firm, and respectful of everyone\'s calendar!' }
+];
+const qList = document.getElementById('quizList');
+QUIZ.forEach(item => {
+  const c = document.createElement('div');
+  c.className = 'quiz-card';
+  c.innerHTML = `<div class="quiz-q">${item.q}</div><div class="quiz-opts">${item.opts.map((o,i)=>`<button class="q-opt" data-i="${i}">${o}</button>`).join('')}</div><div class="quiz-fb">✅ ${item.fb}</div>`;
+  c.querySelectorAll('.q-opt').forEach(btn => {
+    btn.onclick = () => {
+      if (Number(btn.dataset.i) === item.ans) { btn.classList.add('right'); c.querySelector('.quiz-fb').classList.add('show'); markPt(item.id); }
+      else btn.classList.add('wrong');
+    };
+  });
+  qList.appendChild(c);
+});
+
+// TASK 6: SIGNPOSTING
+const SIGNS = [
+  { p: "Looping back to your earlier point...", u: "Reconnects a previous idea while buying 2 seconds to frame your thought." },
+  { p: "To put that in perspective...", u: "Zooms out to show the bigger picture before giving a comparison or number." },
+  { p: "Building on what Sarah just said...", u: "Shows active listening and smoothly transitions into your own idea." },
+  { p: "Just to zoom out for a second...", u: "Rescues a meeting that's getting lost in tiny technical details." },
+  { p: "If we park that for a moment...", u: "Politely pauses a side topic without dismissing the speaker." },
+  { p: "To keep us on track for time...", u: "The magic phrase for moving to the next agenda item cleanly." }
+];
+const signGrid = document.getElementById('signGrid');
+SIGNS.forEach(s => {
+  const d = document.createElement('div');
+  d.className = 'sign-card';
+  d.innerHTML = `<div class="sign-phrase"><span>"${s.p}"</span><button class="say-btn" onclick="say('${s.p.replace(/'/g,"\\'")}')">🔊</button></div><div class="sign-use">${s.u}</div>`;
+  signGrid.appendChild(d);
+});
+
+// TASK 7: POLITE INTERRUPTIONS
+const INTERRUPTS = [
+  { b: '❌ "Stop talking, we don\'t have time for this."', d: '✅ "Sorry to jump in here—just to keep us on track for time, could we circle back to that at the end?"' },
+  { b: '❌ "You\'re off-topic right now."', d: '✅ "That\'s a really interesting angle. To make sure we cover today\'s core goal, let\'s park that and take it offline."' },
+  { b: '❌ "Wait, I don\'t understand what you mean."', d: '✅ "Bear with me a second—just to make sure we\'re on the same page, are you suggesting we delay the release?"' },
+  { b: '❌ "Let someone else talk for once."', d: '✅ "Thanks for sharing that perspective, Mark. I\'d love to bring Elena in here—what\'s your take on this?"' }
+];
+const intList = document.getElementById('interruptList');
+INTERRUPTS.forEach((it, idx) => {
+  const d = document.createElement('div');
+  d.className = 'flip-row';
+  d.innerHTML = `<div class="blunt">${it.b}</div><button class="btn outline" style="padding:5px 12px; font-size:0.8rem;" onclick="this.nextElementSibling.classList.toggle('show'); markPt('int_${idx}')">✨ Reveal C1 Upgrade</button><div class="diplomatic">${it.d}</div>`;
+  intList.appendChild(d);
+});
+
+// TASK 12: TABOO
+const TABOO = [
+  { cat: "Meetings", word: "Bottleneck", forbid: ["Slow", "Delay", "Block"] },
+  { cat: "Leadership", word: "Alignment", forbid: ["Agree", "Same", "Team"] },
+  { cat: "Meetings", word: "Agenda", forbid: ["List", "Topics", "Plan"] },
+  { cat: "Leadership", word: "Bandwidth", forbid: ["Time", "Busy", "Capacity"] },
+  { cat: "Meetings", word: "Action Item", forbid: ["Task", "Do", "Next"] },
+  { cat: "Leadership", word: "Delegation", forbid: ["Give", "Work", "Others"] },
+  { cat: "Meetings", word: "Brainstorming", forbid: ["Ideas", "Creative", "Group"] },
+  { cat: "Leadership", word: "Accountability", forbid: ["Responsible", "Blame", "Own"] }
+];
+let tIdx = 0, tInt = null, tLeft = 30;
+function renderTaboo() {
+  const c = TABOO[tIdx];
+  document.getElementById('tabooCat').textContent = c.cat;
+  document.getElementById('tabooCounter').textContent = `Card ${tIdx+1} / ${TABOO.length}`;
+  document.getElementById('tabooWord').textContent = c.word;
+  document.getElementById('tabooForbidden').innerHTML = c.forbid.map(f=>`<span class="f-pill">${f}</span>`).join('');
+}
+renderTaboo();
+function nextTaboo() { tIdx = (tIdx+1)%TABOO.length; renderTaboo(); resetTabooTimer(); }
+function markTaboo() { markPt('tb_'+tIdx); nextTaboo(); }
+function startTabooTimer() {
+  clearInterval(tInt);
+  tInt = setInterval(() => {
+    tLeft--; const el = document.getElementById('tabooTimer'); el.textContent = tLeft;
+    if (tLeft <= 7) el.classList.add('urgent');
+    if (tLeft <= 0) { clearInterval(tInt); el.textContent = "TIME!"; }
+  }, 1000);
+}
+function resetTabooTimer() { clearInterval(tInt); tLeft = 30; const el = document.getElementById('tabooTimer'); el.textContent = 30; el.classList.remove('urgent'); }
+
+// TASK 13: DISCUSSION DECK
+const DISCS = [
+  { cat: "chair", cls: "", label: "🎙️ Chairing", q: "Should every meeting have a written agenda sent 24 hours in advance, or is that too rigid?", chunk: "streamline" },
+  { cat: "chair", cls: "", label: "🎙️ Chairing", q: "How do you handle a meeting where nobody turns their camera on and silence follows every question?", chunk: "loop someone in" },
+  { cat: "chair", cls: "", label: "🎙️ Chairing", q: "Is it better to end a meeting 5 minutes early or fill the full 30 minutes with extra updates?", chunk: "on the same page" },
+  { cat: "steer", cls: "cat-steer", label: "🧭 Steering", q: "How do cultural differences affect how people interrupt or disagree in international meetings?", chunk: "to put that in perspective" },
+  { cat: "steer", cls: "cat-steer", label: "🧭 Steering", q: "When a discussion gets tense, what's the smartest way to cool the room down without ignoring the issue?", chunk: "take it offline" },
+  { cat: "steer", cls: "cat-steer", label: "🧭 Steering", q: "What's the biggest bottleneck in how your team currently communicates or makes decisions?", chunk: "bottleneck" },
+  { cat: "lead", cls: "cat-lead", label: "💼 Leadership", q: "What's the difference between a manager who 'controls' a meeting and a leader who 'facilitates' one?", chunk: "take ownership" },
+  { cat: "lead", cls: "cat-lead", label: "💼 Leadership", q: "Have you ever said 'yes' to a task when you didn't have the bandwidth? How would you handle it now?", chunk: "bandwidth" },
+  { cat: "lead", cls: "cat-lead", label: "💼 Leadership", q: "If you could ban one corporate buzzword or meeting habit forever, what would it be?", chunk: "circle back" }
+];
+function drawPrompt() {
+  const d = DISCS[Math.floor(Math.random()*DISCS.length)];
+  document.getElementById('spotCat').textContent = d.label;
+  document.getElementById('spotQ').textContent = d.q;
+  const ch = document.getElementById('spotChunk');
+  ch.textContent = `🎯 Challenge: Weave in "${d.chunk}"`;
+  ch.style.display = 'inline-block';
+}
+function renderDisc(f) {
+  const w = document.getElementById('discList'); w.innerHTML = '';
+  DISCS.filter(d => f==='all' || d.cat===f).forEach(d => {
+    const c = document.createElement('div');
+    c.className = `disc-card ${d.cls}`;
+    c.innerHTML = `<div style="font-family:'Outfit',sans-serif; font-weight:700; font-size:1.06rem;">${d.q}</div><span class="disc-challenge">🎯 Weave in: "${d.chunk}"</span>`;
+    w.appendChild(c);
+  });
+}
+renderDisc('all');
+function filterDisc(cat, btn) { document.querySelectorAll('#t13 .vtab').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); renderDisc(cat); }
+
+// TASK 14: 3-MINUTE ROLEPLAY TIMER
+let rpInt = null, rpLeft = 180;
+function fmt(s) { return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }
+function startRpTimer() {
+  clearInterval(rpInt);
+  rpInt = setInterval(() => {
+    rpLeft--; const el = document.getElementById('rpTimer'); el.textContent = fmt(rpLeft);
+    if (rpLeft <= 20) el.classList.add('urgent');
+    if (rpLeft <= 0) { clearInterval(rpInt); el.textContent = "DONE!"; }
+  }, 1000);
+}
+function resetRpTimer() { clearInterval(rpInt); rpLeft = 180; const el = document.getElementById('rpTimer'); el.textContent = "3:00"; el.classList.remove('urgent'); }
+
+// TEACHER HIGHLIGHT & SAVE
+const hStack = [];
+document.addEventListener('keydown', e => {
+  if ((e.altKey || e.ctrlKey || e.metaKey) && (e.key==='h' || e.key==='H')) {
+    e.preventDefault();
+    const sel = window.getSelection(); if (!sel.rangeCount || sel.isCollapsed) return;
+    const span = document.createElement('span'); span.className = 'highlight';
+    try { sel.getRangeAt(0).surroundContents(span); hStack.push(span); sel.removeAllRanges(); } catch(err){}
+  }
+  if ((e.metaKey || e.ctrlKey) && (e.key==='z' || e.key==='Z')) {
+    if (hStack.length) {
+      e.preventDefault(); const last = hStack.pop();
+      if (document.body.contains(last)) { const p = last.parentNode; while(last.firstChild) p.insertBefore(last.firstChild, last); p.removeChild(last); }
+    }
+  }
+});
+function saveDocument() {
+  const blob = new Blob([document.documentElement.outerHTML], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'Lesson2_Leading_Meetings_Saved.html';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
+'''
+
+output_path = "Lesson2_Leading_Meetings.html"
+with open(output_path, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Successfully generated {output_path} ({len(html_content)} bytes)")
